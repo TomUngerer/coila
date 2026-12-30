@@ -21,11 +21,11 @@ The main job is deliberately a mix of three, with no fixed order between them:
 
 1. **Log your coffees:** check in at a café, tap a coffee, look back through the calendar and stats.
 2. **Meet up with mates:** see who is out and where, and hear when one is having a coffee nearby.
-3. **Find a café:** explore cafés, coffee shops, roasteries and tea rooms, and what they serve.
+3. **Find a café:** explore cafés, coffee shops, roasteries and tea rooms, and what sets each one apart.
 
 ## Positioning
 
-One check-in serves all three jobs: it fills your own record, tells your mates where you are, and adds to what is known about what each place serves.
+One check-in serves all three jobs: it fills your own record, tells your mates where you are, and teaches Coilà your usual coffee at home, sitting in and to go.
 
 Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing is shared between the two.
 
@@ -35,7 +35,7 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 - Everything except the sign-in screens needs an account, made with an email and password or with Google.
 - It opens with no signal, showing what it last loaded. Coffees logged then are sent once there's signal.
 - A day starts at 4 AM.
-- Coffees can also be logged at "Home / Shop" or "Away", and added to past days from the Calendar.
+- Coffees can also be logged at "Home", "Work" or "Away", and added to past days from the Calendar.
 
 ## Capabilities and Constraints
 

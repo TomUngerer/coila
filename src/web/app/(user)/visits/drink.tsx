@@ -1,15 +1,17 @@
 import { useMemo, useState } from "react";
 import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
-import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
+import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedLocationQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
 import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
+import { Checkbox } from "../../../ui/Field";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
 import { t } from "../../../ui/i18n";
 import { newId } from "../../../ui/newId";
+import { hasPage } from "../../../ui/placePage";
 
 /**
  * When a new drink was probably had: after the last one, by the same gap as between the
@@ -44,13 +46,17 @@ export default function NewVisitDrink() {
   const others = useMemo(() => ((list as any[]) ?? []).filter((x: any) => x.id !== editing?.id).sort((a: any, b: any) => +new Date(a.date) - +new Date(b.date)), [list, editing?.id]);
   const last: any = others[others.length - 1] ?? null;
   const [date, setDate] = useState(() => (editing?.date ? new Date(editing.date) : nextTime(start, others)));
+  const [toGo, setToGo] = useState(!!editing?.to_go);
+  // At home or away, a coffee is neither.
+  const { data: place } = useSelectedLocationQuery();
+  const atCafe = !!place && hasPage(Number(place.id));
   const [error, setError] = useState("");
   // Adding: the same as last time until you pick another.
   const d: any = drink ?? (!editing ? last?.drink : null) ?? null;
 
   const submit = () => {
     if (!d) return setError(getString("edit_drink.drink.error"));
-    const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name }, date: date.toString() };
+    const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name }, date: date.toString(), to_go: atCafe && toGo };
     const rows = (list as any[]) ?? [];
     queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
     queryClient.setQueryData(["selected", "drink"], null);
@@ -80,6 +86,8 @@ export default function NewVisitDrink() {
         </span>
         <TimePick value={toLocalInput(date).slice(11)} onChange={onTime} />
       </div>
+
+      {atCafe ? <div className="vf-private"><Checkbox label={t("To go")} icon={<Icon name="takeaway" size={22} />} checked={toGo} onChange={setToGo} /></div> : null}
 
       <div className="flow-foot step-foot vf-foot">
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

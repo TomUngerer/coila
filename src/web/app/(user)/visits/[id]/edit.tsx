@@ -50,7 +50,7 @@ export default function EditVisit() {
         visitId: id,
         drinks: draft.drinks
           .filter((d) => d.date && !isNaN(new Date(d.date).getTime()))
-          .map((d) => ({ id: d.id, timestamp: new Date(d.date).toISOString(), drink_id: Number(d.drink?.id) })),
+          .map((d) => ({ id: d.id, timestamp: new Date(d.date).toISOString(), drink_id: Number(d.drink?.id), to_go: !!d.to_go })),
       });
       await done(getString("edit_visit.updated"));
     } catch (e: any) {

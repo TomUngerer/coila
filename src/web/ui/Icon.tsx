@@ -1,6 +1,6 @@
 /** Icons: Font Awesome 6 (its CSS is on the page), the app's own IcoMoon glyphs, and a few drawings. */
 import type { CSSProperties } from "react";
-import { CUP } from "./drink/glasses";
+import { CUP, TAKEAWAY } from "./drink/glasses";
 
 const ICOMOON: Record<string, number> = {
   "person-crawling": 59648, "person-dancing": 59649, "person-dead": 59650, "person-walking": 59651,
@@ -16,6 +16,7 @@ const DRAWN: Record<string, [number, number, string, number?]> = {
   // The logo's cup, with room above and below. The full one's second part is the coffee, its edges hidden behind the cup's.
   "coffee-cup": [69.4, 68, CUP.shape[0] + "|M15,32H65L63.5,43L54.5,58H25L15,44Z", -5.98],
   "coffee-empty": [69.4, 68, CUP.shape[0], -5.98],
+  takeaway: [133.46, 217.34, TAKEAWAY.shape.join("|")],
 };
 
 type Props = { name: string; size?: number; color?: string; style?: CSSProperties; className?: string; label?: string; regular?: boolean; brand?: boolean };

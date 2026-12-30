@@ -26,8 +26,6 @@ export type ToReview = {
 	/** Their edits can be stopped: not an admin, not stopped already. */
 	canStop: boolean
 	created_at: string
-	/** What a place serves: drinks added, or taken off (`gone`). The place itself isn't new. */
-	menu?: { num: number; name: string; gone: boolean }[]
 	changes: { field: string; from: EditValue; to: EditValue; now?: { value: EditValue } }[]
 }
 
@@ -46,7 +44,7 @@ export const useMyEdit = (kind: EditKind, num: number | null) => {
 const useRefresh = () => {
 	const queryClient = useQueryClient()
 	return () =>
-		Promise.all(["location_drinks", "drink_places", "locations", "drinks", "opening_hours", "edits", "caps"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
+		Promise.all(["locations", "drinks", "opening_hours", "edits", "caps"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
 }
 
 /** Sends a form. It's live at once for an admin ("applied"); anyone else's waits for one ("waiting"). */

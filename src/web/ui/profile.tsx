@@ -9,7 +9,7 @@ import { fr } from "date-fns/locale";
 import { useBuddies } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
 import { useUserVisitCount, useUserVisitStats, useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
-import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
+import { useTastes } from "@/api/tastes";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
@@ -212,14 +212,15 @@ export function PeriodStats({ userId }: { userId: string }) {
 
 export function Favourites({ userId }: { userId: string }) {
   const { getString } = useStrings();
-  const { data: drinks = [] } = useUserFavouriteDrinksList(userId, 5);
+  const { data: rated = [] } = useTastes(userId, 5);
+  const drinks = rated.filter((x) => x.liked);
   const { data: places = [] } = useUserFavouriteLocationsList(userId, 5);
   if (!drinks.length && !places.length) return null;
   return (
     <div className="grid grid--2">
       {drinks.length ? (
         <Card title={getString("user.favourite_drinks")} icon={<Icon name="coffee-cup" />}>
-          <ol className="found-at">{drinks.map((f: any) => f.drink ? <li key={f.drink.id}><Link href={`/drinks/${f.drink.id}`} className="bold">{f.drink.name}</Link></li> : null)}</ol>
+          <ol className="found-at">{drinks.map((x) => <li key={x.id}><Link href={`/drinks/${x.drink.id}`} className="bold">{x.drink.name}</Link> <span className="muted">{placeName(x.location)}</span></li>)}</ol>
         </Card>
       ) : null}
       {places.length ? (

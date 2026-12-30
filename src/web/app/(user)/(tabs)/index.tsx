@@ -2,7 +2,6 @@ import { thisDay } from "@/helpers/night";
 import { useEffect, useState, type HTMLAttributes } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { useDaysOutBefore, useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useMe } from "@/api/me";
@@ -10,7 +9,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
-import { notAPlace, placeName } from "../../../ui/placePage";
+import { hasPage, notAPlace, placeName } from "../../../ui/placePage";
 import { rocking } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
 import { TodayCup } from "../../../ui/drink/Cup";
@@ -74,8 +73,8 @@ export default function Today() {
   const latest = (list: any[]) => [...list].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
   const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
   const drunk = drinks.length > 0 || (!!lastDrink && inAll > 0);
-  // Different bars today, this one included; home and away aren't bars. Said from the second on.
-  const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
+  // Different bars today, this one included; home, work and away aren't cafés. Said from the second on.
+  const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && hasPage(id))).size;
   const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
   const severalBars = (today?.totalLocations ?? 0) > 1;
 
@@ -103,8 +102,8 @@ export default function Today() {
   const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
-  // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
-  const arrived = !!visit && !here && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
+  // Just got to a bar, nothing drunk there yet ("Welcome to Home" would be odd).
+  const arrived = !!visit && !here && hasPage(visit.location.id);
   // At home or out of town: "You're at home", not "Drinks logged at".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const out = !!visit || inAll > 0;
@@ -157,9 +156,11 @@ export default function Today() {
                 <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
                 {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
               </div>
-              {/* Black while it's the next thing to do: just arrived, nobody added yet. */}
-              <BigButton tone={attendees.length || drinks.length ? "grey" : "ink"} onClick={addPeople} sub={say(attendees.length ? "users.subtitle" : "no_users.subtitle")}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
-              <BigButton tone="grey" onClick={() => moveOn()} sub={say("location.subtitle")}>{say("location.title")}</BigButton>
+              {/* The rest on one line, so it's all in sight above the menu. */}
+              <div className="today-row today-more">
+              <BigButton tone="grey" onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+              <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
+              </div>
             </>
           ) : (
             <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
@@ -199,7 +200,7 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   const again = () => {
     if (!last || isPending) return;
     setTurns((n) => n + 1);
-    log(visit, { id: last.drink_id, name: last.name }, { label: t("Another one logged") });
+    log(visit, { id: last.drink_id, name: last.name, to_go: last.to_go }, { label: t("Another one logged") });
   };
   const what = last?.name ?? "";
   return (

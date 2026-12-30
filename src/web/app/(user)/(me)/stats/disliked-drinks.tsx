@@ -1,2 +1,2 @@
-import { LikedList } from "../../../../ui/StatList";
-export default function Page() { return <LikedList kind="drinks" mode="disliked" />; }
+import { TasteList } from "../../../../ui/StatList";
+export default function Page() { return <TasteList liked={false} />; }

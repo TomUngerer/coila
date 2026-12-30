@@ -9,11 +9,10 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { drinkFields } from "./catalog";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
-import { CAPS, capFor, EDITOR_POINTS, suggestCap, type CapColour } from "./lib/caps";
+import { CAPS, EDITOR_POINTS, suggestCap, type CapColour } from "./lib/caps";
 import { notify, notifyAdmins, tellLive } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
 import { capColour, editKind, editValue } from "./schema";
-import { revertMenu } from "./menus";
 import { addHours, locationFields } from "./places";
 
 type Kind = Infer<typeof editKind>;
@@ -224,13 +223,8 @@ export const toReview = query({
           now: same(now[c.field], e.live ? c.to : c.from) ? undefined : { value: await shown(ctx, e.kind, c.field, now[c.field], language) },
         });
       }
-      const menu = [];
-      for (const m of e.menu ?? []) {
-        const d = await ctx.db.get("drinks", m.drinkId);
-        if (d) menu.push({ num: d.num, name: d.name, gone: m.gone });
-      }
       const had = (await sameDay(ctx, e))?.cap ?? null;
-      out.push({ cap: now ? suggest(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added && !e.live, live: !!e.live, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes, ...(e.menu ? { menu } : {}) });
+      out.push({ cap: now ? suggest(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added && !e.live, live: !!e.live, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes });
     }
     return out;
   },
@@ -269,7 +263,7 @@ async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, ca
   if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
   await notify(ctx, {
     userId: e.userId, kind: e.added && !e.live ? "cap" : ok ? "edit_ok" : "edit_no", place: row.name, reason,
-    ...(cap ? { cap, capFor: capFor(e) } : {}),
+    ...(cap ? { cap, capFor: e.kind } : {}),
     body: e.added && !e.live ? `You earned a bottle cap for ${row.name}. Thanks!` : ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
     ...(e.kind === "place" ? { placeNum: e.num } : { drinkNum: e.num }),
   });
@@ -334,25 +328,20 @@ export const removeAdded = mutation({
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
     if (!e.added || e.live) throw bad("Only something newly added can be removed.");
-    if (e.menu) { // only the drinks: the place itself stays
-      await revertMenu(ctx, e);
-      await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id });
-      return null;
-    }
     const row = await find(ctx, e.kind, e.num);
     if (row && e.kind === "place") {
       const l = row._id as Id<"locations">;
       const used = (await ctx.db.query("visits").withIndex("by_location_time", (q) => q.eq("locationId", l)).first())
         ?? (await ctx.db.query("crawls").take(500)).find((c) => c.locationIds.includes(l));
       if (used) throw new ConvexError({ code: "IN_USE", message: "Already in use." });
-      for (const table of ["openingHours", "favouriteLocations", "dislikedLocations", "beenLocations", "locationDrinks"] as const) {
+      for (const table of ["openingHours", "favouriteLocations", "dislikedLocations", "beenLocations", "tastes"] as const) {
         for (const r of await ctx.db.query(table).withIndex("by_location", (q: any) => q.eq("locationId", l)).take(1000)) await ctx.db.delete(table, r._id as any);
       }
       await ctx.db.delete("locations", l);
     } else if (row) {
       const d = row._id as Id<"drinks">;
       if (await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d)).first()) throw new ConvexError({ code: "IN_USE", message: "Already in use." });
-      for (const table of ["favouriteDrinks", "dislikedDrinks", "locationDrinks"] as const) {
+      for (const table of ["tastes"] as const) {
         for (const r of await ctx.db.query(table).withIndex("by_drink", (q: any) => q.eq("drinkId", d)).take(1000)) await ctx.db.delete(table, r._id as any);
       }
       await ctx.db.delete("drinks", d);

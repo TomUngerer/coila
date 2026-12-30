@@ -49,7 +49,8 @@
    "type": "Café",
    "attrs": [
     "Wi-Fi",
-    "Specialty coffee"
+    "Specialty coffee",
+    "Laptop friendly"
    ],
    "website": "https://www.7vbcafe.fr/",
    "hours": [
@@ -215,7 +216,8 @@
     "Terrace",
     "Wi-Fi",
     "Food",
-    "Takeaway"
+    "Takeaway",
+    "Laptop friendly"
    ],
    "hours": [
     {
@@ -1700,7 +1702,8 @@
    "lng": 5.37765,
    "type": "Café",
    "attrs": [
-    "Food"
+    "Food",
+    "Laptop friendly"
    ],
    "instagram": "krm.marseille",
    "hours": []
@@ -2900,7 +2903,9 @@
    "lng": 5.3881,
    "type": "Coffee shop",
    "attrs": [
-    "Wi-Fi"
+    "Wi-Fi",
+    "Laptop friendly",
+    "Power sockets"
    ],
    "website": "https://bio.site/mostera",
    "instagram": "mostera.conceptstore",
@@ -3244,7 +3249,12 @@
    "type": "Coffee shop",
    "attrs": [
     "Food",
-    "Pastries"
+    "Pastries",
+    "Laptop friendly",
+    "Power sockets",
+    "Board games",
+    "Terrace",
+    "All-gender toilet"
    ],
    "website": "https://www.cafe-rosso.com/",
    "instagram": "rossocafemarseille_",
@@ -3542,7 +3552,9 @@
    "lat": 43.287088,
    "lng": 5.379761,
    "type": "Café",
-   "attrs": [],
+   "attrs": [
+    "Laptop friendly"
+   ],
    "hours": [
     {
      "days": [

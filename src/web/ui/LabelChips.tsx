@@ -1,3 +1,4 @@
+import Icon from "./Icon";
 import type { Attribute } from "@/api/attributes/attributes";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
@@ -10,7 +11,7 @@ export default function LabelChips({ items, value, onChange }: { items: Attribut
         const on = value.includes(a.id);
         return (
           <button key={a.id} type="button" className="chip" aria-pressed={on} onClick={() => { haptic("tick"); onChange(on ? value.filter((x) => x !== a.id) : [...value, a.id]); }}>
-            <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}
+            <Icon name={a.icon || "question"} /> {t(a.name)}
           </button>
         );
       })}

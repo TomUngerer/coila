@@ -128,18 +128,19 @@ export function Stats({ items, tight }: { items: { label: ReactNode; value: Reac
   );
 }
 
-/** What it offers; tapping one says what it means, in a sheet over the page. */
-export function Amenities({ ids }: { ids: number[] }) {
+/** What it offers; tapping one says what it means, in a sheet over the page. `children`: a chip of your own, first. */
+export function Amenities({ ids, children }: { ids: number[]; children?: ReactNode }) {
   const { data } = useAttributeByIds(ids ?? []);
   const [open, setOpen] = useState<Attribute | null>(null);
-  if (!data?.length) return null;
+  if (!data?.length && !children) return null;
   return (
     <>
     <ul className="row-wrap amenities" aria-label={t("Amenities")}>
-      {data.map((a) => (
+      {children ? <li>{children}</li> : null}
+      {(data ?? []).map((a) => (
         <li key={a.id}>
           <button type="button" className="chip" aria-haspopup="dialog" aria-expanded={open?.id === a.id} onClick={() => setOpen(a)}>
-            <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)}
+            <Icon name={a.icon || "question"} /> {t(a.name)}
           </button>
         </li>
       ))}
@@ -148,7 +149,7 @@ export function Amenities({ ids }: { ids: number[] }) {
       {open ? (
         <div className="amenity">
           <button type="button" className="icon-btn" aria-label={t("Close")} onClick={() => setOpen(null)}><Icon name="xmark" /></button>
-          <i className={`fa-solid fa-${open.icon || "question"}`} aria-hidden="true" />
+          <Icon name={open.icon || "question"} />
           <h2 className="detail-title" id="sheet-title">{t(open.name)}</h2>
           {open.description ? <p className="muted">{t(open.description)}</p> : null}
           <Button variant="light" press={() => setOpen(null)}>{t("OK")}</Button>

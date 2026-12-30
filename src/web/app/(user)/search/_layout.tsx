@@ -33,10 +33,6 @@ export default function SearchLayout() {
 				}}
 			/>
 			<Stack.Screen
-				name="menu"
-				options={{ title: t("What do they serve?") }}
-			/>
-			<Stack.Screen
 				name="drink-types"
 				options={{ title: getString("search.drink_types.title") }}
 			/>

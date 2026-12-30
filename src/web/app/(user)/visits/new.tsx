@@ -30,7 +30,7 @@ export default function NewVisit() {
     setError("");
     try {
       const { id } = await insertVisit.mutateAsync({ user_id: userId, timestamp: draft.date, location_id: draft.location.id, where: draft.location.label ?? "", expires: calculateExpireTime(draft.date), is_private_session: draft.isPrivate, attendee_ids: draft.attendeeIds });
-      await insertDrinks.mutateAsync(draft.drinks.map((d) => ({ timestamp: new Date(d.date), drink_id: d.drink.id, user_visit_id: id })));
+      await insertDrinks.mutateAsync(draft.drinks.map((d) => ({ timestamp: new Date(d.date), drink_id: d.drink.id, to_go: !!d.to_go, user_visit_id: id })));
       await queryClient.invalidateQueries({ queryKey: ["user_visits"] });
       resetSelection(queryClient);
       toast(t("Visit added"));

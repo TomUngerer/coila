@@ -2,11 +2,10 @@ import { useCallback, useState } from "react";
 import { useCaps, useIsEditor } from "@/api/caps";
 import { useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
-import { CAPS, COLOURS, EDITOR_POINTS, type CapColour, type CapFor } from "../../../convex/lib/caps";
+import { CAPS, COLOURS, EDITOR_POINTS, type CapColour } from "../../../convex/lib/caps";
 import CoilaCap from "./CoilaCap";
 import Button from "./Button";
 import Cap from "./Cap";
-import Icon from "./Icon";
 import PressButton from "./PressButton";
 import Sheet from "./Sheet";
 import { useCanEdit } from "./editing";
@@ -18,11 +17,9 @@ import { toast } from "./toast";
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
 const TALL = 10;
-const ICON: Record<CapFor, string> = { place: "location-dot", drink: "coffee-cup", menu: "list-check" };
-const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A coffee added or corrected"], ["menu", "What a place serves"]];
 
 /** In a row, newest first, as long as there's room for them all; then in stacks, one for each roast. */
-function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
+function Pile({ caps }: { caps: { colour: CapColour }[] }) {
   const [room, setRoom] = useState(0);
   const watch = useCallback((el: HTMLSpanElement | null) => {
     if (!el) return;
@@ -115,7 +112,6 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
           <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
         </p>
         {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
-        <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Icon name={ICON[what]} size={22} /> {t(words)}</li>)}</ul>
       </Sheet>
     </>
   );

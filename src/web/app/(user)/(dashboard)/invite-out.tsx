@@ -4,7 +4,7 @@ import { useMe } from "@/api/me";
 import { useLocation } from "@/api/locations";
 import { useInviteOut } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { NOT_PLACES } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
 import { ButtonLink } from "../../../ui/Button";
 import BigButton from "../../../ui/BigButton";
@@ -24,7 +24,7 @@ export default function InviteOut() {
   const { place } = useLocalSearchParams<{ place?: string }>();
   const { data: me } = useMe();
   const { data: visit, isPending } = useUserVisitCurrent(userId);
-  const at = visit?.location && ![LOCATION_HOME_ID, LOCATION_AWAY_ID].includes(Number(visit.location.id)) ? Number(visit.location.id) : null;
+  const at = visit?.location && !NOT_PLACES.includes(Number(visit.location.id)) ? Number(visit.location.id) : null;
   if (isPending) return <Loading />;
   const id = place === "choose" ? null : place ? Number(place) : at;
   const choose = (to: string) => router.replace({ pathname: "/invite-out", params: { place: to } });

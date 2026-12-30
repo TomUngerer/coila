@@ -159,8 +159,17 @@ function address(near, business, names) {
 
 /** Cafés the map doesn't have yet, added by hand. Once it does, the map's own is left out as the same place. */
 const BY_HAND = [
-  { osmId: "coila/rosso", name: "Rosso", address: "29 Rue Pavillon", postcode: "13001", lat: 43.295216, lng: 5.376618, type: "Coffee shop", attrs: ["Food", "Pastries"], website: "https://www.cafe-rosso.com/", instagram: "rossocafemarseille_", hours: [{ days: [1, 2, 3, 4, 5, 6], open: "08:00", close: "20:00" }] },
+  { osmId: "coila/rosso", name: "Rosso", address: "29 Rue Pavillon", postcode: "13001", lat: 43.295216, lng: 5.376618, type: "Coffee shop", attrs: ["Food", "Pastries", "Laptop friendly", "Power sockets", "Board games", "Terrace", "All-gender toilet"], website: "https://www.cafe-rosso.com/", instagram: "rossocafemarseille_", hours: [{ days: [1, 2, 3, 4, 5, 6], open: "08:00", close: "20:00" }] },
 ];
+
+/** What the map can't say: where you can settle in and work, from Le Bonbon's and Coworker Malin's guides (December 2026). */
+const ALSO = {
+  "node/7682985239": ["Laptop friendly"], // 7VB
+  "node/5122261477": ["Laptop friendly"], // Black Bird Coffee
+  "node/13464790801": ["Laptop friendly"], // krm
+  "node/13566022301": ["Laptop friendly", "Power sockets"], // Mo:stera
+  "node/11486730145": ["Laptop friendly"], // Te miti, on weekdays
+};
 
 const raw = await load();
 const seen = new Set();
@@ -187,7 +196,7 @@ for (const e of raw.elements ?? []) {
     lat: Math.round(lat * 1e6) / 1e6,
     lng: Math.round(lng * 1e6) / 1e6,
     type: type(t),
-    attrs: attrs(t),
+    attrs: [...new Set([...attrs(t), ...(ALSO[`${e.type}/${e.id}`] ?? [])])],
     website: site,
     phone: t.phone ?? t["contact:phone"],
     instagram: instagram(t["contact:instagram"] ?? t.instagram),

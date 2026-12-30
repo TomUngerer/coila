@@ -4,7 +4,7 @@ import { type Location, useLocationList } from "../locations"
 import { useMeBeenLocationsList } from "../been/locations"
 import { normalizeString } from "@/helpers/normalizeString"
 import { useLocalSearchParams } from "../../../web/router"
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data"
+import { NOT_PLACES } from "@/constants/Data"
 
 /** Places come back flat, with how far they are (nearby_locations.ts). */
 type NearLocation = Location & { distance?: number }
@@ -20,6 +20,9 @@ type LocationSearchResult = {
 	/** Places you've been that aren't nearby, the latest first. */
 	been: Location[]
 	suggestions: Location[]
+	/** The phone didn't say where it is: asks it again, false if it still won't. */
+	unlocated: boolean
+	locate: () => Promise<boolean>
 	isLoading: boolean
 	error?: Error
 }
@@ -27,7 +30,9 @@ type LocationSearchResult = {
 const NEARBY = 5
 const BEEN = 5
 const RESULTS = 20
-const special = (id: number) => id === LOCATION_HOME_ID || id === LOCATION_AWAY_ID
+const special = (id: number) => NOT_PLACES.includes(Number(id))
+/** What members like most, then the cafés we can say most about: better than the start of the alphabet. */
+const known = (l: any) => (l.favourite_count ?? 0) * 100 + (l.attributes?.length ?? 0)
 
 const useLocationSearch = ({ exclude }: { exclude?: number } = {}): LocationSearchResult => {
 	const { neq } = useLocalSearchParams<{ neq?: string }>()
@@ -67,10 +72,10 @@ const useLocationSearch = ({ exclude }: { exclude?: number } = {}): LocationSear
 					.slice(0, RESULTS)
 					.map((x) => x.l)
 			: []
-		return { nearby, been, suggestions: places.filter((l) => !shown.has(l.id)).slice(0, 5), searchResults }
+		return { nearby, been, suggestions: places.filter((l) => !shown.has(l.id)).sort((a, b) => known(b) - known(a)).slice(0, 5), searchResults }
 	}, [all, near.data, near.isDefault, beenIds, isLoading, error, query, neq, exclude])
 
-	return { query, setQuery, ...lists, locating: near.locating, isLoading, error }
+	return { query, setQuery, ...lists, locating: near.locating, unlocated: near.isDefault, locate: near.retry, isLoading, error }
 }
 
 export default useLocationSearch

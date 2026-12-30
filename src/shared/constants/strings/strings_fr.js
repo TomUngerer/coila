@@ -105,7 +105,7 @@ const strings_fr = {
 		},
 	},
 	explore: {
-		drinks: "Boissons",
+		drinks: "Cafés",
 		locations: "Lieux",
 		users: "Gens",
 		search_results: "Recherches",
@@ -120,13 +120,13 @@ const strings_fr = {
 		not_in_the_list: "Pas dans la liste ?",
 		add_it: "Ajoute-le !",
 		drinks: {
-			title: "Trouver des boissons",
+			title: "Trouver des cafés",
 			suggested_drinks: "Suggestions",
-			no_drinks_available: "Aucune boisson disponible",
+			no_drinks_available: "Aucun café disponible",
 		},
 		drink_types: {
-			title: "Types de boissons",
-			no_types: "Aucun type de boissons disponible",
+			title: "Types de cafés",
+			no_types: "Aucun type de cafés disponible",
 		},
 		locations: {
 			title: "Trouver des lieux",
@@ -172,13 +172,13 @@ const strings_fr = {
 		},
 	},
 	edit_drink: {
-		title: "Ajouter une boisson",
+		title: "Ajouter un café",
 		button: "Mettre à jour",
 		cancel: "annuler",
 		drink: {
-			label: "Choisis une boisson :",
-			placeholder: "Choisis une boisson",
-			error: "Choisis une boisson",
+			label: "Choisis un café :",
+			placeholder: "Choisis un café",
+			error: "Choisis un café",
 		},
 	},
 	me: {
@@ -235,7 +235,7 @@ const strings_fr = {
 		checkins: "Sorties",
 		unique_drinks: "Sortes de café",
 		unique_venues: "Lieux",
-		favourite_drinks: "Boissons préférées",
+		favourite_drinks: "Cafés préférés",
 		favourite_locations: "Lieux préférés",
 	},
 	settings: {

@@ -2,22 +2,19 @@ import { useState, useMemo } from "react"
 import { type Drink, useDrinkList } from "../drinks"
 import { coffeeWords } from "@/helpers/coffeeWords"
 import { normalizeString } from "@/helpers/normalizeString"
-import { useDrinkListByLocation } from "../drinks/drinks_by_location"
 
 interface UseDrinkSearchResult {
 	query: string
 	setQuery: (query: string) => void
 	searchResults: Drink[]
-	local: Drink[]
 	suggestions: Drink[]
 	isLoading: boolean
 	error: Error | null
 }
 
 const useDrinkSearch = (
-	locationId: number | undefined,
 	maxDrinks = 10,
-	/** Higher first; below zero is left out of the suggestions (search still finds it). */
+	/** Higher first. */
 	rank?: (id: number) => number
 ): UseDrinkSearchResult => {
 	const [query, setQuery] = useState("")
@@ -28,28 +25,18 @@ const useDrinkSearch = (
 		error: drinksError,
 	} = useDrinkList()
 
-	const {
-		data: localDrinksData = [],
-		isLoading: localDrinksIsLoading,
-		error: localDrinksError,
-	} = useDrinkListByLocation(locationId)
+	const isLoading = drinksIsLoading
+	const error = drinksError
 
-	const isLoading = drinksIsLoading || localDrinksIsLoading
-	const error = drinksError || localDrinksError
-
-	const { local, suggestions, searchResults } = useMemo(() => {
+	const { suggestions, searchResults } = useMemo(() => {
 		if (isLoading || error)
-			return { local: [], suggestions: [], searchResults: [] }
-
-		const localDrinkIds = new Set(localDrinksData.map((drink) => drink.id))
+			return { suggestions: [], searchResults: [] }
 
 		const of = (drink: Drink) => rank?.(Number(drink.id)) ?? 0
 		const best = (drinks: Drink[]) => [...drinks].sort((a, b) => of(b) - of(a))
 
-		const localList = best(localDrinksData).slice(0, maxDrinks)
-
 		// In the menu's order (espresso first), not by name.
-		const suggested = best(drinksData.filter((drink) => !localDrinkIds.has(drink.id) && of(drink) >= 0).sort((a, b) => Number(a.id) - Number(b.id))).slice(0, maxDrinks)
+		const suggested = best([...drinksData].sort((a, b) => Number(a.id) - Number(b.id))).slice(0, maxDrinks)
 
 		const normalizedQuery = normalizeString(query)
 		// Score each coffee: its name first (the start of it best), then the other words for it and its type; a near miss on the name (one typo) still counts.
@@ -67,22 +54,21 @@ const useDrinkSearch = (
 			normalizedQuery.length > 0
 				? drinksData
 						.map((drink) => ({ drink, s: score(drink) }))
-						// Poured here, or one you like: ahead of the others that match, never instead of matching.
+						// One you often have: ahead of the others that match, never instead of matching.
 						.filter((x) => x.s > 0)
-						.map(({ drink, s }) => ({ drink, s: s + (localDrinkIds.has(drink.id) ? 5 : 0) + of(drink) }))
+						.map(({ drink, s }) => ({ drink, s: s + of(drink) }))
 						.sort((a, b) => b.s - a.s)
 						.map((x) => x.drink)
 						.slice(0, maxDrinks)
 				: []
 
-		return { local: localList, suggestions: suggested, searchResults: results }
-	}, [drinksData, localDrinksData, isLoading, error, query, maxDrinks, rank])
+		return { suggestions: suggested, searchResults: results }
+	}, [drinksData, isLoading, error, query, maxDrinks, rank])
 
 	return {
 		query,
 		setQuery,
 		searchResults,
-		local,
 		suggestions,
 		isLoading,
 		error: error as Error | null,

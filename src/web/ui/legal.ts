@@ -19,8 +19,8 @@ export const PRIVACY: Both = {
       [
         "Your account: email address, password (scrambled, so nobody can read it), name, username, date of birth, language and city.",
         "If you add them: a photo, your gender.",
-        "Your visits: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the coffees you log.",
-        "The places and coffees you like, don't like or have tried.",
+        "Your visits: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the coffees you log, with whether each was to go. Coilà works out your usual coffee from them, for you alone.",
+        "The places you like, don't like or have tried, and the cafés where you liked a coffee or didn't.",
         "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
         "Places and coffees you add, the changes you suggest or make, the coffee beans and points you earn for them, and whether you have the Coilà bean.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
@@ -32,12 +32,12 @@ export const PRIVACY: Both = {
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, mates, coffee beans and Coilà bean, and the places and coffees you like or don't like.",
-        "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank. Mates nearby can be told when you log a coffee.",
+        "Anyone with an account: your username, name, photo, mates, coffee beans and Coilà bean, and the places you like or don't like.",
+        "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank, and the coffees you liked there. Mates nearby can be told when you log a coffee.",
         "Coilà's admins: the places and coffees you add or correct, with your username, so they can check them.",
         "Only you: private visits, your email address, date of birth and gender.",
       ],
-      "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. What you like, and invitations you send or accept, still show.",
+      "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. The places you like, and invitations you send or accept, still show.",
       "A place's page also tells everyone how many visits and visitors it has had: numbers only, never who. Private visits and people in ninja mode aren't counted.",
       "A mate is someone you've accepted and who has accepted you. The person who runs Coilà can access the database to keep it working, fix problems and answer requests.",
     ] },
@@ -88,10 +88,10 @@ export const PRIVACY: Both = {
       [
         "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, nom d'utilisateur, date de naissance, langue et ville.",
         "Si tu les ajoutes : une photo, ton genre.",
-        "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les cafés que tu ajoutes.",
-        "Les lieux et les boissons que tu aimes, que tu n'aimes pas ou que tu as essayés.",
+        "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les cafés que tu ajoutes, à emporter ou non. Coilà en déduit ton café habituel, pour toi seulement.",
+        "Les lieux que tu aimes, que tu n'aimes pas ou que tu as essayés, et les endroits où un café t'a plu ou non.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
-        "Les lieux et boissons que tu ajoutes, les modifications que tu proposes ou que tu fais, les grains de café et les points que tu gagnes pour ça, et si tu as le grain Coilà.",
+        "Les lieux et cafés que tu ajoutes, les modifications que tu proposes ou que tu fais, les grains de café et les points que tu gagnes pour ça, et si tu as le grain Coilà.",
         "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
       ],
     ] },
@@ -101,12 +101,12 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes grains de café, ton grain Coilà, et les lieux et boissons que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, tes grains de café, ton grain Coilà, et les lieux que tu aimes ou n'aimes pas.",
         "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un café.",
-        "Les admins de Coilà : les lieux et boissons que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
+        "Les admins de Coilà : les lieux et cafés que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, ton adresse e-mail, ta date de naissance et ton genre.",
       ],
-      "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Ce que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
+      "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Les lieux que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
       "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
       "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
@@ -137,7 +137,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Combien de temps", body: [
       "Tes données sont gardées tant que tu as un compte. Tu peux supprimer une sortie ou un café quand tu veux.",
-      "Réglages › Mon compte › Supprimer mon compte efface ton profil tout de suite, et tout ce que tu as noté peu après. Les lieux, boissons, corrections et tournées que tu as ajoutés restent, sans ton nom ; tes grains de café disparaissent. Le mot de passe brouillé reste aussi, sans lien avec un nom ou une adresse e-mail. Des copies peuvent rester un moment dans les sauvegardes et journaux des services utilisés.",
+      "Réglages › Mon compte › Supprimer mon compte efface ton profil tout de suite, et tout ce que tu as noté peu après. Les lieux, cafés, corrections et tournées que tu as ajoutés restent, sans ton nom ; tes grains de café disparaissent. Le mot de passe brouillé reste aussi, sans lien avec un nom ou une adresse e-mail. Des copies peuvent rester un moment dans les sauvegardes et journaux des services utilisés.",
     ] },
     { title: "Tes droits", body: [
       "Tu peux demander à voir tes données, les corriger, les supprimer, en recevoir une copie, limiter leur utilisation ou t'y opposer. Une bonne partie se fait dans l'appli ; pour le reste, écris-nous et on te répond dans le mois.",
@@ -210,11 +210,11 @@ export const TERMS: Both = {
     ] },
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Coilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
-      "Les lieux, boissons et corrections que tu ajoutes sont pour tout le monde. Coilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
+      "Les lieux, cafés et corrections que tu ajoutes sont pour tout le monde. Coilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
       "Les bons ajouts et les bonnes corrections peuvent rapporter des grains de café, qui valent des points. C'est pour s'amuser : ils n'ont aucune valeur en argent. À partir de 100 points, Coilà peut te donner le grain Coilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Coilà décide qui le reçoit et peut le reprendre.",
-      "Si ce que tu ajoutes est faux ou inventé, Coilà peut t'empêcher d'ajouter et de corriger des lieux et des boissons. Le reste de l'appli continue de marcher.",
+      "Si ce que tu ajoutes est faux ou inventé, Coilà peut t'empêcher d'ajouter et de corriger des lieux et des cafés. Le reste de l'appli continue de marcher.",
     ] },
-    { title: "Les cafés et les boissons", body: [
+    { title: "Les lieux et les cafés", body: [
       "Horaires, cartes et adresses viennent des gens et peuvent être faux ou dépassés. Vérifie auprès du café si c'est important. Les lieux viennent des contributeurs d'OpenStreetMap (ODbL), et certaines adresses de la Base Adresse Nationale et du registre des entreprises (Licence Ouverte). Coilà n'a pas de lien avec les lieux et marques affichés.",
     ] },
     { title: "En cas de problème", body: [

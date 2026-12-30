@@ -380,7 +380,8 @@ button {
 /* The 1px edge of the bottom bar, and of Me's slant and round buttons. */
 :root { --hairline: #c5b8a7; }
 @media (prefers-color-scheme: dark) { :root { --hairline: #4a4d55; } }
-.nav { --nav-off: #8e8e8f; }
+.nav { --nav-off: #7d7d7e; }
+@media (prefers-color-scheme: dark) { .nav { --nav-off: #8e8e8f; } }
 .nav-item:not([aria-current]) .nav-icon {
 	color: var(--nav-off);
 }
@@ -433,6 +434,8 @@ button {
 	.nav-date span {
 		color: var(--bg);
 	}
+	.nav-date:not([aria-current="page"] *) { background: #6b6b6b; }
+	@media (prefers-color-scheme: dark) { .nav-date:not([aria-current="page"] *) { background: currentColor; } }
 	/* Me: the photo alone, in a grey ring that turns to ink. */
 	.nav-item--me .nav-icon {
 		height: 48px;
@@ -2808,6 +2811,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .map-pin circle { fill: #fff; }
 .map-pin.is-on { transform: scale(1.25); }
 .map-pin.is-on path { fill: var(--tint); }
+.map-group { display: grid; place-items: center; width: 40px; height: 40px; border: 3px solid #ffffff; border-radius: 50%; background: #222222; color: #ffffff; font: 400 16px/1 var(--font); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.map-pin-wrap:focus-visible .map-group { outline: 2px solid var(--tint); outline-offset: 2px; }
 .map-pin-wrap:focus-visible { outline: none; }
 .map-pin-wrap:focus-visible .map-pin { transform: scale(1.25); outline: 2px solid var(--tint); outline-offset: 2px; border-radius: 50%; }
 .map-me { display: block; width: 18px; height: 18px; border-radius: 50%; background: #2f80ed; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 128, 237, 0.2); }
@@ -2906,6 +2911,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.explore-map .leaflet-tile-pane,
 	.hero-map .leaflet-tile-pane { filter: grayscale(1) invert(1) sepia(0.35) brightness(0.72) contrast(0.95); }
 	/* The place's own pin turns light on the dark map, like Explore's pins. */
+	.map-group { border-color: #222222; background: #ececee; color: #222222; }
 	.map-pin path { fill: #ececee; }
 	.map-pin circle { fill: #222; }
 	.map-pin.is-on path { fill: var(--tint); }
@@ -2915,22 +2921,11 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.map-pin, .map-card { transition: none; }
 }
 
-/* Amenities on a place's page: one line you slide, edge to edge, rather than wrapping. */
-.amenities.row-wrap {
-	flex-wrap: nowrap;
-	overflow-x: auto;
-	margin: 0 calc(-1 * var(--s5));
-	padding: 2px var(--s5);
-	scroll-padding: 0 var(--s5);
-	scroll-snap-type: x proximity;
-	scrollbar-width: none;
-	overscroll-behavior-x: contain;
-}
-.amenities.row-wrap::-webkit-scrollbar { display: none; }
-.amenities.row-wrap > li { flex: none; scroll-snap-align: start; }
-.amenities .chip { white-space: nowrap; }
-/* Blocks to press, like the other buttons. (The list scrolls sideways, which would cut the edge off without the padding.) */
-.amenities.row-wrap { padding-bottom: 4px; }
+/* Amenities on a place's page: right under where it is, all in sight. */
+.amenities.row-wrap { justify-content: center; gap: 12px 8px; padding-bottom: 4px; }
+.amenities .chip { min-height: 44px; }
+.amenities .chip--been i { color: var(--tint-ink, #8a5a2b); }
+@media (prefers-color-scheme: dark) { .amenities .chip--been i { color: var(--tint); } }
 .amenities .chip { --edge-c: #d9cdbd; box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .amenities .chip.chip:is(:active, [aria-expanded="true"]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .amenities .chip { --edge-c: #1f2023; background: #34363b; } }
@@ -3219,7 +3214,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big small { font-size: 14px; line-height: 1.1; color: #b4b6b8; }
 .big b { font-weight: 400; color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
-.big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
+.big[data-tone="grey"] { --face: #646668; --edge-c: #414345; }
 .big[data-tone="grey"] small { color: #f2ece3; }
 .big[data-tone="tint"] { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 .big[data-tone="tint"] small { color: #222222; }
@@ -3254,7 +3249,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .steps-item[data-on] { color: var(--ink); }
 .steps-item:active:not(:disabled):not([aria-current]) { filter: brightness(0.94); }
 .steps-art { position: relative; display: grid; place-items: center; width: 100px; height: 100px; flex: none; margin: -50px; transition: transform 0.35s var(--ease); }
-.step-liquid { fill: #c89b72; transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
+.step-liquid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
 .step-body { display: flex; flex-direction: column; gap: 20px; width: 270px; max-width: 100%; padding-bottom: 20px; }
 .step .step-body .big { flex: none; }
 .step-note { font-size: 15px; text-align: center; text-wrap: balance; color: var(--muted); }
@@ -3331,7 +3326,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .picker .item, .picker .tile { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .picker button.item:active, .picker .tile:active, .picker .item[data-down], .picker .tile[data-down] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); transition-duration: 0.04s; }
 /* Home and Away: the grey of .big[data-tone="grey"], so they stand apart from the white places below. */
-.picker .tile { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; }
+.picker .tile { --face: #646668; --edge-c: #414345; color: #ffffff; }
 .picker .tile i { color: inherit; }
 .picker .tile .small { display: block; color: #e0d6c8; }
 .picker .item-sub, .picker .tile .small { font: 400 13px/1.35 var(--font); }
@@ -3431,7 +3426,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
 .slab .btn--light { --face: var(--surface); --edge-c: #d9cdbd; color: var(--ink); }
 .slab .btn--danger { --face: #b3203c; --edge-c: #7a1127; color: #ffffff; }
-.slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } /* dark: at the end */
+.slab .btn--grey { --face: #646668; --edge-c: #414345; color: #ffffff; } /* dark: at the end */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
 .slab .card, .slab .stat { border-radius: 5px; box-shadow: none; }
 .slab .card-title, .slab .stat dd, .slab .stat dt, .slab .period-label, .slab .hours, .slab .found-at a, .slab .empty-title, .slab .profile-counts, .slab .count-link { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
@@ -3597,7 +3592,46 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .open-now[data-open] { color: var(--open); }
 .place-head .open-now::before { color: var(--ink); }
 .place { --open: #2c7a2a; }
+/* What's in a coffee (ui/Recipe.tsx): the cup in layers, what they are, and a few words. */
+.recipe { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 480px; align-self: center; font-family: var(--font); text-align: center; text-wrap: pretty; line-height: 1.45; }
+.recipe p { margin: 0; }
+.recipe-top { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.recipe-cup { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--line); }
+.recipe-cup svg { width: 88px; height: auto; translate: -6px; } /* the body in the middle, not the handle */
+.recipe-parts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: left; font-size: 17px; }
+.recipe-parts li { display: flex; align-items: center; gap: 8px; }
+.recipe-parts i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(31, 31, 31, 0.25); }
+.recipe-parts b { font-variant-numeric: tabular-nums; }
+@media (prefers-color-scheme: dark) { .recipe-cup { background: rgba(245, 240, 233, 0.75); } }
+/* Liked it there, or not. */
+/* In its card: plain rows with a line between them, not tiles of their own. */
+.had-at.had-at .list--stack { padding: 0; }
+.had-at.had-at .list--stack > li { background: none; }
+.had-at.had-at.had-at .list--stack > li:last-child .item.item { box-shadow: none; }
+.had-at.had-at .list--stack .item { min-height: 60px; padding: 0; gap: 0; background: none; }
+.had-at.had-at .list--stack .item-main { min-height: 60px; padding: 0; gap: 0; background: none; }
+.had-at.had-at .list--stack .item-media { width: 36px; padding-right: 10px; }
+.taste { display: inline-flex; gap: 2px; }
+.taste .icon-btn { color: var(--muted); opacity: 0.55; }
+.taste .icon-btn[aria-pressed="true"] { opacity: 1; color: var(--red); }
+.taste .icon-btn[aria-pressed="true"][data-tone="tint"] { color: var(--tint); }
+/* One tap for what you usually have. */
+.usuals { display: flex; justify-content: center; align-self: center; gap: 10px; width: 270px; max-width: 100%; }
+.step--list .step-body .usuals .big { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 8px; }
+.step--list[data-searching] .usuals { display: none; }
 .place-go { flex: none; align-self: center; width: 270px; max-width: 100%; margin-bottom: 6px; }
+/* Home, work or away: three across, the icon over its word. */
+.picker .tiles { flex-wrap: nowrap; gap: 10px; }
+.picker .tiles .tile { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; min-height: 66px; padding: 8px 4px; text-align: center; font-size: 16px; }
+.locate { gap: 8px; }
+/* Sitting in or to go, for the list under it. */
+.sit-go { display: grid; gap: 10px; width: 270px; max-width: 100%; align-self: center; }
+.sit-go .segmented button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.step--list[data-searching] .sit-go .step-note { display: none; }
+.today-more .big { min-height: 48px; padding: 6px 8px; font-size: 16px; }
+.habits { display: grid; gap: 12px; margin-bottom: var(--s6); font-family: var(--font); }
+.habits h2 { margin: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.habits > p { margin: 0; text-align: center; text-wrap: balance; }
 .place-top { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-bottom: 6px; }
 .place-top .place-go { flex: 0 1 270px; min-width: 0; margin-bottom: 0; }
 .place-top .link-tile { flex: none; width: 60px; height: auto; margin-bottom: 0; }
@@ -3713,15 +3747,15 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
    Pressed, it sinks a little more. */
 .slot, .photo-pick:has(.photo-empty) { --floor: #ece4d9; --wall: #d9cdbd; border: 1px dashed #bfb1a0; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); transition: box-shadow 0.12s ease-out; }
 .slot { border-radius: 5px; font: 400 18px/1.15 var(--font); }
-.slot, .photo-pick .photo-empty { color: #737577; }
+.slot, .photo-pick .photo-empty { color: #5e5e5e; }
 .slot { width: 100%; min-height: 64px; padding-top: 4px; }
 .slot--card { min-height: 140px; }
 .row > .slot { flex: 1; width: auto; min-height: 48px; } /* its floor goes under the plus */
 .slot:is(:active, [data-down]) { transform: none; box-shadow: inset 0 7px 0 var(--wall); }
-@media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #e8dfd3; background: var(--floor); } .slot:hover { color: #737577; } }
+@media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #e8dfd3; background: var(--floor); } .slot:hover { color: #5e5e5e; } }
 @media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
-.slot, .photo-pick .photo-empty { color: #8e9095; }
-.slot:hover { --floor: #1d1e21; color: #8e9095; }
+.slot, .photo-pick .photo-empty { color: #a4a6ab; }
+.slot:hover { --floor: #1d1e21; color: #a4a6ab; }
 }
 @media (prefers-reduced-motion: reduce) {.slot { transition: none; } }
 
@@ -4162,7 +4196,7 @@ p.small .link { font-size: inherit; }
 .sheet-panel:has(> .amenity) { background: var(--bg); }
 .sheet-panel .amenity .btn--light { --face: var(--surface); }
 .amenity { display: flex; flex-direction: column; align-items: center; gap: var(--s4); padding: var(--s3) 0 var(--s2); font-family: var(--font); text-align: center; }
-.amenity > i { font-size: 72px; }
+.amenity > i, .amenity > svg { font-size: 72px; }
 .amenity > .icon-btn { position: absolute; top: var(--s4); right: var(--s4); }
 .amenity .detail-title { font-family: var(--font); font-weight: 400; }
 .amenity p { margin: 0; }
@@ -4180,6 +4214,8 @@ p.small .link { font-size: inherit; }
 .welcome-art { display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 200px; margin: 12px 0; }
 .welcome-art .step-art { width: 190px; height: 190px; transform: none; }
 .welcome-demo { display: grid; place-items: center; }
+.welcome-takeaway { display: grid; place-items: center; width: 169px; height: 169px; border-radius: 50%; } /* as wide as the first one's */
+.welcome-takeaway svg { height: 118px; }
 .welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .welcome .menu:empty { display: none; }
 .welcome-dots { display: flex; }
@@ -4248,7 +4284,6 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 @keyframes coffee-in { from { opacity: 0; } }
 
 /* A place's drinks and a drink's places: the button under the list. */
-.section > .menu-add { justify-self: start; align-self: flex-start; margin: 0 0 12px; }
 .section > p.muted { margin: 0; }
 
 /* Bottle caps, for improving places and drinks: on their own, in a pile on a profile, and to pick when approving. */
@@ -4283,20 +4318,16 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .cap-start { display: grid; gap: 2px; }
 .cap-coila .muted { font-size: 14px; }
 .cap-start b { font: 400 18px/1.2 var(--font); }
-.cap-list, .cap-key { margin: 0; padding: 0; list-style: none; }
+.cap-list { margin: 0; padding: 0; list-style: none; }
 .cap-list { display: flex; justify-content: space-between; margin: 18px 0; }
 .cap-list li { display: grid; justify-items: center; gap: 6px; font: 400 18px/1 var(--font); }
 .cap-list li[data-none] { opacity: .4; }
-.cap-key { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
-.cap-key li { display: flex; align-items: center; gap: 12px; }
 .cap-pick { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 16px; }
 .cap-pick button { padding: 6px 2px; border: 0; background: none; opacity: .4; cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease; }
 .cap-pick button[aria-pressed="true"] { opacity: 1; transform: scale(1.18); }
 .cap-pick button:disabled { opacity: .15; cursor: default; }
 .cap-pick p { flex-basis: 100%; margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .cap-pick button { transition: none; } }
-/* The black one would sink into the dark. */
-@media (prefers-color-scheme: dark) { .cap[data-colour="dark"] svg { filter: brightness(1.45); } }
 .review-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
 .review-acts .btn { min-width: 0; padding-inline: 6px; }
 .review { scroll-margin-top: 90px; }

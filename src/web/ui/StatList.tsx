@@ -2,9 +2,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useDrinkCount } from "@/api/drinks";
 import { useLocationCount } from "@/api/locations";
-import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
+import { useTastes } from "@/api/tastes";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
-import { useUserDislikedDrinksList } from "@/api/dislikes/drinks";
 import { useUserDislikedLocationsList } from "@/api/dislikes/locations";
 import { useUserVisitStats } from "@/api/visits/visit_stats";
 import { api, q } from "@/lib/convex";
@@ -15,7 +14,7 @@ import { DrinkRow, LocationRow } from "./rows";
 import { Empty, SkeletonList } from "./State";
 import { Tally, TallyOf } from "./Tally";
 import { t, nf } from "./i18n";
-import { hasPage } from "./placePage";
+import { hasPage, placeName } from "./placePage";
 
 type Kind = "drinks" | "locations";
 const PAGE = 10;
@@ -52,22 +51,38 @@ summary={total ? <TallyOf icon={kind === "drinks" ? "coffee-cup" : "location-dot
   );
 }
 
-export function LikedList({ kind, mode }: { kind: Kind; mode: "favourite" | "disliked" }) {
+/** Coffees you rated, each at its café. */
+export function TasteList({ liked }: { liked: boolean }) {
   const { userId } = useAuth();
-  // Call every list hook (rules of hooks), use the one this page shows.
-  const all = { drinks: { favourite: useUserFavouriteDrinksList(userId, 999), disliked: useUserDislikedDrinksList(userId, 999) }, locations: { favourite: useUserFavouriteLocationsList(userId, 999), disliked: useUserDislikedLocationsList(userId, 999) } };
-  const { data = [], isPending } = all[kind][mode] as { data?: any[]; isPending: boolean };
-  const drinkCount = useDrinkCount().data, placeCount = useLocationCount().data;
-  const total = kind === "drinks" ? drinkCount : placeCount;
-  const items = data.map((x: any) => (kind === "drinks" ? x.drink : x.location)).filter(Boolean);
-  const noun = t(kind === "drinks" ? "drinks" : "places");
+  const { data = [], isPending } = useTastes(userId, 999);
+  const rows = data.filter((x) => x.liked === liked);
+  if (isPending) return <div className="page page--wide picker stat-list"><SkeletonList rows={5} /></div>;
+  return (
+    <div className="page page--wide picker stat-list">
+      {rows.length ? (
+        <>
+          <Tally icon={liked ? "heart" : "face-meh"} n={rows.length} />
+          <ul className="list list--cards">{rows.map((x) => <li key={x.id}><DrinkRow drink={x.drink} note={placeName(x.location)} href={`/drinks/${x.drink.id}`} /></li>)}</ul>
+        </>
+      ) : <Empty title={t(liked ? "No favourite coffees yet. Open a coffee you've had and tap the heart next to the café." : "Nothing here yet. Open a coffee you've had and tap “Not for me” next to the café.")} />}
+    </div>
+  );
+}
+
+export function LikedList({ mode }: { mode: "favourite" | "disliked" }) {
+  const { userId } = useAuth();
+  // Both hooks, always (rules of hooks): the one this page shows is used.
+  const all = { favourite: useUserFavouriteLocationsList(userId, 999), disliked: useUserDislikedLocationsList(userId, 999) };
+  const { data = [], isPending } = all[mode] as { data?: any[]; isPending: boolean };
+  const total = useLocationCount().data;
+  const items = data.map((x: any) => x.location).filter(Boolean);
   return (
     <List
       loading={isPending}
-      summary={items.length && total ? <Tally icon={mode === "favourite" ? "heart" : "face-tired"} n={items.length} of={t("of %{total} %{noun}", { total: nf(total), noun })} /> : null}
+      summary={items.length && total ? <Tally icon={mode === "favourite" ? "heart" : "face-meh"} n={items.length} of={t("of %{total} %{noun}", { total: nf(total), noun: t("places") })} /> : null}
       items={items}
-      kind={kind}
-      empty={t(mode === "favourite" ? (kind === "drinks" ? "No favourite coffees yet. Tap the heart on a coffee to save it here." : "No favourite places yet. Tap the heart on a place to add it.") : (kind === "drinks" ? "No coffees marked as 'Not for me' yet. Use that option to keep them out of your suggestions." : "No disliked places. Use “Not for me” on a place to hide it from suggestions."))}
+      kind="locations"
+      empty={t(mode === "favourite" ? "No favourite places yet. Tap the heart on a place to add it." : "No disliked places. Use “Not for me” on a place to hide it from suggestions.")}
     />
   );
 }

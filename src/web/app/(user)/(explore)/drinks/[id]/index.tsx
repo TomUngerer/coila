@@ -1,15 +1,10 @@
-import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink } from "@/api/drinks";
-import { usePlacesWith } from "@/api/menus";
+import { useSetTaste, useTastedAt, type TastedAt } from "@/api/tastes";
 import { ago } from "../../../../../ui/ago";
-import Button from "../../../../../ui/Button";
-import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { useVisitListByDrink } from "@/api/visits/visits_by_drink";
-import { useIsDrinkFavourited, useToggleUserFavouriteDrink } from "@/api/favourites/drinks";
-import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/drinks";
 import { useEditsLive } from "@/api/caps";
-import { LOCATION_HOME_ID } from "@/constants/Data";
+import { LOCATION_HOME_ID, LOCATION_WORK_ID } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
@@ -22,15 +17,20 @@ import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../.
 import { useListedDrink } from "../../../../../ui/known";
 import { SkBelow } from "../../../../../ui/Skeleton";
 import { coming } from "../../../../../ui/coming";
-import { Empty, Loading, Section } from "../../../../../ui/State";
-import { placeName } from "../../../../../ui/placePage";
+import { Empty, Loading } from "../../../../../ui/State";
+import { hasPage, placeName } from "../../../../../ui/placePage";
+import { placeIcon } from "../../../../../ui/placeIcon";
+import Recipe from "../../../../../ui/Recipe";
+import { friendlyError } from "../../../../../ui/errors";
+import { haptic } from "../../../../../ui/haptics";
+import { toast } from "../../../../../ui/toast";
 import { t } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
-import { LocationRow } from "../../../../../ui/rows";
+import { Row } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
 
-/** A coffee: what it is, who drinks it, and where. */
+/** A coffee: what's in it, where you've had it and who drinks it. */
 export default function DrinkPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const num = Number(id);
@@ -41,13 +41,9 @@ export default function DrinkPage() {
   const listed = useListedDrink(num);
   const drink: typeof asked.data = asked.data ?? listed;
   const logged = useVisitListByDrink(num), logs = logged.data ?? [];
-  const places = usePlacesWith(num); // for FoundAt, below: asked for here, it comes with the drink instead of after it
-  const { isFavourited, isLoading: favBusy } = useIsDrinkFavourited(num);
-  const { isDisliked, isLoading: disBusy } = useIsDrinkDisliked(num);
+  const places = useTastedAt(num);
   const { data: live } = useEditsLive();
   const canEdit = useCanEdit();
-  const fav = useToggleUserFavouriteDrink();
-  const dis = useToggleUserDislikedDrink();
   // Checked in somewhere: log this drink there in one tap.
   const { data: current } = useUserVisitCurrent(userId);
   const { log, isPending: logging } = useLogDrink();
@@ -61,7 +57,7 @@ export default function DrinkPage() {
   const people = new Set(logs.map((l: any) => l.visit?.user?.user_id)).size;
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);
   const seen = new Set<string>();
-  const recent = logs.filter((l: any) => l.visit?.location?.id !== LOCATION_HOME_ID).filter((l: any) => {
+  const recent = logs.filter((l: any) => ![LOCATION_HOME_ID, LOCATION_WORK_ID].includes(Number(l.visit?.location?.id))).filter((l: any) => {
     const u = l.visit?.user?.user_id;
     if (seen.has(u)) return false;
     seen.add(u);
@@ -72,13 +68,7 @@ export default function DrinkPage() {
     <>
       <Screen options={{ headerShown: false, title: drink?.name ?? t("Coffee") }} />
       <DetailTop
-        actions={drink ? (
-          <>
-            <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ drinkId: num, isFavourite: isFavourited }); }} />
-            <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ drinkId: num, isDisliked }); }} />
-            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit coffee" : "Suggest a change")} onClick={edit} /> : null}
-          </>
-        ) : null}
+        actions={drink && canEdit ? <HeroAction icon="pen" label={t(live ? "Edit coffee" : "Suggest a change")} onClick={edit} /> : null}
       />
       {!drink ? <Loading /> : (
         <div className="page page--wide place picker slab">
@@ -90,10 +80,11 @@ export default function DrinkPage() {
             <EditWaiting kind="drink" num={num} />
           </header>
           {current?.id && current.location?.name ? (
-            <BigButton className="place-go" loading={logging} sub={placeName(current.location)} onClick={() => log(current, { id: num, name: drink.name })}>
-              {t("Add this coffee")}
+            <BigButton className="place-go" loading={logging} sub={t("add this coffee")} onClick={() => log(current, { id: num, name: drink.name })}>
+              {t("Having one now?")}
             </BigButton>
           ) : null}
+          <Recipe name={drink.name} />
 
           {coming(asked, logged, places) ? <SkBelow rows /> : <>
           {logs.length ? (
@@ -104,7 +95,7 @@ export default function DrinkPage() {
             ]} />
           ) : null}
           <div className="split split--drink">
-            <aside><FoundAt drink={num} /></aside>
+            <aside><HadAt drink={num} places={places.data ?? []} /></aside>
             <div className="stack">
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
               {recent.length ? (
@@ -121,21 +112,34 @@ export default function DrinkPage() {
   );
 }
 
-/** The places that serve it, nearest first with how far they are; by name when the phone doesn't say where it is. */
-function FoundAt({ drink }: { drink: number }) {
-  const canEdit = useCanEdit();
-  const { data: places = [], isPending } = usePlacesWith(drink);
-  const { data: near, isDefault } = useNearbyLocations(Infinity);
-  const list = useMemo(() => {
-    const far = new Map((near as any[]).map((l) => [l.id, l.distance]));
-    return places.map((p) => (isDefault ? p : { ...p, distance: far.get(p.id) })).sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity) || 0);
-  }, [places, near, isDefault]);
-  if (isPending || (!list.length && !canEdit)) return null;
+/** Where you've had it, and whether you liked it there: a flat white isn't good or bad, one café's is. */
+function HadAt({ drink, places }: { drink: number; places: TastedAt[] }) {
+  const taste = useSetTaste(drink);
+  const set = (x: TastedAt, liked: boolean) => {
+    haptic("tick");
+    taste.mutate({ place: x.id, liked: x.liked === liked ? null : liked }, { onError: (e) => toast(friendlyError(e as Error, t("Couldn't save. Try again.")), "error") });
+  };
   return (
-    <Section title={t("Where to find it")}>
-      {list.length ? <StackList items={list} row={(p) => <LocationRow location={p} note={p.confirmed_at ? t("Last seen %{when}", { when: ago(p.confirmed_at) }) : undefined} press onClick={() => router.push(`/places/${p.id}`)} />} />
-        : <p className="muted">{t("Nobody has said yet. Seen it somewhere?")}</p>}
-      {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/places?includeHome=isFalse&drink=${drink}`)}><Icon name="plus" size={14} /> {t("Add a place")}</Button> : null}
-    </Section>
+    <Card className="had-at" title={t("Where you've had it")}>
+      {places.length ? (
+        <StackList items={places} row={(x) => {
+          const name = placeName(x.location), page = hasPage(x.id);
+          return (
+            <Row
+              press="main" onClick={page ? () => router.push(`/places/${x.id}`) : undefined}
+              media={<span className="item-media item-media--tile"><Icon name={page ? placeIcon(x.location.type?.name) : "house"} size={18} /></span>}
+              title={name}
+              sub={[x.times ? t(x.times === 1 ? "once" : "%{n} times", { n: x.times }) : null, x.last ? ago(x.last) : null].filter(Boolean).join(" · ") || undefined}
+              end={(
+                <span className="taste" role="group" aria-label={name}>
+                  <button type="button" className="icon-btn" data-tone="red" aria-pressed={x.liked === true} aria-label={t("Like")} title={t("Like")} onClick={() => set(x, true)}><Icon name="heart" size={18} /></button>
+                  <button type="button" className="icon-btn" data-tone="tint" aria-pressed={x.liked === false} aria-label={t("Not for me")} title={t("Not for me")} onClick={() => set(x, false)}><Icon name="face-meh" size={18} /></button>
+                </span>
+              )}
+            />
+          );
+        }} />
+      ) : <p className="muted">{t("Nowhere yet. Once you've logged one, say here if you liked it.")}</p>}
+    </Card>
   );
 }

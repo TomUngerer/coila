@@ -4,7 +4,7 @@ import { useDrinkList } from "@/api/drinks";
 import { useDrinkAttributes, usePlaceAttributes } from "@/api/attributes/attributes";
 import { coffeeWords } from "@/helpers/coffeeWords";
 import { useLocationList } from "@/api/locations";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { NOT_PLACES } from "@/constants/Data";
 import { useUserList } from "@/api/users";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
@@ -28,8 +28,6 @@ import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
 import { isMine, useMine, type Mine } from "../../../ui/mine";
 import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
-import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
-import { usePlaceCounts } from "@/api/menus";
 import { useCanEdit } from "../../../ui/editing";
 import { useCoordinates } from "@/api/geolocalisation/coords";
 import { useBuddies } from "@/api/friends";
@@ -137,7 +135,7 @@ const names = (all: { id: number; name: string }[], ids: number[]) => all.filter
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey, first }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
@@ -146,8 +144,6 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   order?: (results: any[], q: string) => any[];
   /** Names what is listed (its filters too), for how far it had been scrolled. */
   list: string;
-  /** Some to list first, under a title of their own. */
-  first?: { title: string; has: (x: any) => boolean };
 }) {
   const canEdit = useCanEdit();
   const { getString } = useStrings();
@@ -162,9 +158,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const found = list.filter((x) => matches(x, q));
     return order ? order(found, q) : found;
   }, [list, query]);
-  const suggested = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
-  const leading = first ? suggested.filter(first.has) : [];
-  const others = first ? suggested.filter((x) => !first.has(x)) : suggested;
+  const others = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
   const searching = !!query.trim();
   const long = searching ? results : others;
   const { n, end, more } = useMoreRows(searching ? `${listKey} “${query.trim()}”` : listKey, long.length);
@@ -181,8 +175,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   return (
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
-      {leading.length ? <Section title={first!.title}>{grid(leading)}</Section> : null}
-      {others.length ? <Section title={leading.length ? t("Other coffees") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length ? null : <Empty title={t("Nothing here yet")} />}
+      {others.length ? <Section title={suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
@@ -194,11 +187,6 @@ function Drinks(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
   const { data, isPending, error } = useDrinkList();
-  // At a café: what's served there first. Otherwise the list is just every drink.
-  const { data: current } = useUserVisitCurrent(userId);
-  const barId = current?.location?.id;
-  const { data: atBar } = useDrinkListByLocation(barId ? Number(barId) : undefined);
-  const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
   const { data: labels = [] } = useDrinkAttributes();
   const labelled = new Map(labels.map((a) => [a.id, labelWords(a.name)]));
   // "iced latte", "café sans lait": each word its own way, small ones left out, one of several without its s.
@@ -209,7 +197,7 @@ function Drinks(p: PaneProps) {
     return words.length > 0 && words.every((w) => has.some((x) => x.includes(w)) || starts.some((x: string) => x.startsWith(w)));
   };
   const exact = (d: any, q: string) => says(d) || [d.name, d.type?.name].some((x) => normalizeString(x ?? "").includes(q));
-  // Yours (liked, not for you, had) and the kind. In the address, so they're still there on the way back.
+  // The ones you've had, and the kind. In the address, so they're still there on the way back.
   const { mine: mineParam, type: typeParam, has: hasParam } = useLocalSearchParams<{ mine?: string; type?: string; has?: string }>();
   const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const mine = isMine(mineParam) ? mineParam : null;
@@ -228,7 +216,6 @@ function Drinks(p: PaneProps) {
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const d of marked) if (d.type) c[d.type.id] = (c[d.type.id] ?? 0) + 1; return c; }, [marked]);
   const go = (m: Mine | null, ty: string | null, ticks = has) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}), ...(ticks.length ? { has: ticks.join(",") } : {}) } });
   const searching = !!p.query.trim();
-  const { data: at = {} } = usePlaceCounts();
   const filtered = searching ? null : mine;
   const heading = searching ? "" : names(labels, has);
   return (
@@ -241,7 +228,6 @@ function Drinks(p: PaneProps) {
       </div>
     ) : null}
     <Pane {...p} recent={filtered || heading ? [] : p.recent} all={searching ? all : marked.filter(isType)} list={`drinks ${searching ? "" : `${type ?? ""} ${mine ?? ""} ${has}`}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
-      first={!filtered && !heading && served.size ? { title: t("Served at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
       recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : heading || types.find(([id]) => id === type)?.[1] || t("All coffees")}
       matches={(d, q) => exact(d, q) || (q.length >= 4 && nearMiss(normalizeString(d.name), q))}
       order={(found, q) => {
@@ -249,7 +235,7 @@ function Drinks(p: PaneProps) {
         const real = found.filter((d) => exact(d, q));
         return real.length ? real : found;
       }}
-      row={(d) => <DrinkRow drink={d} press where={searching && at[d.id] ? t(at[d.id] === 1 ? "At 1 place" : "At %{n} places", { n: at[d.id] }) : undefined} onClick={() => p.open(d)} />} />
+      row={(d) => <DrinkRow drink={d} press onClick={() => p.open(d)} />} />
     </>
   );
 }
@@ -257,10 +243,11 @@ function Drinks(p: PaneProps) {
 function Locations(p: PaneProps) {
   const { getString } = useStrings();
   const { data, isPending, error } = useLocationList();
-  // "Home / Shop" and "Away" are check-in choices, not places to explore.
-  const real = (l: any) => l.id !== LOCATION_HOME_ID && l.id !== LOCATION_AWAY_ID;
-  // Nearest first, with how far each one is.
-  const { coords } = useCoordinates();
+  // Home, Work and Away are check-in choices, not places to explore.
+  const real = (l: any) => !NOT_PLACES.includes(Number(l.id));
+  // Nearest first, with how far each one is; neither when the phone doesn't say where it is.
+  const { coords: found, isDefault } = useCoordinates();
+  const coords = isDefault ? null : found;
   const places = useMemo(() => (data ?? []).filter(real).map((l: any) =>
     coords && l.latitude != null && l.longitude != null ? { ...l, distance: metres(coords as any, { latitude: Number(l.latitude), longitude: Number(l.longitude) }) } : l,
   ), [data, coords]);

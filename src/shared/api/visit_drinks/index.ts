@@ -6,6 +6,7 @@ export type UserVisitDrink = {
 	id: string
 	timestamp: string
 	name: string
+	to_go?: boolean
 }
 
 const one = (d: any) =>
@@ -13,6 +14,7 @@ const one = (d: any) =>
 		user_visit_id: d.user_visit_id,
 		drink_id: Number(d.drink_id),
 		timestamp: d.timestamp,
+		to_go: d.to_go || undefined,
 	})
 
 export const useInsertVisitDrink = () => {
@@ -72,14 +74,14 @@ export const useDeleteVisitDrinks = () =>
 /** Put them back as they were. */
 export const useRestoreVisitDrinks = () =>
 	useVisitDrinksMutation(({ visitId, drinks }: { visitId: string; drinks: UserVisitDrink[] }) =>
-		mNow(api.visits.restoreVisitDrinks, { visitId: visitId as any, drinks: drinks.map((d) => ({ drink_id: Number(d.drink_id), timestamp: d.timestamp })) }),
+		mNow(api.visits.restoreVisitDrinks, { visitId: visitId as any, drinks: drinks.map((d) => ({ drink_id: Number(d.drink_id), timestamp: d.timestamp, to_go: d.to_go || undefined })) }),
 	)
 
 /** Save a visit's drinks from the edit form in one go (keeps, updates, adds, removes). */
 export const useSaveVisitDrinks = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
-		async mutationFn({ visitId, drinks }: { visitId: string; drinks: { id?: string; drink_id: number; timestamp: string }[] }) {
+		async mutationFn({ visitId, drinks }: { visitId: string; drinks: { id?: string; drink_id: number; timestamp: string; to_go?: boolean }[] }) {
 			await m(api.visits.saveVisitDrinks, { visitId: visitId as any, drinks })
 		},
 		async onSuccess() {

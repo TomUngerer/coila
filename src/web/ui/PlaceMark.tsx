@@ -1,7 +1,5 @@
 import { useIsLocationBeen } from "@/api/been/locations";
-import { useMeDislikedDrinksList } from "@/api/dislikes/drinks";
 import { useMeDislikedLocationsList } from "@/api/dislikes/locations";
-import { useMeFavouriteDrinksList } from "@/api/favourites/drinks";
 import { useMeFavouriteLocationsList } from "@/api/favourites/locations";
 import { useUserVisitStats } from "@/api/visits/visit_stats";
 import { useAuth } from "@/providers/AuthProvider";
@@ -24,11 +22,9 @@ export default function PlaceMark({ id, tick = true }: { id: number; tick?: bool
   return <Mark liked={liked?.includes(id)} disliked={disliked?.includes(id)} done={tick && (isBeen || hasVisited) && t("You've been here")} />;
 }
 
-/** After a drink's name. */
+/** After a coffee's name: had or not. Liking one is about a café's (api/tastes), so it isn't said here. */
 export function DrinkMark({ id }: { id: number }) {
   const { userId } = useAuth();
-  const { data: liked } = useMeFavouriteDrinksList();
-  const { data: disliked } = useMeDislikedDrinksList();
   const { data: stats } = useUserVisitStats(userId);
-  return <Mark liked={liked?.includes(id)} disliked={disliked?.includes(id)} done={stats?.consumedDrinkIds.some((d) => Number(d) === id) && t("You've had it")} />;
+  return <Mark done={stats?.consumedDrinkIds.some((d) => Number(d) === id) && t("You've had it")} />;
 }

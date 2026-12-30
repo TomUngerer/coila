@@ -167,7 +167,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
     queryClient.setQueryData(["selected", "location"], visit.location);
     queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
     queryClient.setQueryData(["selected", "users"], visit.attendees || []);
-    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp })));
+    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, to_go: d.to_go })));
     router.push(`/visits/${visit.id}/edit`);
     if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
   };
@@ -177,7 +177,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
-    if (prev && prev[0].drink_id === d.drink_id) prev.push(d);
+    if (prev && prev[0].drink_id === d.drink_id && !prev[0].to_go === !d.to_go) prev.push(d);
     else acc.push([d]);
     return acc;
   }, []);
@@ -212,7 +212,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
                     <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
                     <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
                       <span className="visit-row-name">{d.name}</span>
-                      <span className="visit-row-sub">{several ? coffees(run.length) : d.type?.name}</span>
+                      <span className="visit-row-sub">{[several ? coffees(run.length) : d.type?.name, d.to_go && t("to go")].filter(Boolean).join(" · ")}</span>
                     </Link>
                     {several ? <button type="button" className="visit-row-edit" onClick={() => setExpanded(true)} aria-label={t("Show each %{drink}, to edit one", { drink: d.name })}><Icon name="chevron-down" size={17} /></button> : null}
                   </div>

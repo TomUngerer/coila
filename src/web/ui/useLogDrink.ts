@@ -64,7 +64,7 @@ export function useLogDrink() {
 
   const log = (
     visit: { id: string; location?: { id: any }; drinks?: any[] },
-    drink: { id: any; name?: string },
+    drink: { id: any; name?: string; to_go?: boolean },
     opts: { label?: string; onLogged?: () => void } = {},
   ) => {
     const now = Date.now();
@@ -73,20 +73,20 @@ export function useLogDrink() {
     );
     // No signal: keep it on the phone with its real time, and send it when the connection is back.
     const queue = () => {
-      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), name: drink.name, userId: userId ?? undefined });
+      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), to_go: drink.to_go, name: drink.name, userId: userId ?? undefined });
       setTimeout(() => haptic("tick"), 120);
       toast(drink.name ?? t("Your coffee"), "drink", { label: t("Saved on your phone: it'll be sent when you're back online"), ms: 5000 });
       opts.onLogged?.();
     };
     if (typeof navigator !== "undefined" && navigator.onLine === false) return queue();
     insert.mutate(
-      { drink: { user_visit_id: visit.id, drink_id: drink.id }, location_id: visit.location?.id },
+      { drink: { user_visit_id: visit.id, drink_id: drink.id, to_go: drink.to_go }, location_id: visit.location?.id },
       {
         onSuccess(res) {
           queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
           setTimeout(() => haptic(repeat ? "thud" : "tick"), 120);
           toast(drink.name ?? t("Your coffee"), "drink", {
-            label: repeat ? t("Again within a minute") : opts.label ?? t("Logged"),
+            label: repeat ? t("Again within a minute") : opts.label ?? t(drink.to_go ? "Logged, to go" : "Logged"),
             ms: repeat ? 7000 : 5000,
             action: res?.id
               ? {

@@ -39,28 +39,31 @@ export function useCoordinates(ask = true) {
 	const [isError, setIsError] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 
-	useEffect(() => {
-		;(async () => {
-			try {
-				if (!ask && !(await allowed())) throw new Error("Not asked yet")
-				const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-					if (!navigator.geolocation) return reject(new Error("This browser can't share a location"))
-					navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
-				})
-				last = pos
-				setLocation(pos)
-				report(pos)
-				setIsLoading(false)
-			} catch (err) {
-				setIsError(true)
-				// A refusal or timeout is a GeolocationPositionError, not an Error.
-				setError((err as { message?: string })?.message ?? "No location")
-				setIsLoading(false)
-			}
-		})()
-	}, [])
+	/** Asks the phone; false when it won't say. */
+	const locate = async (askIt: boolean) => {
+		try {
+			if (!askIt && !(await allowed())) throw new Error("Not asked yet")
+			const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+				if (!navigator.geolocation) return reject(new Error("This browser can't share a location"))
+				navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 })
+			})
+			last = pos
+			setLocation(pos)
+			report(pos)
+			setIsLoading(false)
+			return true
+		} catch (err) {
+			setIsError(true)
+			// A refusal or timeout is a GeolocationPositionError, not an Error.
+			setError((err as { message?: string })?.message ?? "No location")
+			setIsLoading(false)
+			return false
+		}
+	}
+	useEffect(() => { void locate(ask) }, [])
+	const retry = () => locate(true)
 
 	// No position from the browser: use Marseille quietly rather than show an error.
-	if (!location && !isLoading) return { coords: MARSEILLE, isLoading, isError: false, error: null, isDefault: true }
-	return { coords: location?.coords || null, isLoading, isError, error, isDefault: false }
+	if (!location && !isLoading) return { coords: MARSEILLE, isLoading, isError: false, error: null, isDefault: true, retry }
+	return { coords: location?.coords || null, isLoading, isError, error, isDefault: false, retry }
 }

@@ -56,28 +56,6 @@ export const drinkCount = query({
   handler: async (ctx) => (await ctx.db.query("drinks").take(10000)).length,
 });
 
-/** Drinks people have logged somewhere: for Home and Away. What a bar serves is menus.drinksAt. */
-export const drinksByLocation = query({
-  args: { locationId: v.union(v.number(), v.null()), language: lang },
-  handler: async (ctx, args) => {
-    const loc = await byNum(ctx, "locations", args.locationId);
-    if (!loc) return [];
-    const rows = await ctx.db
-      .query("visitDrinks")
-      .withIndex("by_location_time", (q) => q.eq("locationId", loc._id))
-      .take(1000);
-    const seen = new Set<string>();
-    const out = [];
-    for (const r of rows) {
-      if (seen.has(r.drinkId)) continue;
-      seen.add(r.drinkId);
-      const d = await ctx.db.get("drinks", r.drinkId);
-      if (d) out.push(await drinkShape(ctx, d, args.language));
-    }
-    return out;
-  },
-});
-
 const drinkInput = {
   name: v.optional(v.string()),
   type: v.optional(v.union(v.number(), v.null())),
@@ -191,14 +169,15 @@ export const attributesByIds = query({
   },
 });
 
-/** The ids of the two special places, read once at start-up. */
+/** The ids of the special places, read once at start-up. */
 export const specialIds = query({
   args: {},
   handler: async (ctx) => {
     await getMember(ctx);
     const home = await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", "home")).first();
     const away = await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", "away")).first();
-    return { home: home?.num ?? -1, away: away?.num ?? -2 };
+    const work = await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", "work")).first();
+    return { home: home?.num ?? -1, away: away?.num ?? -2, work: work?.num ?? -3 };
   },
 });
 

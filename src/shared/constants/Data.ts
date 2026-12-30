@@ -1,8 +1,12 @@
-// The seed creates these two first (convex/seed.ts), so they are always 1 and 2.
+// The seed creates the first two before anything else (convex/seed.ts), so they are always 1 and 2. Work came later: a number no café reaches.
 export const LOCATION_HOME_ID = 1;
-export const LOCATION_HOME_NAME = "Home / Shop";
+export const LOCATION_HOME_NAME = "Home";
+export const LOCATION_WORK_ID = 1_000_000;
+export const LOCATION_WORK_NAME = "Work";
 export const LOCATION_AWAY_ID = 2;
 export const LOCATION_AWAY_NAME = "Away";
+/** The choices at check-in that aren't places. */
+export const NOT_PLACES = [LOCATION_HOME_ID, LOCATION_WORK_ID, LOCATION_AWAY_ID];
 
 export type LanguageValues = "en" | "fr";
 /** What an account can choose. To the rest of the app, Marseillais is French (useStrings). */

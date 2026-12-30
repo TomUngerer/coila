@@ -40,7 +40,7 @@ export default function LabelFilter({ kind, options, value, onChange, list, all 
                   const count = left.filter((x) => x.attributes?.includes(a.id)).length;
                   return (
                     <button key={a.id} type="button" className="chip" aria-pressed={on} disabled={!count && !on} onClick={() => { haptic("tick"); onChange(on ? value.filter((x) => x !== a.id) : [...value, a.id]); }}>
-                      <i className={`fa-solid fa-${a.icon || "question"}`} aria-hidden="true" /> {t(a.name)} <span className="map-chip-n"><CountUp value={count} ms={350} /></span>
+                      <Icon name={a.icon || "question"} /> {t(a.name)} <span className="map-chip-n"><CountUp value={count} ms={350} /></span>
                     </button>
                   );
                 })}

@@ -1,7 +1,7 @@
 import { useUser } from "@/api/users";
 import { useFriendRelationship } from "@/api/friends";
 import { useCaps } from "@/api/caps";
-import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
+import { useTastes } from "@/api/tastes";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link, Screen, useLocalSearchParams } from "../../../../../router";
@@ -45,7 +45,7 @@ function Nights({ id, own }: { id: string; own: boolean }) {
   const { state, isPending } = useFriendRelationship(id);
   const known = own || state === "buddies";
   // The cards arrive together, rather than each pushing the next one down.
-  const waiting = coming(useCaps(id), useUserFavouriteDrinksList(id, 5), useUserFavouriteLocationsList(id, 5));
+  const waiting = coming(useCaps(id), useTastes(id, 5), useUserFavouriteLocationsList(id, 5));
   if (waiting || (isPending && !own)) return <SkBelow />;
   return (
     <>

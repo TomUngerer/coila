@@ -1,15 +1,9 @@
-import { useState } from "react";
-import { useSetGone } from "@/api/menus";
-import { ago } from "../../../../../ui/ago";
-import Button from "../../../../../ui/Button";
-import { friendlyError } from "../../../../../ui/errors";
 import PlaceMap from "../../../../../ui/PlaceMap";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@/api/locations";
 import { useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useNearbyLocationsByLocation } from "@/api/locations/nearby_locations";
-import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { usePlaceTotals, useVisitListByLocation } from "@/api/visits/visits_by_location";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useIsLocationFavourited, useToggleUserFavouriteLocation } from "@/api/favourites/locations";
@@ -22,7 +16,6 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
 import { useCanEdit } from "../../../../../ui/editing";
 import EditWaiting from "../../../../../ui/EditWaiting";
-import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
 import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
@@ -31,7 +24,7 @@ import { openNow } from "../../../../../ui/openNow";
 import { mapsUrl } from "../../../../../ui/mapsUrl";
 import PressButton from "../../../../../ui/PressButton";
 import PressLink from "../../../../../ui/PressLink";
-import { DrinkRow, ActivityRow, LocationRow } from "../../../../../ui/rows";
+import { ActivityRow, LocationRow } from "../../../../../ui/rows";
 import { useListedPlace } from "../../../../../ui/known";
 import { SkBelow, SkButtons } from "../../../../../ui/Skeleton";
 import { coming } from "../../../../../ui/coming";
@@ -55,7 +48,7 @@ export default function LocationPage() {
   const { data: visits = [] } = useVisitListByLocation(num);
   const totalled = usePlaceTotals(num), totals = totalled.data;
   // The parts further down ask for these themselves. Asked for here too, they come with the place instead of after it, and nothing jumps.
-  const opening = useLocationOpeningHours(num), menu = useDrinkListByLocation(num);
+  const opening = useLocationOpeningHours(num);
   useNearbyLocationsByLocation(num, 5);
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
@@ -88,7 +81,7 @@ export default function LocationPage() {
       toast(`${t("Couldn't copy. The password is")} ${location!.wifi}`);
     }
   };
-  const waiting = coming(asked, totalled, opening, menu);
+  const waiting = coming(asked, totalled, opening);
   // Visits, not drinks: four coffees in one afternoon is one visit.
   const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
@@ -106,17 +99,6 @@ export default function LocationPage() {
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ locationId: num, isFavourite: isFavourited } as any); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ locationId: num, isDisliked }); }} />
-            {/* Been here: only once you have. A tick from checking in stays; one made by hand can be taken off. */}
-            {hasVisited || isBeen ? (
-              <HeroAction icon="check" label={t(hasVisited ? "You've checked in here" : "Untick: not been here")} pressed tone="tick"
-                onClick={() => {
-                  if (hasVisited) return toast(t("You've checked in here, so this place counts as visited."));
-                  if (been.isPending) return;
-                  been.mutate({ locationId: num, isBeen: true });
-                  // The tick goes with it, so this is the way back.
-                  toast(t("Unticked: not been here"), "success", { action: { label: t("Undo"), run: () => been.mutate({ locationId: num, isBeen: false }) } });
-                }} />
-            ) : null}
             {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit place" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
@@ -150,6 +132,20 @@ export default function LocationPage() {
             </div>
           ) : null}
 
+          <Amenities ids={location.attributes ?? []}>
+            {/* Been here: only once you have. A tick from checking in stays; one made by hand can be taken off. */}
+            {!hereNow && (hasVisited || isBeen) ? (
+              <button type="button" className="chip chip--been" aria-label={t(hasVisited ? "You've checked in here" : "Untick: not been here")}
+                onClick={() => {
+                  if (hasVisited) return toast(t("You've checked in here, so this place counts as visited."));
+                  if (been.isPending) return;
+                  been.mutate({ locationId: num, isBeen: true });
+                  // The tick goes with it, so this is the way back.
+                  toast(t("Unticked: not been here"), "success", { action: { label: t("Undo"), run: () => been.mutate({ locationId: num, isBeen: false }) } });
+                }}><Icon name="check" /> {t("Been here")}</button>
+            ) : null}
+          </Amenities>
+
           <div className="split split--place">
             <div className="stack">
               {totals?.visits || mine ? (
@@ -159,8 +155,6 @@ export default function LocationPage() {
                   { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("location.your_visits"), value: mine },
                 ]} />
               ) : null}
-              {location.attributes?.length ? <Amenities ids={location.attributes} /> : null}
-              <Drinks locationId={num} />
               <Nearby locationId={num} />
               <Recent visits={visits} />
             </div>
@@ -196,37 +190,6 @@ function Hours({ locationId }: { locationId: number }) {
         ))}
       </dl>
     </Card>
-  );
-}
-
-/** What they serve: from what's logged here, and what people add. Editing takes off what has gone. */
-function Drinks({ locationId }: { locationId: number }) {
-  const { data = [], isPending } = useDrinkListByLocation(locationId);
-  const [editing, setEditing] = useState(false);
-  const canEdit = useCanEdit();
-  const gone = useSetGone();
-  const drinks = data as any[];
-  const set = async (d: any, isGone: boolean) => {
-    try {
-      await gone.mutateAsync({ place: locationId, drink: d.id, gone: isGone });
-      if (isGone) toast(t("%{name} taken off the list", { name: d.name }), "success", { action: { label: t("Undo"), run: () => void set(d, false) } });
-    } catch (e) {
-      toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
-    }
-  };
-  if (isPending || (!drinks.length && !canEdit)) return null;
-  const edit = canEdit && editing && drinks.length > 0;
-  return (
-    <Section title={t("What they serve")} link={canEdit && drinks.length ? <button type="button" className="section-link" aria-pressed={edit} onClick={() => setEditing(!edit)}>{t(edit ? "Done" : "Edit")}</button> : null}>
-      {edit ? <p className="muted">{t("Not there any more? Take it off the list.")}</p> : null}
-      {drinks.length ? (
-        <StackList items={drinks} row={(d) => (
-          <DrinkRow drink={d} press="main" note={edit && d.confirmed_at ? t("Last seen %{when}", { when: ago(d.confirmed_at) }) : undefined} onClick={() => router.push(`/drinks/${d.id}`)}
-            end={edit ? <button type="button" className="icon-btn" disabled={gone.isPending} aria-label={t("%{name} isn't there any more", { name: d.name })} onClick={() => set(d, true)}><Icon name="xmark" /></button> : undefined} />
-        )} />
-      ) : <p className="muted">{t("Nobody has said yet. Seen the menu?")}</p>}
-      {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/menu?place=${locationId}`)}><Icon name="plus" size={14} /> {t("Add what they serve")}</Button> : null}
-    </Section>
   );
 }
 

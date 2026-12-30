@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 import { newId } from "./newId";
 import { api, m } from "@/lib/convex";
 
-export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; timestamp: string; name?: string; userId?: string };
+export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; timestamp: string; to_go?: boolean; name?: string; userId?: string };
 
 const KEY = "coila:pending-drinks";
 const listeners = new Set<() => void>();
@@ -40,7 +40,7 @@ export async function flush(userId: string, onSent?: () => void) {
     // Only ever sent as the person who logged them.
     for (const d of read().filter((x) => !x.userId || x.userId === userId)) {
       try {
-        await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, timestamp: d.timestamp });
+        await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, timestamp: d.timestamp, to_go: d.to_go });
       } catch (e: any) {
         // A real rejection (visit gone) drops the drink; a network failure keeps it for later.
         if (/network|fetch|websocket|connection|timed? ?out/i.test(String(e?.message ?? ""))) break;

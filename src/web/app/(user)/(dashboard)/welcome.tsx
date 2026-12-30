@@ -12,7 +12,7 @@ import { MenuSwitch } from "../../../ui/Menu";
 import { AlertsRow } from "../../../ui/PhoneAlerts";
 import { PeopleArt } from "../../../ui/StepArt";
 import { useSwipe } from "../../../ui/swipe";
-import { CupDemo } from "../../../ui/WelcomeArt";
+import { CupDemo, TakeawayArt } from "../../../ui/WelcomeArt";
 import { setWelcomed } from "../../../ui/welcomed";
 
 function Mates() {
@@ -29,7 +29,7 @@ function Mates() {
   );
 }
 
-/** What Coilà does, in four screens: once for a new account (the layout sends it here), and from Settings after that. */
+/** What Coilà does, in five screens: once for a new account (the layout sends it here), and from Settings after that. */
 export default function Welcome() {
   const { data: me } = useMe();
   const update = useUpdateMe();
@@ -37,6 +37,7 @@ export default function Welcome() {
 
   const pages: { title: string; art: ReactNode; text: string; more?: ReactNode }[] = [
     { title: t("Check in and log your coffees"), art: <CupDemo label={t("Pour it again")} />, text: t("Choose where you are, then your coffee. One tap and it's counted.") },
+    { title: t("Sitting in or to go?"), art: <TakeawayArt />, text: t("Coilà learns your usual for each, and at home too. After that, it's one tap.") },
     { title: t("Your coffees, day by day"), art: <Icon name="calendar-check" size={84} />, text: t("The Calendar keeps every café and every coffee. Forgot one? Add it to the day it was.") },
     { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your mates are out, and let them see you. Want a coffee in peace? Go ninja."), more: <Mates /> },
     { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your mates are out, and keep Coilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },

@@ -20,7 +20,7 @@ export function Tally({ href, icon, label, n, of }: Props) {
   );
 }
 
-/** The wide one: out of everything in Coilà, with a bar that fills. `percent`: said too, on the right. */
+/** The wide one: with a `total`, out of everything in Coilà, with a bar that fills. `percent`: said too, on the right. */
 export function TallyOf({ href, icon, label, n, total, of, percent }: Props & { total?: number; percent?: boolean }) {
   const part = n && total ? Math.min(100, (n / total) * 100) : 0;
   return (
@@ -28,11 +28,11 @@ export function TallyOf({ href, icon, label, n, total, of, percent }: Props & { 
       {label ? <span className="tally-label">{label}</span> : null}
       <span className="tally-n">
         <Icon name={icon} size={20} /> {n === undefined ? "–" : nf(n)}
-        {total ? <small>{of}</small> : null}
+        {of ? <small>{of}</small> : null}
         {percent && total ? <small className="tally-percent">{part && part < 1 ? "< 1" : Math.round(part)}{"\u202f"}%</small> : null}
       </span>
       {/* One drink is a sliver, but it shows. */}
-      <span className="tally-bar" aria-hidden="true"><span style={{ width: `${part ? Math.max(2, part) : 0}%` }} /></span>
+      {total ? <span className="tally-bar" aria-hidden="true"><span style={{ width: `${part ? Math.max(2, part) : 0}%` }} /></span> : null}
     </Block>
   );
 }

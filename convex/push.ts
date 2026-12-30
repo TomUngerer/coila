@@ -43,8 +43,8 @@ export const unregister = mutation({
 /** In the reader's language. The app's list says the same (settings of src/web/app/(user)/(me)/notifications.tsx). */
 function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
-  // The two that aren't places: "at home", not "at Home / Shop".
-  const where = at === "Home / Shop" ? (fr ? "à la maison" : "at home") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
+  // The ones that aren't places: "at home", not "at Home".
+  const where = at === "Home" ? (fr ? "à la maison" : "at home") : at === "Work" ? (fr ? "au boulot" : "at work") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
@@ -56,9 +56,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "nearby": return fr ? `${who} prend un café (${n.drink}) à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
-    case "cap": return n.capFor === "menu"
-      ? fr ? `Tu gagnes un grain de café. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a coffee bean. Thanks for saying what they serve: ${at}`
-      : fr ? `Tu gagnes un grain de café. Merci pour l'ajout : ${at}` : `You earned a coffee bean. Thanks for adding: ${at}`;
+    case "cap": return fr ? `Tu gagnes un grain de café. Merci pour l'ajout : ${at}` : `You earned a coffee bean. Thanks for adding: ${at}`;
     case "editor": return fr ? "Tu as reçu le grain Coilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Coilà bean! Your corrections now go live straight away.";
     case "live_edit": return fr ? `${who} a modifié ${at}. C'est déjà en ligne.` : `${who} changed ${at}. It's already live.`;
     case "live_add": return fr ? `${who} a ajouté ${at}. C'est déjà en ligne.` : `${who} added ${at}. It's already live.`;

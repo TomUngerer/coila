@@ -94,7 +94,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
                   <div className="visit-row">
                     <span className="visit-row-time">{d.date ? <time>{format(new Date(d.date), "HH:mm")}</time> : null}</span>
                     <PressButton className="visit-row-body" onClick={() => openDrink(d.id)}>
-                      <span className="visit-row-name">{name}</span>
+                      <span className="visit-row-name">{name}</span>{d.to_go ? <span className="visit-row-sub">{t("to go")}</span> : null}
                     </PressButton>
                     <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name })} onClick={() => removeDrink(d.id)}><Icon name="trash" size={14} /></button>
                   </div>

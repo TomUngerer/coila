@@ -94,7 +94,7 @@ const BODY: Record<Kind, () => ReactNode> = {
       <div className="explore-bar">
         {times(3, (on) => ( // which tab is open is in the address: app.css shows that one
           <div key={on} className="segmented sk-tab" data-on={on}>
-            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Coffees" fr="Boissons" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
+            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Coffees" fr="Cafés" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
           </div>
         ))}
       </div>

@@ -4,7 +4,6 @@
  *   npx convex run seed:all
  *   npx convex run seed:cafes        # Marseille's cafés (OpenStreetMap)
  */
-import { serve, unserve } from "./lib/menu";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -30,10 +29,11 @@ const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> 
 /** Font Awesome names, as the app's attribute icons. */
 const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; description: string }[] = [
   { type: "location", name: "Specialty coffee", icon: "star", description: "Beans chosen with care, and it shows." },
+  { type: "location", name: "Filter coffee", icon: "droplet", description: "Made drop by drop, by the cup or the pot." },
   { type: "location", name: "Roasts its own", icon: "fire", description: "The beans are roasted here." },
   { type: "location", name: "Beans to take home", icon: "bag-shopping", description: "Sells coffee by the bag." },
   { type: "location", name: "Plant milk", icon: "seedling", description: "Oat, soy or almond milk." },
-  { type: "location", name: "Takeaway", icon: "mug-hot", description: "Coffee to go." },
+  { type: "location", name: "Takeaway", icon: "takeaway", description: "Coffee to go." },
   { type: "location", name: "Pastries", icon: "cookie-bite", description: "Something sweet with your coffee." },
   { type: "location", name: "Food", icon: "utensils", description: "Serves food." },
   { type: "location", name: "Terrace", icon: "umbrella-beach", description: "Seats outside." },
@@ -45,13 +45,14 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Board games", icon: "dice", description: "Games to borrow." },
   { type: "location", name: "Cash only", icon: "money-bill-wave", description: "Doesn't take cards." },
   { type: "location", name: "Wheelchair access", icon: "wheelchair", description: "Step-free entrance." },
+  { type: "location", name: "All-gender toilet", icon: "toilet", description: "One toilet for everyone." },
   { type: "location", name: "Accessible toilet", icon: "restroom", description: "Room for a wheelchair." },
   { type: "drink", name: "Decaf", icon: "moon", description: "Hardly any caffeine." },
   { type: "drink", name: "No milk", icon: "droplet", description: "Made without milk." },
   { type: "drink", name: "Chocolate", icon: "cookie", description: "With chocolate in it." },
 ];
 
-/** The kinds, the labels, Home and Away, and the coffees. Only adds what's missing: corrections made in the app stay. */
+/** The kinds, the labels, Home, Work and Away, and the coffees. Only adds what's missing: corrections made in the app stay. */
 export const all = internalMutation({
   args: {},
   handler: async (ctx) => {
@@ -62,13 +63,18 @@ export const all = internalMutation({
     };
     await fill("drinkTypes", DRINK_TYPES);
     await fill("locationTypes", LOCATION_TYPES);
-    const labels = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
-    for (const a of ATTRIBUTES) if (!labels.has(a.name)) { await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a }); added++; }
+    const labels = new Map((await ctx.db.query("attributes").take(200)).map((a) => [a.name, a]));
+    for (const a of ATTRIBUTES) {
+      const has = labels.get(a.name);
+      if (!has) { await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a }); added++; }
+      else if (has.icon !== a.icon) await ctx.db.patch("attributes", has._id, { icon: a.icon }); // nobody can change it in the app
+    }
 
-    // The two special places every visit can use: always 1 and 2 (src/shared/constants/Data.ts).
-    for (const [special, name] of [["home", "Home / Shop"], ["away", "Away"]] as const) {
-      if (await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", special)).first()) continue;
-      await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), name, special, attributeIds: [], favouriteCount: 0 });
+    // The special places every visit can use: always these numbers (src/shared/constants/Data.ts).
+    for (const [special, name] of [["home", "Home"], ["away", "Away"], ["work", "Work"]] as const) {
+      const has = await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", special)).first();
+      if (has) { if (has.name !== name) await ctx.db.patch("locations", has._id, { name }); continue; }
+      await ctx.db.insert("locations", { num: special === "work" ? 1_000_000 : await nextNum(ctx, "locations"), name, special, attributeIds: [], favouriteCount: 0 });
       added++;
     }
 
@@ -92,10 +98,11 @@ export const all = internalMutation({
  * it is, so it's safe on the live database.
  *
  *   npx convex run seed:cafes
+ *   npx convex run seed:cafes '{"labels":true}'   # also gives known cafés the labels they lack, even one a member took off
  */
 export const cafes = internalMutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { labels: v.optional(v.boolean()) },
+  handler: async (ctx, { labels }) => {
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((ty) => [ty.name, ty._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No kinds of place yet: run seed:all first.");
@@ -109,7 +116,8 @@ export const cafes = internalMutation({
         locationId = has._id;
         const patch: Partial<Doc<"locations">> = {};
         for (const f of ["address", "postcode", "phone", "website", "instagram"] as const) if (!has[f] && c[f]) patch[f] = c[f];
-        if (!has.attributeIds.length && attributeIds.length) patch.attributeIds = attributeIds;
+        const lacks = attributeIds.filter((a) => !has.attributeIds.includes(a));
+        if (lacks.length && (labels || !has.attributeIds.length)) patch.attributeIds = [...has.attributeIds, ...lacks];
         if (Object.keys(patch).length) { await ctx.db.patch("locations", locationId, patch); filled++; }
         if (await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", locationId)).first()) continue;
       } else {
@@ -131,7 +139,7 @@ export const cafes = internalMutation({
 /**
  * Deletes the made-up "Test …" places and drinks from older seeds, with everything that
  * points at them: visits there (and their drinks and company), drinks logged of them,
- * likes, dislikes, hours, "served here" rows and crawl stops. Local data only.
+ * likes, dislikes, hours and crawl stops. Local data only.
  *
  *   npx convex run seed:removeTestData
  */
@@ -146,9 +154,6 @@ export const removeTestData = internalMutation({
     const n = { places: places.length, drinks: drinkRows.length, visits: 0, drinksLogged: 0, other: 0 };
 
     const dropVisitDrink = async (vdId: Id<"visitDrinks">) => {
-      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_visit_drink", (q) => q.eq("visitDrinkId", vdId)).take(100)) {
-        await ctx.db.delete("locationDrinks", ld._id); n.other++;
-      }
       await ctx.db.delete("visitDrinks", vdId); n.drinksLogged++;
     };
 
@@ -160,16 +165,13 @@ export const removeTestData = internalMutation({
       }
       for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) { await ctx.db.delete("openingHours", h._id); n.other++; }
       for (const f of await ctx.db.query("favouriteLocations").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("favouriteLocations", f._id); n.other++; }
-      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("locationDrinks", ld._id); n.other++; }
     }
     for (const dl of (await ctx.db.query("dislikedLocations").take(10000)).filter((x) => placeIds.has(x.locationId))) { await ctx.db.delete("dislikedLocations", dl._id); n.other++; }
 
     for (const d of drinkRows) {
       for (const vd of await ctx.db.query("visitDrinks").withIndex("by_drink_time", (q) => q.eq("drinkId", d._id)).take(5000)) await dropVisitDrink(vd._id);
-      for (const ld of await ctx.db.query("locationDrinks").withIndex("by_drink", (q) => q.eq("drinkId", d._id)).take(5000)) { await ctx.db.delete("locationDrinks", ld._id); n.other++; }
-      for (const f of await ctx.db.query("favouriteDrinks").withIndex("by_drink", (q) => q.eq("drinkId", d._id)).take(5000)) { await ctx.db.delete("favouriteDrinks", f._id); n.other++; }
+      for (const f of await ctx.db.query("tastes").withIndex("by_drink", (q) => q.eq("drinkId", d._id)).take(5000)) { await ctx.db.delete("tastes", f._id); n.other++; }
     }
-    for (const dd of (await ctx.db.query("dislikedDrinks").take(10000)).filter((x) => drinkIds.has(x.drinkId))) { await ctx.db.delete("dislikedDrinks", dd._id); n.other++; }
 
     for (const c of await ctx.db.query("crawls").take(5000)) {
       const kept = c.locationIds.filter((id) => !placeIds.has(id));
@@ -208,7 +210,7 @@ export const removeTestUsers = internalMutation({
     const count: Record<string, number> = {};
     const del = async (table: any, id: any) => { await ctx.db.delete(table, id); count[table] = (count[table] ?? 0) + 1; };
     for (const u of people) {
-      for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups"] as const) {
+      for (const table of ["tastes", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups"] as const) {
         for (const row of await ctx.db.query(table).withIndex("by_user", (q: any) => q.eq("userId", u._id)).take(1000)) await del(table, row._id);
       }
       for (const row of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("friends", row._id);
@@ -222,7 +224,7 @@ export const removeTestUsers = internalMutation({
       for (const row of await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("edits", row._id);
       for (const row of await ctx.db.query("visitAttendees").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("visitAttendees", row._id);
       for (const visit of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", u._id)).take(1000)) {
-        for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) { await del("visitDrinks", row._id); await unserve(ctx, row.locationId, row.drinkId); }
+        for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) { await del("visitDrinks", row._id); }
         for (const row of await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) await del("visitAttendees", row._id);
         await del("visits", visit._id);
       }
@@ -341,28 +343,6 @@ export const fakeUsers = internalMutation({
   },
 });
 
-/**
- * Once, after menus.ts goes live: what's been logged so far fills what each place serves. Safe to run again.
- *   npx convex run seed:fillMenus
- */
-export const fillMenus = internalMutation({
-  args: {},
-  returns: v.object({ logs: v.number(), removed: v.number(), served: v.number() }),
-  handler: async (ctx) => {
-    let removed = 0;
-    for (const r of await ctx.db.query("locationDrinks").take(5000)) {
-      const l = await ctx.db.get("locations", r.locationId);
-      if (l && !l.special && (r.byHand || r.confirmedAt)) continue;
-      // Rows from before had no date, and some were for Home, Away or a log that's been removed: the logs below put back the rest.
-      await ctx.db.delete("locationDrinks", r._id);
-      removed++;
-    }
-    const logs = await ctx.db.query("visitDrinks").take(5000);
-    for (const log of logs) await serve(ctx, log);
-    return { logs: logs.length, removed, served: (await ctx.db.query("locationDrinks").take(5000)).length };
-  },
-});
-
 /** @theo.panier is at that bar with two mates, and wants them there. */
 async function wanted(ctx: MutationCtx, userId: Id<"users">, bar: Doc<"locations">) {
   const id = async (username: string) => (await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first())!._id;
@@ -410,14 +390,7 @@ export const fakeReview = internalMutation({
     if (remove) {
       const edits = (await ctx.db.query("edits").take(5000)).filter((e) => e.reason === FAKE && (e.userId === me._id || e.status === "waiting"));
       const notes = (await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", me._id)).take(5000)).filter((n) => n.body === FAKE);
-      for (const e of edits) {
-        const l = e.status === "waiting" && e.menu ? await ctx.db.query("locations").withIndex("by_num", (q) => q.eq("num", e.num)).unique() : null;
-        for (const d of l ? e.menu! : []) {
-          const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", l!._id).eq("drinkId", d.drinkId)).first();
-          if (on) await ctx.db.delete("locationDrinks", on._id);
-        }
-        await ctx.db.delete("edits", e._id);
-      }
+      for (const e of edits) await ctx.db.delete("edits", e._id);
       for (const n of notes) await ctx.db.delete("notifications", n._id);
       const host = await byName("theo.panier");
       for (const o of host ? await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", me._id).eq("hostId", host._id)).take(10) : []) await ctx.db.delete("outings", o._id);
@@ -429,7 +402,7 @@ export const fakeReview = internalMutation({
     if (spots.length < 8 || coffees.length < 8) throw new Error("Not enough cafés or coffees here.");
     const MIN = 60_000, now = Date.now();
     let minutes = 200;
-    const suggest = async (username: string, e: Pick<Doc<"edits">, "kind" | "num" | "added" | "changes"> & { menu?: Doc<"edits">["menu"] }) =>
+    const suggest = async (username: string, e: Pick<Doc<"edits">, "kind" | "num" | "added" | "changes">) =>
       await ctx.db.insert("edits", { ...e, userId: (await who(username))._id, status: "waiting", at: now - (minutes -= 20) * MIN, reason: FAKE });
 
     // One of each kind, from a good new café to something silly.
@@ -445,22 +418,13 @@ export const fakeReview = internalMutation({
     await suggest("karim13", { kind: "place", num: spots[0].num, added: false, changes: [{ field: "website", from: spots[0].website ?? null, to: "https://example.com" }] });
     await suggest("hugo_double", { kind: "place", num: spots[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.cafe.marseille" }] });
     await suggest("yanis_vp", { kind: "place", num: spots[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
-    const menu = [];
-    for (const d of coffees) {
-      if (menu.length === 3) break;
-      const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", spots[3]._id).eq("drinkId", d._id)).first();
-      if (on) continue;
-      await ctx.db.insert("locationDrinks", { locationId: spots[3]._id, drinkId: d._id, byHand: true, confirmedAt: now });
-      menu.push({ drinkId: d._id, gone: false });
-    }
-    if (menu.length) await suggest("sam_flat", { kind: "place", num: spots[3].num, added: true, changes: [], menu });
 
     // Caps of their own, and what they'd have been told.
-    const caps = [["place", spots[4], "green"], ["drink", coffees[4], "medium"], ["menu", spots[5], "blonde"], ["place", spots[6], "dark"], ["drink", coffees[5], "gold"]] as const;
+    const caps = [["place", spots[4], "green"], ["drink", coffees[4], "medium"], ["place", spots[5], "blonde"], ["place", spots[6], "dark"], ["drink", coffees[5], "gold"]] as const;
     for (const [i, [what, row, cap]] of caps.entries()) {
-      const kind = what === "drink" ? "drink" as const : "place" as const;
-      await ctx.db.insert("edits", { kind, num: row.num, added: what === "menu", userId: me._id, status: "approved", changes: [], ...(what === "menu" ? { menu: [] } : {}), at: now - (i + 2) * 1440 * MIN, cap, reason: FAKE });
-      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: what === "menu" || i === 3 ? "cap" : "edit_ok", place: row.name, ...(kind === "place" ? { placeNum: row.num } : { drinkNum: row.num }), cap, capFor: what });
+      const kind = what;
+      await ctx.db.insert("edits", { kind, num: row.num, added: false, userId: me._id, status: "approved", changes: [], at: now - (i + 2) * 1440 * MIN, cap, reason: FAKE });
+      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: i === 2 || i === 3 ? "cap" : "edit_ok", place: row.name, ...(kind === "place" ? { placeNum: row.num } : { drinkNum: row.num }), cap, capFor: what });
     }
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
     await tell({ kind: "edit_no", place: spots[7].name, placeNum: spots[7].num, reason: "Déjà à jour" });
@@ -477,7 +441,7 @@ export const fakeReview = internalMutation({
     await tell({ kind: "cheers", actor: "sofia_tonic" });
     // The last one the real way: it also goes to their phone, if it gets notifications.
     await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_flat", place: spots[3].name, placeNum: spots[3].num });
-    return `${menu.length ? 7 : 6} suggestions to review, 5 caps and 10 notifications for @${to}.`;
+    return `6 suggestions to review, 5 caps and 10 notifications for @${to}.`;
   },
 });
 

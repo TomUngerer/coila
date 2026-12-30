@@ -60,16 +60,6 @@ const screen = (path, name, ...expects) => [`goto ${path}`, "check", ...expects.
 /** Fails the run (driver prints ERROR) when the JS throws. */
 const assert = (js, message) => `eval (() => { if (!(${js})) throw new Error(${JSON.stringify(message)}); return "ok"; })()`;
 
-/** Change what BAR serves, as the app does. Before "add", the hidden visit must have left no trace of its flat white. */
-const menu = (call, args) => `eval (async () => {
-  const { api, m, q } = await import("/src/shared/lib/convex.ts");
-  const bar = (await q(api.places.locationList, {})).find((l) => l.name === ${JSON.stringify(BAR)}).id;
-  const had = (await q(api.menus.drinksAt, { place: bar })).some((d) => d.id === ${FLAT_WHITE});
-  await m(api.menus.${call}, { place: bar, ${args} });
-  if (had !== ${call === "setGone"}) throw new Error("What a bar serves: a hidden visit showed, or adding by hand didn't");
-  return "ok";
-})()`.replace(/\s*\n\s*/g, " ");
-
 /** `SMOKE=log` or `SMOKE=screens`: one half only, so both can run at the same time (each has its own user). */
 const HALF = process.env.SMOKE;
 const inLog = (list) => (HALF === "screens" ? [] : list);
@@ -91,6 +81,9 @@ const steps = [
   "# a new account starts with the welcome screens, once",
   ...screen("/", "welcome", "Check in and log your coffees"),
   assert(`location.pathname === "/welcome"`, "A new account didn't start with the welcome screens"),
+  "click Next",
+  "expect Sitting in or to go?",
+  "ss welcome-to-go",
   "click Next",
   "expect Your coffees, day by day",
   "click Next",
@@ -126,6 +119,13 @@ const steps = [
   "ss logged-today",
   "click .same-again",
   "expect 2 coffees",
+  // Twice the same sitting in: it's the usual now, one tap away. The other box says to go.
+  "click .today-log",
+  "check",
+  "expect sitting in",
+  "expect Something else?",
+  "ss usuals",
+  "goto /",
   "click Calendar",
   "check",
   `expect ${BAR}`,
@@ -133,10 +133,7 @@ const steps = [
   "ss logged-calendar",
 
   "# the tabs",
-  // Mid-session, Explore starts with what your bar serves. A hidden visit's drinks aren't added to that; one put on the list by hand is.
-  menu("add", `drinks:[${FLAT_WHITE}]`),
-  ...screen("/explore?tab=drinks", "explore-drinks", `Served at ${BAR}`),
-  menu("setGone", `drink:${FLAT_WHITE},gone:true`),
+  ...screen("/explore?tab=drinks", "explore-drinks", "All coffees"),
   "click Places",
   "check",
   "sleep 1500",
@@ -158,7 +155,7 @@ const steps = [
   ...screen("/me", "me", `@${USER}`),
   "# no coffee beans yet: how to earn them",
   "click .cap-pile",
-  "expect A place added or corrected",
+  "expect You earn one when a place or coffee",
   "ss caps",
 
   "# a drink, and its edit form (opens prefilled)",
@@ -166,6 +163,13 @@ const steps = [
   "click Flat white",
   "check",
   "expect With milk",
+  "expect Having one now?",
+  "expect milk foam",
+  // Liked at that café, not everywhere.
+  "expect Where you've had it",
+  "click .taste [data-tone=red]",
+  "sleep 800",
+  assert(`document.querySelector(".taste [data-tone=red]")?.getAttribute("aria-pressed") === "true"`, "Liking a coffee at a café didn't stay"),
   "ss drink",
   `goto /drinks/${FLAT_WHITE}/edit`,
   "check",
@@ -174,6 +178,7 @@ const steps = [
 
   ...screen("/stats/drinks", "stats-drinks", "Flat white"),
   ...screen("/stats/places", "stats-places", BAR),
+  ...screen("/stats/favourite-drinks", "stats-liked-at", "Flat white", BAR),
   ]),
 
   ...inScreens([
@@ -207,7 +212,6 @@ const steps = [
   ...screen("/places/edit-hours", "place-hours"),
   ...screen("/search/people", "search-people"),
   ...screen("/search/drink-types", "search-drink-types"),
-  ...screen("/search/menu?place=1", "search-menu"),
 
   "# desktop layout (labelled sidebar from 1100px)",
   "viewport 1280 800",

@@ -1,2 +1,2 @@
 import { LikedList } from "../../../../ui/StatList";
-export default function Page() { return <LikedList kind="locations" mode="disliked" />; }
+export default function Page() { return <LikedList mode="disliked" />; }

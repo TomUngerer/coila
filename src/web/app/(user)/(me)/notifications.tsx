@@ -104,7 +104,7 @@ function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; chi
 
 function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_ok") return <>{t("Your change is live, thanks:")} <b>{n.place}</b></>;
-  if (n.kind === "cap") return <>{t(n.cap_for === "menu" ? "You earned a coffee bean. Thanks for saying what they serve:" : "You earned a coffee bean. Thanks for adding:")} <b>{n.place}</b></>;
+  if (n.kind === "cap") return <>{t("You earned a coffee bean. Thanks for adding:")} <b>{n.place}</b></>;
   if (n.kind === "editor") return <><b>{t("You've got the Coilà bean!")}</b> {t("Your corrections now go live straight away.")}</>;
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;

@@ -13,7 +13,6 @@ import { hasCoilaCap } from "./lib/caps";
 import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
-import { serve, unserve } from "./lib/menu";
 
 /** When a day starts, in Paris: 4 AM, so an early coffee is today's (src/shared/helpers/night.ts says the same). */
 const DAY_STARTS = 4;
@@ -72,6 +71,7 @@ async function visitShape(ctx: QueryCtx, visit: Doc<"visits">, who: Viewer) {
       drink_id: d?.num ?? 0,
       name: d?.name ?? "Unknown drink",
       timestamp: iso(r.timestamp),
+      to_go: !!r.toGo,
     });
   }
   return {
@@ -142,7 +142,7 @@ export const latestVisit = query({
       .take(20);
     for (const r of rows) {
       const l = await ctx.db.get("locations", r.locationId);
-      if (l?.special === "home") continue;
+      if (l?.special === "home" || l?.special === "work") continue;
       if (!(await who.sees(r))) continue;
       return await visitShape(ctx, r, who);
     }
@@ -163,6 +163,35 @@ export const currentVisit = query({
       .first();
     if (!r || r.expires <= args.now || !(await who.sees(r))) return null;
     return await visitShape(ctx, r, who);
+  },
+});
+
+/** So many coffees back at most, in each situation, and at least so many of the same one: before that it's not a habit. */
+const USUAL_OF = 20, USUAL_FROM = 2;
+
+/** What you usually have, only ever your own: at home, at work, sitting in at a café, and to go. The most frequent lately, the latest of them when it's a tie. */
+export const usuals = query({
+  args: { language: v.optional(v.string()) },
+  handler: async (ctx, { language }) => {
+    const me = await getMember(ctx);
+    const lists: Record<"home" | "work" | "sit" | "go", Id<"drinks">[]> = { home: [], work: [], sit: [], go: [] };
+    const special = new Map<Id<"locations">, string | undefined>();
+    for (const r of me ? await ctx.db.query("visitDrinks").withIndex("by_user_time", (q) => q.eq("userId", me._id)).order("desc").take(300) : []) {
+      if (!special.has(r.locationId)) special.set(r.locationId, (await ctx.db.get("locations", r.locationId))?.special);
+      const at = special.get(r.locationId);
+      if (at === "away") continue;
+      const list = lists[at === "home" || at === "work" ? at : r.toGo ? "go" : "sit"];
+      if (list.length < USUAL_OF) list.push(r.drinkId);
+    }
+    const usual = async (list: Id<"drinks">[]) => {
+      const n = new Map<Id<"drinks">, number>();
+      for (const id of list) n.set(id, (n.get(id) ?? 0) + 1);
+      // Newest first already, and the sort keeps that order between equals.
+      const [best] = [...n].sort((a, b) => b[1] - a[1]);
+      const d = best && best[1] >= USUAL_FROM ? await ctx.db.get("drinks", best[0]) : null;
+      return d ? await drinkShape(ctx, d, language) : null;
+    };
+    return { home: await usual(lists.home), work: await usual(lists.work), sit: await usual(lists.sit), go: await usual(lists.go) };
   },
 });
 
@@ -313,12 +342,7 @@ export const updateVisit = mutation({
     await ctx.db.patch("visits", visitRow._id, patch);
     if (patch.locationId) {
       const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitRow._id)).take(500);
-      for (const r of rows) {
-        await ctx.db.patch("visitDrinks", r._id, { locationId: patch.locationId });
-        if (patch.locationId === r.locationId) continue;
-        await unserve(ctx, r.locationId, r.drinkId);
-        await serve(ctx, { ...r, locationId: patch.locationId });
-      }
+      for (const r of rows) await ctx.db.patch("visitDrinks", r._id, { locationId: patch.locationId, toGo: place?.special ? undefined : r.toGo });
     }
     return { id: visitRow._id };
   },
@@ -345,11 +369,16 @@ export const updateAttendees = mutation({
   },
 });
 
+/** Only from a real place: at home or away, nobody says. */
+const toGo = async (ctx: QueryCtx, visitRow: Doc<"visits">, said: boolean | undefined) =>
+  (said && !(await ctx.db.get("locations", visitRow.locationId))?.special) || undefined;
+
 export const insertVisitDrink = mutation({
   args: {
     user_visit_id: v.id("visits"),
     drink_id: v.number(),
     timestamp: v.optional(v.union(v.string(), v.number())),
+    to_go: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     const { me, visit: visitRow } = await ownVisit(ctx, args.user_visit_id);
@@ -361,8 +390,8 @@ export const insertVisitDrink = mutation({
       drinkId: drink._id,
       // A drink can't be logged in the future; a minute of clock drift is allowed.
       timestamp: Math.min(parseTime(args.timestamp), Date.now() + 60_000),
+      toGo: await toGo(ctx, visitRow, args.to_go),
     });
-    await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
     await notifyNearbyBuddies(ctx, visitRow, me, drink.name, Math.min(parseTime(args.timestamp), Date.now() + 60_000));
     return { id };
   },
@@ -381,6 +410,7 @@ export const saveVisitDrinks = mutation({
         id: v.optional(v.string()),
         drink_id: v.number(),
         timestamp: v.union(v.string(), v.number()),
+        to_go: v.optional(v.boolean()),
       }),
     ),
   },
@@ -394,34 +424,25 @@ export const saveVisitDrinks = mutation({
       const row = {
         drinkId: drink._id,
         timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000),
+        toGo: await toGo(ctx, visitRow, d.to_go),
       };
       const old = d.id ? byId.get(d.id) : undefined;
       if (old) {
         keep.add(String(old._id));
         await ctx.db.patch("visitDrinks", old._id, row);
-        if (old.drinkId !== row.drinkId) {
-          await unserve(ctx, old.locationId, old.drinkId);
-          await serve(ctx, { ...old, ...row });
-        }
       } else {
-        const id = await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
-        await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
+        await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, ...row });
         await notifyNearbyBuddies(ctx, visitRow, me, drink.name, row.timestamp);
       }
     }
-    for (const r of existing) if (!keep.has(String(r._id))) await dropDrink(ctx, r);
+    for (const r of existing) if (!keep.has(String(r._id))) await ctx.db.delete("visitDrinks", r._id);
     return null;
   },
 });
 
-async function dropDrink(ctx: MutationCtx, r: Doc<"visitDrinks">) {
-  await ctx.db.delete("visitDrinks", r._id);
-  await unserve(ctx, r.locationId, r.drinkId);
-}
-
 async function deleteDrinks(ctx: MutationCtx, visitId: Id<"visits">) {
   const rows = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visitId)).take(500);
-  for (const r of rows) await dropDrink(ctx, r);
+  for (const r of rows) await ctx.db.delete("visitDrinks", r._id);
 }
 
 export const deleteDrinksByVisit = mutation({
@@ -438,7 +459,7 @@ export const deleteVisitDrink = mutation({
   handler: async (ctx, args) => {
     const me = await requireMember(ctx);
     const r = await ctx.db.get("visitDrinks", args.id);
-    if (r && r.userId === me._id) await dropDrink(ctx, r);
+    if (r && r.userId === me._id) await ctx.db.delete("visitDrinks", r._id);
     return null;
   },
 });
@@ -450,7 +471,7 @@ export const deleteVisitDrinks = mutation({
     const { visit: visitRow } = await ownVisit(ctx, args.visitId);
     for (const id of args.ids.slice(0, 500)) {
       const r = await ctx.db.get("visitDrinks", id);
-      if (r && r.visitId === visitRow._id) await dropDrink(ctx, r);
+      if (r && r.visitId === visitRow._id) await ctx.db.delete("visitDrinks", r._id);
     }
     return null;
   },
@@ -460,14 +481,13 @@ export const deleteVisitDrinks = mutation({
 export const restoreVisitDrinks = mutation({
   args: {
     visitId: v.id("visits"),
-    drinks: v.array(v.object({ drink_id: v.number(), timestamp: v.union(v.string(), v.number()) })),
+    drinks: v.array(v.object({ drink_id: v.number(), timestamp: v.union(v.string(), v.number()), to_go: v.optional(v.boolean()) })),
   },
   handler: async (ctx, args) => {
     const { me, visit: visitRow } = await ownVisit(ctx, args.visitId);
     for (const d of args.drinks.slice(0, 500)) {
       const drink = await mustNum(ctx, "drinks", d.drink_id);
-      const id = await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, drinkId: drink._id, timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000) });
-      await serve(ctx, (await ctx.db.get("visitDrinks", id))!);
+      await ctx.db.insert("visitDrinks", { visitId: visitRow._id, userId: me._id, locationId: visitRow.locationId, drinkId: drink._id, timestamp: Math.min(parseTime(d.timestamp), Date.now() + 60_000), toGo: await toGo(ctx, visitRow, d.to_go) });
     }
     return null;
   },
@@ -565,7 +585,7 @@ export const myDetails = query({
     const out = { places: [] as any[], drinks: [] as any[], mates: [] as any[] };
     for (const [id, times] of [...places].sort((a, b) => b[1] - a[1])) {
       const l = await ctx.db.get("locations", id);
-      if (l && !l.special) out.places.push({ ...(await locationShape(ctx, l, language, false)), times }); // home and away aren't places you went to
+      if (l && !l.special) out.places.push({ ...(await locationShape(ctx, l, language, false)), times }); // home, work and away aren't places you went to
     }
     for (const [id, n] of [...drinks].sort((a, b) => b[1] - a[1])) {
       const d = await ctx.db.get("drinks", id);

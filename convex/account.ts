@@ -39,7 +39,7 @@ export const deleteAccount = mutation({
 
 /** One batch of what's theirs. True once there's nothing left. */
 async function purgeBatch(ctx: MutationCtx, userId: Id<"users">, username: string) {
-  for (const table of ["favouriteDrinks", "dislikedDrinks", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups", "friends", "cheers", "notifications", "pushDevices", "outings", "edits"] as const) {
+  for (const table of ["tastes", "favouriteLocations", "dislikedLocations", "beenLocations", "favouriteCrawls", "userCrawls", "friendGroups", "friends", "cheers", "notifications", "pushDevices", "outings", "edits"] as const) {
     const rows = await ctx.db.query(table).withIndex("by_user", (q: any) => q.eq("userId", userId)).take(BATCH);
     for (const r of rows) await ctx.db.delete(table, r._id as any);
     if (rows.length) return false;

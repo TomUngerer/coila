@@ -20,7 +20,7 @@ export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
 /** Coffee beans, "caps" in the code (lib/caps.ts): what they're worth, by how roasted they are, and what for. */
 export const capColour = v.union(v.literal("green"), v.literal("blonde"), v.literal("medium"), v.literal("dark"), v.literal("gold"));
-export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal("menu"));
+export const capFor = v.union(v.literal("place"), v.literal("drink"));
 /** A form's value: a text, a number (or the number of a type), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
@@ -152,8 +152,8 @@ export default defineSchema({
     wifi: v.optional(v.string()),
     attributeIds: v.array(v.id("attributes")),
     favouriteCount: v.number(),
-    /** "home" (Home / Shop) and "away" are the two special places. */
-    special: v.optional(v.union(v.literal("home"), v.literal("away"))),
+    /** "home", "work" and "away" are the three special places. */
+    special: v.optional(v.union(v.literal("home"), v.literal("work"), v.literal("away"))),
     /** "node/123" for places imported from OpenStreetMap (seed:marseille), so a rerun updates them. */
     osmId: v.optional(v.string()),
   })
@@ -183,12 +183,11 @@ export default defineSchema({
   edits: defineTable({
     kind: editKind,
     num: v.number(), // the place's or drink's number
-    added: v.boolean(), // already live: a new place or drink, or see `menu` and `live`; otherwise a change that isn't
+    added: v.boolean(), // already live: a new place or drink, or see `live`; otherwise a change that isn't
     live: v.optional(v.boolean()), // an editor's change: not a new place or drink
     userId: v.id("users"),
     status: v.union(v.literal("waiting"), v.literal("approved"), v.literal("refused")),
     changes: v.array(v.object({ field: v.string(), from: editValue, to: editValue })),
-    menu: v.optional(v.array(v.object({ drinkId: v.id("drinks"), gone: v.boolean() }))), // what a place serves, already live (menus.ts)
     at: v.number(), // when it was last sent
     reviewedBy: v.optional(v.id("users")),
     reason: v.optional(v.string()),
@@ -197,19 +196,6 @@ export default defineSchema({
     .index("by_status", ["status", "at"])
     .index("by_user", ["userId", "status", "added"])
     .index("by_target", ["kind", "num"]),
-
-  /** location_drinks: which drinks a place serves, from what people logged there or added by hand (lib/menu.ts). */
-  locationDrinks: defineTable({
-    locationId: v.id("locations"),
-    drinkId: v.id("drinks"),
-    visitDrinkId: v.optional(v.id("visitDrinks")),
-    byHand: v.optional(v.boolean()), // stays when the logs behind it go
-    confirmedAt: v.optional(v.number()), // last logged or added
-    goneAt: v.optional(v.number()), // not there any more
-  })
-    .index("by_location", ["locationId", "drinkId"])
-    .index("by_drink", ["drinkId"])
-    .index("by_visit_drink", ["visitDrinkId"]),
 
   // ---------------------------------------------------------------- visits
   /** user_visits. A visit lasts until `expires` (the next 4 AM). */
@@ -238,12 +224,13 @@ export default defineSchema({
     locationId: v.id("locations"),
     drinkId: v.id("drinks"),
     timestamp: v.number(),
+    /** Taken away, not drunk there. Never set at home or away. */
+    toGo: v.optional(v.boolean()),
   })
     .index("by_visit", ["visitId", "timestamp"])
     .index("by_user_time", ["userId", "timestamp"])
     .index("by_drink_time", ["drinkId", "timestamp"])
-    .index("by_location_time", ["locationId", "timestamp"])
-    .index("by_location_drink", ["locationId", "drinkId"]),
+    .index("by_location_time", ["locationId", "timestamp"]),
 
   /** Phones that get notifications with the app closed (push.ts). */
   pushDevices: defineTable({
@@ -268,16 +255,15 @@ export default defineSchema({
     .index("by_host", ["hostId"]),
 
   // ------------------------------------------------------- likes, dislikes
-  favouriteDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
-    .index("by_user", ["userId", "drinkId"])
-    .index("by_drink", ["drinkId"]),
+  /** What someone thought of a coffee at one café (tastes.ts): theirs, and their mates' to see when it was liked. */
+  tastes: defineTable({ userId: v.id("users"), drinkId: v.id("drinks"), locationId: v.id("locations"), liked: v.boolean() })
+    .index("by_user", ["userId", "drinkId", "locationId"])
+    .index("by_drink", ["drinkId"])
+    .index("by_location", ["locationId"]),
   /** Places you've been, ticked by hand (checking in counts on its own). */
   beenLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
     .index("by_location", ["locationId"])
     .index("by_user", ["userId", "locationId"]),
-  dislikedDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })
-    .index("by_drink", ["drinkId"])
-    .index("by_user", ["userId", "drinkId"]),
   favouriteLocations: defineTable({ userId: v.id("users"), locationId: v.id("locations") })
     .index("by_user", ["userId", "locationId"])
     .index("by_location", ["locationId"]),

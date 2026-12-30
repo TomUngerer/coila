@@ -28,6 +28,13 @@ const PIN = (on: boolean) =>
     iconSize: [28, 38],
     iconAnchor: [14, 38],
   });
+/** Pins that would cover each other, as one: how many are there. */
+const GROUP = (n: number) =>
+  L.divIcon({ className: "map-pin-wrap", html: `<span class="map-group">${n}</span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+/** Closer than this on screen, two pins are hard to tell apart (px). From STREETS on, every pin stands alone. */
+const TOUCH = 42, STREETS = 17;
+/** The Vieux-Port: where the map starts when the phone doesn't say where it is. */
+const CENTRE: [number, number] = [43.2951, 5.3741];
 /** How many places the map frames around you. */
 const NEAREST = 8;
 const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></span>', iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -56,9 +63,10 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
   const map = useRef<L.Map | null>(null);
-  const markers = useRef(new Map<number, L.Marker>());
+  const markers = useRef(new Map<string, L.Marker>());
   const [height, setHeight] = useState(480);
   const [selected, setSelected] = useState<number | null>(null);
+  const [zoom, setZoom] = useState(15);
   const fromPin = useRef(false);
   /** What the map was last framed for. */
   const framed = useRef("");
@@ -74,8 +82,9 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   const cards = useMemo(() => {
     const since = (p: Place) => +new Date(personAt.get(p.id)?.since ?? 0) || 0;
     const far = (p: Place) => p.distance ?? Number.MAX_VALUE; // not Infinity: two of them subtract to NaN
+    const middle = L.latLng(CENTRE), off = (p: Place) => middle.distanceTo([Number(p.latitude), Number(p.longitude)]);
     const here = (p: Place) => (personAt.get(p.id)?.here ? since(p) : 0);
-    return [...shown].sort((a, b) => far(a) - far(b) || here(b) - here(a));
+    return [...shown].sort((a, b) => far(a) - far(b) || here(b) - here(a) || off(a) - off(b));
   }, [shown, personAt]);
 
   // Fill the screen down to the search bar.
@@ -96,34 +105,61 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   // The map, once.
   useEffect(() => {
     if (!mapEl.current) return;
-    const m = L.map(mapEl.current, { zoomControl: false, attributionControl: true, center: [43.2951, 5.3741], zoom: 15 });
+    const m = L.map(mapEl.current, { zoomControl: false, attributionControl: true, center: CENTRE, zoom: 15 });
     m.attributionControl.setPrefix(false).setPosition("topright");
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: MAP_CREDIT }).addTo(m);
+    m.on("zoomend", () => setZoom(m.getZoom()));
     map.current = m;
     return () => { m.remove(); map.current = null; markers.current.clear(); framed.current = ""; };
   }, []);
 
-  // Pins for the places shown; frame the nearest when it opens, when we learn where you are, and when the filter changes.
+  // Frame the nearest when it opens, when we learn where you are, and when the filter changes.
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    markers.current.forEach((mk) => mk.remove());
-    markers.current.clear();
-    for (const p of shown) {
-      const mk = L.marker([Number(p.latitude), Number(p.longitude)], { icon: PIN(p.id === selected), title: p.name, zIndexOffset: p.id === selected ? 10000 : 0, keyboard: true, riseOnHover: true }).addTo(m);
-      mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
-      markers.current.set(p.id, mk);
-    }
     const frame = `${mine?.value ?? ""}|${type ?? ""}|${!!me}`;
     if (shown.length && framed.current !== frame) {
       framed.current = frame;
-      const near = [...shown].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)).slice(0, NEAREST);
-      const pts = near.map((p) => [Number(p.latitude), Number(p.longitude)] as [number, number]);
+      const from = L.latLng(me ? [me.latitude, me.longitude] : CENTRE);
+      const near = shown.map((p) => ({ at: [Number(p.latitude), Number(p.longitude)] as [number, number], far: from.distanceTo([Number(p.latitude), Number(p.longitude)]) })).sort((a, b) => a.far - b.far).slice(0, NEAREST);
+      const pts = near.map((p) => p.at);
       // Far from all of them (another town), showing you too would zoom out to the whole region.
-      if (me && (near[0].distance ?? 0) < 5000) pts.push([me.latitude, me.longitude]);
+      if (me && near[0].far < 5000) pts.push([me.latitude, me.longitude]);
       m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 80], paddingBottomRight: [40, 150], maxZoom: 16, animate: false });
+      setZoom(m.getZoom());
     }
   }, [shown, me?.latitude, me?.longitude]);
+
+  // The pins, those too close to each other at this zoom as one. The selected one always stands alone, orange and in front.
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const groups: { x: number; y: number; places: Place[] }[] = [];
+    for (const p of shown) {
+      const { x, y } = m.project([Number(p.latitude), Number(p.longitude)], zoom);
+      const g = p.id === selected || zoom >= STREETS ? undefined : groups.find((o) => o.places[0].id !== selected && Math.hypot(o.x - x, o.y - y) < TOUCH);
+      if (g) g.places.push(p); else groups.push({ x, y, places: [p] });
+    }
+    // Only what changed is redrawn, so the others don't flicker and keep the keyboard's focus.
+    const next = new Map(groups.map((g) => [g.places.length > 1 ? `g${g.places.map((p) => p.id)}` : `p${g.places[0].id}`, g.places]));
+    for (const [key, mk] of markers.current) if (!next.has(key)) { mk.remove(); markers.current.delete(key); }
+    for (const [key, all] of next) {
+      const [p] = all, on = p.id === selected;
+      const old = markers.current.get(key);
+      if (old) { if (all.length === 1) { old.getElement()?.querySelector(".map-pin")?.classList.toggle("is-on", on); old.setZIndexOffset(on ? 10000 : 0); } continue; }
+      const at = (x: Place) => [Number(x.latitude), Number(x.longitude)] as [number, number];
+      if (all.length > 1) {
+        const mid = L.latLngBounds(all.map(at));
+        const mk = L.marker(mid.getCenter(), { icon: GROUP(all.length), title: t("%{n} places", { n: all.length }), keyboard: true, zIndexOffset: 500 }).addTo(m);
+        mk.on("click", () => { chosen.current = true; haptic("tick"); m.fitBounds(mid, { paddingTopLeft: [40, 80], paddingBottomRight: [40, 150], maxZoom: STREETS, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches }); });
+        markers.current.set(key, mk);
+      } else {
+        const mk = L.marker(at(p), { icon: PIN(on), title: p.name, zIndexOffset: on ? 10000 : 0, keyboard: true, riseOnHover: true }).addTo(m);
+        mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
+        markers.current.set(key, mk);
+      }
+    }
+  }, [shown, selected, zoom]);
 
   // You.
   useEffect(() => {
@@ -133,9 +169,8 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
     return () => { mk.remove(); };
   }, [me?.latitude, me?.longitude]);
 
-  // The selected pin turns orange, comes in front of the others, and the map follows; a pin tap scrolls its card into view.
+  // The map follows the selected pin; a pin tap scrolls its card into view.
   useEffect(() => {
-    markers.current.forEach((mk, id) => { mk.setIcon(PIN(id === selected)); mk.setZIndexOffset(id === selected ? 10000 : 0); });
     const p = cards.find((c) => c.id === selected);
     if (!p || !map.current) return;
     map.current.panTo([Number(p.latitude), Number(p.longitude)], { animate: true, duration: 0.35 });

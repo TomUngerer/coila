@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFriendGroupsByUser } from "@/api/groups";
 import { useUserVisitCurrent } from "@/api/visits";
+import { useUsuals } from "@/api/visits/usuals";
 import { useAuth } from "@/providers/AuthProvider";
 import { router } from "../router";
 import { DrinkArt, PeopleArt, PinArt } from "./StepArt";
@@ -24,6 +25,7 @@ export default function Steps({ at, friends, onConfirm }: { at: 0 | 1 | 2; frien
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
   useFriendGroupsByUser(userId); // asked for from the first step, so the People step opens complete
+  useUsuals(); // and the coffee step
   const queryClient = useQueryClient();
   const circle = useCircle<HTMLButtonElement>("step");
   const [big, setBig] = useState(last ?? at);

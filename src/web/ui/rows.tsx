@@ -3,7 +3,7 @@ import { howFar, t } from "./i18n";
 import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
+import { LOCATION_HOME_ID, LOCATION_WORK_ID, NOT_PLACES } from "@/constants/Data";
 import { placeName } from "./placePage";
 import { useCheers, useFriendRelationship } from "@/api/friends";
 import { useAuth } from "@/providers/AuthProvider";
@@ -18,7 +18,7 @@ import Button from "./Button";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
 import { toast } from "./toast";
-import { drinkIcon } from "./drinkIcon";
+import MiniCup from "./MiniCup";
 import { placeIcon } from "./placeIcon";
 import PlaceMark, { DrinkMark } from "./PlaceMark";
 
@@ -61,8 +61,8 @@ const tile = (icon: ReactNode) => <span className="item-media item-media--tile">
 /** `note`: said instead of its address. */
 export function LocationRow({ location, note, ...act }: Act & { location: any; note?: string }) {
   if (!location) return null;
-  const special = location.id === LOCATION_HOME_ID || location.id === LOCATION_AWAY_ID;
-  const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_AWAY_ID ? "shrug" : "location-dot";
+  const special = NOT_PLACES.includes(Number(location.id));
+  const icon = location.id === LOCATION_HOME_ID ? "house" : location.id === LOCATION_WORK_ID ? "briefcase" : "shrug";
   if (special) return <Row {...act} media={round(<Icon name={icon} size={20} />)} title={placeName(location)} />;
   return (
     <Row
@@ -96,16 +96,15 @@ export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
   );
 }
 
-/** `note`: said instead of its type, and `where` too. `value`: on its right. */
-export function DrinkRow({ drink, note, where, value, ...act }: Act & { drink: any; note?: ReactNode; where?: string; value?: string }) {
+/** `note`: said instead of its type. `value`: on its right. */
+export function DrinkRow({ drink, note, value, ...act }: Act & { drink: any; note?: ReactNode; value?: string }) {
   if (!drink) return null;
-  const icon = drinkIcon(drink);
   return (
     <Row
       {...act}
-      media={tile(<Icon name={icon} size={22} />)}
+      media={tile(<MiniCup drink={drink} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
-      sub={note ?? where ?? drink.type?.name}
+      sub={note ?? drink.type?.name}
       meta={value}
     />
   );

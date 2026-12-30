@@ -9,16 +9,14 @@ export const EDITOR_POINTS = 100;
 /** Has the Coilà bean: an editor or an admin. Not while they're stopped. */
 export const hasCoilaCap = (u: { editor?: "asked" | "yes" | "no"; isAdmin?: boolean; noEdits?: boolean }) => !u.noEdits && (u.editor === "yes" || !!u.isAdmin);
 
-/** What it was for, shown on it: a place, a drink, or what a place serves. */
-export type CapFor = "place" | "drink" | "menu";
-export const capFor = (e: { kind: "place" | "drink"; menu?: unknown }): CapFor => (e.menu ? "menu" : e.kind);
+/** What it was for, shown on it. */
+export type CapFor = "place" | "drink";
 
 type Values = Record<string, unknown>;
 const filled = (x: unknown) => x !== null && x !== undefined && x !== "" && !(Array.isArray(x) && !x.length);
 
 /** The bean an admin is offered first, by how much was filled in. They judge how good it is; gold only comes from them. */
-export function suggestCap(e: { kind: "place" | "drink"; added: boolean; menu?: unknown; changes: { field: string; to: unknown }[] }, now: Values): CapColour {
-  if (e.menu) return "green";
+export function suggestCap(e: { kind: "place" | "drink"; added: boolean; changes: { field: string; to: unknown }[] }, now: Values): CapColour {
   if (e.added) {
     if (e.kind === "drink") return filled(now.type) && filled(now.attributes) ? "medium" : filled(now.type) ? "blonde" : "green";
     const n = [now.type, now.address, now.opening, now.website ?? now.instagram, now.attributes].filter(filled).length;

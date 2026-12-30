@@ -8,7 +8,7 @@ import useStrings from "@/constants/strings"
 
 
 export const useNearbyLocations = (maxLocations = 10, ask = true) => {
-  const { coords: userCoordinates, isLoading: locating, isDefault } = useCoordinates(ask);
+  const { coords: userCoordinates, isLoading: locating, isDefault, retry } = useCoordinates(ask);
   const { language } = useStrings();
 	
   const { data: geoLocations, isLoading, error: geoLocationsError } = useQuery({
@@ -35,7 +35,7 @@ export const useNearbyLocations = (maxLocations = 10, ask = true) => {
   }, [userCoordinates, geoLocations, maxLocations]);
 
   // `isDefault`: measured from the Vieux-Port, since the phone didn't say where it is.
-  return { data: nearestLocations, isLoading, locating, isDefault, error: geoLocationsError };
+  return { data: nearestLocations, isLoading, locating, isDefault, retry, error: geoLocationsError };
 };
 
 
