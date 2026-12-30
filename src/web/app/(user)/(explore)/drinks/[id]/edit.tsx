@@ -15,8 +15,8 @@ export default function EditDrink() {
   const { data: mine, isPending: loadingMine } = useMyEdit("drink", Number(id));
   const submit = useSubmitEdit("drink", Number(id));
   if (isPending || loadingMine) return <Loading />;
-  return <DrinkForm draftKey={`drink-${id}`} drink={{ ...drink, ...mine }} title={t(live ? "Edit drink" : "Suggest a change")} submitLabel={t(live ? "Save changes" : "Suggest this change")} busy={submit.isPending} onSubmit={async (data) => {
-    editSent(await submit.mutateAsync(data), t("Drink updated"));
+  return <DrinkForm draftKey={`drink-${id}`} drink={{ ...drink, ...mine }} title={t(live ? "Edit coffee" : "Suggest a change")} submitLabel={t(live ? "Save changes" : "Suggest this change")} busy={submit.isPending} onSubmit={async (data) => {
+    editSent(await submit.mutateAsync(data), t("Coffee updated"));
     router.backTo(`/drinks/${id}`);
   }} />;
 }

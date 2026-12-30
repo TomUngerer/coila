@@ -10,7 +10,7 @@ export default function SettingsLayout() {
       <Stack.Screen name="preferences" options={{ title: "Preferences" }} />
       <Stack.Screen name="review" options={{ title: "To review" }} />
       <Stack.Screen name="stopped" options={{ title: "Stopped edits" }} />
-      <Stack.Screen name="editors" options={{ title: "Boilà caps" }} />
+      <Stack.Screen name="editors" options={{ title: "Coilà beans" }} />
       <Stack.Screen name="privacy-policy" options={{ title: "Privacy policy" }} />
       <Stack.Screen name="terms-and-conditions" options={{ title: "Terms and conditions" }} />
     </Stack>

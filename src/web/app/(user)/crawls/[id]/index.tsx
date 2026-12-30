@@ -4,7 +4,7 @@ import { fr } from "date-fns/locale";
 import { useCrawl, useDeleteCrawl } from "@/api/crawls";
 import { useIsCrawlFavourited, useToggleUserFavouriteCrawl } from "@/api/favourites/crawls";
 import { useLocationListByIds } from "@/api/locations";
-import { useLocationStatus } from "@/api/locations/location_status";
+import { useLocationIsOpen } from "@/api/locations/location_status";
 import { haversineDistance, walkingTimeInMinutes } from "@/helpers/distance";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -32,13 +32,13 @@ export default function CrawlPage() {
   const del = useDeleteCrawl();
   const [confirm, setConfirm] = useState(false);
 
-  if (!isPending && !crawl) return <><Screen options={{ title: "Pub crawl" }} /><div className="page"><Empty title={t("This pub crawl no longer exists.")} action={<Link href="/crawls" className="btn btn--small">{t("All pub crawls")}</Link>} /></div></>;
+  if (!isPending && !crawl) return <><Screen options={{ title: "Coffee crawl" }} /><div className="page"><Empty title={t("This coffee crawl no longer exists.")} action={<Link href="/crawls" className="btn btn--small">{t("All coffee crawls")}</Link>} /></div></>;
   const mine = crawl?.creator_id === userId;
   const destroy = () => del.mutate(num, { onSuccess: () => { toast(t("Crawl deleted")); router.replace("/crawls"); } });
 
   return (
     <>
-      <Screen options={{ headerShown: false, title: crawl?.title ?? t("Pub crawl") }} />
+      <Screen options={{ headerShown: false, title: crawl?.title ?? t("Coffee crawl") }} />
       <Hero
         src={crawl?.image || "/assets/images/crawls_hero_default.jpg"}
         actions={crawl ? (mine ? (
@@ -77,7 +77,7 @@ export default function CrawlPage() {
 }
 
 function Stop({ loc, i, next }: { loc: any; i: number; next?: any }) {
-  const s: any = useLocationStatus(loc.id);
+  const s: any = useLocationIsOpen(loc.id);
   const minutes = next ? walkingTimeInMinutes(haversineDistance({ latitude: loc.latitude, longitude: loc.longitude }, { latitude: next.latitude, longitude: next.longitude })) : 0;
   return (
     <li className="stop">
@@ -87,7 +87,6 @@ function Stop({ loc, i, next }: { loc: any; i: number; next?: any }) {
         {!s.isLoading ? (
           <p className="small">
             <span className={s.isOpen ? "open" : "muted"}>{s.isOpen ? `Open${s.closingSoon ? " · closing soon" : ""}` : `Closed${s.openingSoon ? " · opening soon" : ""}`}</span>
-            {s.isHappyHour ? <span className="badge badge--tint">Happy hour{s.happyHourEndingSoon ? ", ending soon" : ""}</span> : s.happyHourStartingSoon ? <span className="badge">{t("Happy hour soon")}</span> : null}
           </p>
         ) : null}
       </div>

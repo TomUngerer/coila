@@ -2,7 +2,7 @@
  * An invite link opened signed out: kept while they sign up or in (their email link comes back to this browser), then
  * the app opens it. Only a username and the link's code; gone once used, or after a week.
  */
-const KEY = "boila-invited";
+const KEY = "coila-invited";
 const WEEK = 7 * 86_400_000;
 
 export function keepInvite() {

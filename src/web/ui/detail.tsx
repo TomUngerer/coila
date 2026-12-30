@@ -159,11 +159,8 @@ export function Amenities({ ids }: { ids: number[] }) {
   );
 }
 
-const sizeWord = (ml: number, getString: (k: string) => string, wine?: boolean) =>
-  wine ? getString("units.a_glass") : ml === 500 ? getString("units.a_pint") : ml === 425 ? getString("units.a_schooner") : ml === 330 ? getString("units.a_bottle") : ml === 250 ? getString("units.a_half") : `${ml} ml`;
-
-/** "@sam drank a pint at Bar du Port · 2 hours ago". */
-export function Activity({ log, wine }: { log: any; wine?: boolean }) {
+/** "@sam had one at Café du Port · 2 hours ago". */
+export function Activity({ log }: { log: any }) {
   const { getString, language } = useStrings();
   const u = log.visit?.user;
   const loc = log.visit?.location;
@@ -171,8 +168,7 @@ export function Activity({ log, wine }: { log: any; wine?: boolean }) {
     <li className="activity">
       <Avatar userId={u?.user_id} size={40} />
       <p>
-        {u ? <Link href={`/@${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}{" "}
-        <b>{sizeWord(log.ml, getString, wine)}</b>
+        {u ? <Link href={`/@${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}
         {loc ? notAPlace(loc.id) ? <> {notAPlace(loc.id)}</> : <> {getString("drink.recent_activities.at")} <PlaceLink id={loc.id} className="bold">{loc.name}</PlaceLink></> : null}
         <span className="activity-time"> · {formatDistance(new Date(log.timestamp), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
       </p>

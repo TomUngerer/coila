@@ -2,7 +2,7 @@ import { useAuth } from "@/providers/AuthProvider"
 import { api, q } from "@/lib/convex"
 import { useQuery } from "@tanstack/react-query"
 
-/** Has the Boilà cap: their corrections go live at once. */
+/** Has the Coilà cap: their corrections go live at once. */
 export const useIsEditor = (user: string) =>
 	useQuery({ queryKey: ["caps", "editor", user], queryFn: () => q(api.caps.isEditor, { user: user as any }), enabled: !!user })
 

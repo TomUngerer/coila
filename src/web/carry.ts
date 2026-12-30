@@ -6,11 +6,11 @@
  */
 import type { QueryClient } from "@tanstack/react-query";
 
-const FORMS = "boila-forms";
-const STALE = "boila-stale";
-const SCROLL = "boila-scroll";
-const TOAST = "boila-toast";
-const ROWS = "boila-rows";
+const FORMS = "coila-forms";
+const STALE = "coila-stale";
+const SCROLL = "coila-scroll";
+const TOAST = "coila-toast";
+const ROWS = "coila-rows";
 
 function read<T>(key: string, empty: T): T {
   try { return (JSON.parse(sessionStorage.getItem(key) ?? "null") as T | null) ?? empty; } catch { return empty; }
@@ -44,7 +44,7 @@ export function keepForms(client: QueryClient) {
   for (const { k, v } of Object.values(forms)) client.setQueryData(k, v);
   // The language chosen on a signed-out page holds on the next one, and for the account being made (ui/auth.tsx).
   try {
-    const lang = localStorage.getItem("boila-lang");
+    const lang = localStorage.getItem("coila-lang");
     if (lang) client.setQueryData(["selected", "language"], lang);
   } catch { /* blocked storage */ }
   client.getQueryCache().subscribe((e) => {

@@ -50,7 +50,7 @@ export default function DeleteAccount() {
       </MenuGroup>
       <Sheet open={open} onClose={close} title={t("Delete your account?")}>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          <p>{t("Your profile, photo, visits, drinks, moods and buddies will be permanently deleted. Places and drinks you added will stay, without your name.")}</p>
+          <p>{t("Your profile, photo, visits, coffees and mates will be permanently deleted. Places and coffees you added will stay, without your name.")}</p>
           {byName ? <TextField label={t("Type your username to confirm: %{name}", { name: me?.username ?? "" })} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" {...EXACT} />
             : <PasswordField label={t("Your password")} value={password} onChange={setPassword} autoComplete="current-password" />}
           {!online ? <p className="bold">{t("You need a connection to delete your account.")}</p> : null}

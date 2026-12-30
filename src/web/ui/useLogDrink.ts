@@ -19,7 +19,7 @@ export function useUndoDrink() {
     try {
       await remove.mutateAsync(id as any);
       queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
-      toast(t("Drink removed"), "success");
+      toast(t("Coffee removed"), "success");
     } catch {
       toast(t("Couldn't remove it."), "error");
     }
@@ -42,7 +42,7 @@ export function useRemoveDrinks() {
     };
     try {
       await remove.mutateAsync({ visitId, drinks });
-      toast(drinks[0].name ?? t("Your drink"), "success", { label: several ? t("%{n} drinks removed", { n: drinks.length }) : t("Drink removed"), ms: several ? 8000 : 6000, action: { label: t("Undo"), run: putBack } });
+      toast(drinks[0].name ?? t("Your coffee"), "success", { label: several ? t("%{n} coffees removed", { n: drinks.length }) : t("Coffee removed"), ms: several ? 8000 : 6000, action: { label: t("Undo"), run: putBack } });
       return true;
     } catch (e) {
       toast(friendlyError(e as Error, t(several ? "Couldn't remove them. Try again." : "Couldn't remove it.")), "error");
@@ -65,7 +65,6 @@ export function useLogDrink() {
   const log = (
     visit: { id: string; location?: { id: any }; drinks?: any[] },
     drink: { id: any; name?: string },
-    ml: number | string,
     opts: { label?: string; onLogged?: () => void } = {},
   ) => {
     const now = Date.now();
@@ -74,19 +73,19 @@ export function useLogDrink() {
     );
     // No signal: keep it on the phone with its real time, and send it when the connection is back.
     const queue = () => {
-      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), ml: Number(ml), timestamp: new Date(now).toISOString(), name: drink.name, userId: userId ?? undefined });
+      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), name: drink.name, userId: userId ?? undefined });
       setTimeout(() => haptic("tick"), 120);
-      toast(drink.name ?? t("Your drink"), "drink", { label: t("Saved on your phone: it'll be sent when you're back online"), ms: 5000 });
+      toast(drink.name ?? t("Your coffee"), "drink", { label: t("Saved on your phone: it'll be sent when you're back online"), ms: 5000 });
       opts.onLogged?.();
     };
     if (typeof navigator !== "undefined" && navigator.onLine === false) return queue();
     insert.mutate(
-      { drink: { user_visit_id: visit.id, drink_id: drink.id, ml }, location_id: visit.location?.id },
+      { drink: { user_visit_id: visit.id, drink_id: drink.id }, location_id: visit.location?.id },
       {
         onSuccess(res) {
           queryClient.invalidateQueries({ queryKey: ["user_visits", userId] });
           setTimeout(() => haptic(repeat ? "thud" : "tick"), 120);
-          toast(drink.name ?? t("Your drink"), "drink", {
+          toast(drink.name ?? t("Your coffee"), "drink", {
             label: repeat ? t("Again within a minute") : opts.label ?? t("Logged"),
             ms: repeat ? 7000 : 5000,
             action: res?.id
@@ -102,7 +101,7 @@ export function useLogDrink() {
         onError(e: any) {
           if (isOfflineError(e)) return queue();
           haptic("thud");
-          toast(friendlyError(e, t("Couldn't log that drink. Try again.")), "error");
+          toast(friendlyError(e, t("Couldn't log that coffee. Try again.")), "error");
         },
       },
     );

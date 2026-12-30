@@ -8,18 +8,18 @@ import { router } from "../router";
 import Button from "./Button";
 import { TextField } from "./Field";
 import Flag from "./Flag";
-import { BeerGlass } from "./drink/BeerAmount";
+import { Cup } from "./drink/Cup";
 import { t } from "./i18n";
 
 export function AuthCard({ title, sub, children, hero }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean }) {
   // The tab's title: in the page's HTML it's in English. Signing in has a greeting for a heading, so it's named here.
   const { getString } = useStrings();
   const tab = hero ? getString("auth.login.title") : title;
-  useEffect(() => { document.title = `${tab} · Boilà`; }, [tab]);
+  useEffect(() => { document.title = `${tab} · Coilà`; }, [tab]);
   return (
     <div className="auth">
       <div className="auth-card">
-        {hero ? <span className="auth-hero"><BeerGlass ml={500} size={88} /></span> : null}
+        {hero ? <span className="auth-hero"><Cup n={3} size={88} /></span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}

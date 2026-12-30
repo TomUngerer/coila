@@ -1,5 +1,5 @@
 /**
- * Drinks logged without a connection (a cellar bar, a dead zone). They wait
+ * Drinks logged without a connection (a basement, a dead zone). They wait
  * here, in this browser, with the time they were logged, and are sent in
  * order as soon as the connection is back. Today shows how many are waiting.
  */
@@ -7,9 +7,9 @@ import { useSyncExternalStore } from "react";
 import { newId } from "./newId";
 import { api, m } from "@/lib/convex";
 
-export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; ml: number; timestamp: string; name?: string; userId?: string };
+export type PendingDrink = { key: string; user_visit_id: string; drink_id: number; timestamp: string; name?: string; userId?: string };
 
-const KEY = "boila:pending-drinks";
+const KEY = "coila:pending-drinks";
 const listeners = new Set<() => void>();
 let cache: PendingDrink[] | null = null;
 
@@ -40,9 +40,9 @@ export async function flush(userId: string, onSent?: () => void) {
     // Only ever sent as the person who logged them.
     for (const d of read().filter((x) => !x.userId || x.userId === userId)) {
       try {
-        await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, ml: d.ml, timestamp: d.timestamp });
+        await m(api.visits.insertVisitDrink, { user_visit_id: d.user_visit_id as any, drink_id: d.drink_id, timestamp: d.timestamp });
       } catch (e: any) {
-        // A real rejection (visit gone, size refused) drops the drink; a network failure keeps it for later.
+        // A real rejection (visit gone) drops the drink; a network failure keeps it for later.
         if (/network|fetch|websocket|connection|timed? ?out/i.test(String(e?.message ?? ""))) break;
       }
       write(read().filter((x) => x.key !== d.key));

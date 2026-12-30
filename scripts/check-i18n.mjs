@@ -23,7 +23,7 @@ const missing = new Map();
 for (const p of files) {
   const s = readFileSync(p, "utf8");
   for (const m of s.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) if (!fr.has(m[1])) missing.set(m[1], p.replace(root, ""));
-  for (const m of s.matchAll(/options=\{\{[^}]*\btitle:\s*"([^"]+)"/g)) if (!fr.has(m[1]) && m[1] !== "Boilà") missing.set(m[1], p.replace(root, "") + " (title)");
+  for (const m of s.matchAll(/options=\{\{[^}]*\btitle:\s*"([^"]+)"/g)) if (!fr.has(m[1]) && m[1] !== "Coilà") missing.set(m[1], p.replace(root, "") + " (title)");
 }
 if (missing.size) {
   console.log(`${missing.size} text(s) with no French translation:`);

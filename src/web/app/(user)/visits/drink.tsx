@@ -1,19 +1,15 @@
 import { useMemo, useState } from "react";
 import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDrink, useDrinkList } from "@/api/drinks";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
-import { calculateUnits } from "@/helpers/calculateUnits";
 import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
-import { kindOf, lastMl, type Kind } from "../../../ui/drinkSizes";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
-import { t, unitWord } from "../../../ui/i18n";
+import { t } from "../../../ui/i18n";
 import { newId } from "../../../ui/newId";
-import SizeButtons from "../../../ui/SizeButtons";
 
 /**
  * When a new drink was probably had: after the last one, by the same gap as between the
@@ -48,33 +44,13 @@ export default function NewVisitDrink() {
   const others = useMemo(() => ((list as any[]) ?? []).filter((x: any) => x.id !== editing?.id).sort((a: any, b: any) => +new Date(a.date) - +new Date(b.date)), [list, editing?.id]);
   const last: any = others[others.length - 1] ?? null;
   const [date, setDate] = useState(() => (editing?.date ? new Date(editing.date) : nextTime(start, others)));
-  const [typed, setMl] = useState<string | null>(null);
   const [error, setError] = useState("");
   // Adding: the same as last time until you pick another.
   const d: any = drink ?? (!editing ? last?.drink : null) ?? null;
-  // The visit only keeps names: what kind of drink it is comes from the drinks list.
-  const { data: all, isPending: loadingAll } = useDrinkList();
-  const { data: own, isPending: loadingOwn } = useDrink(d?.id ?? null); // one just added may not be in the list yet
-  const known = (id: any): any => (all as any[] | undefined)?.find((x) => Number(x.id) === Number(id)) ?? (own && Number(own.id) === Number(id) ? own : null);
-  const kindFor = (id: any): Kind | null => { const x = known(id); return x ? kindOf(x) : null; };
-  const kind: Kind | null = !d ? "beer" : kindFor(d.id) ?? (loadingAll || loadingOwn ? null : "beer");
-  // Until you pick a size: this drink's own, then the last of the same kind on this visit, then your usual. Never a pint of wine.
-  const suggested = () => {
-    if (!d) return "";
-    const had = [...others, ...(editing ? [editing] : [])].reverse();
-    const like = had.find((x: any) => Number(x.drink?.id) === Number(d.id)) ?? (kind ? had.find((x: any) => kindFor(x.drink?.id) === kind) : null);
-    return String(like?.amount ?? (kind ? lastMl(d.id, kind) : ""));
-  };
-  const ml = typed ?? suggested();
-  const abv = d?.alcohol_percentage ?? known(d?.id)?.alcohol_percentage;
 
   const submit = () => {
-    const n = Number(ml);
     if (!d) return setError(getString("edit_drink.drink.error"));
-    if (!ml) return setError(getString("edit_drink.size.error"));
-    if (n < 10) return setError(getString("edit_drink.size.error_small"));
-    if (n >= 1000) return setError(getString("edit_drink.size.error_large"));
-    const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name, alcohol_percentage: d.alcohol_percentage }, amount: n, date: date.toString() };
+    const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name }, date: date.toString() };
     const rows = (list as any[]) ?? [];
     queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
     queryClient.setQueryData(["selected", "drink"], null);
@@ -104,16 +80,6 @@ export default function NewVisitDrink() {
         </span>
         <TimePick value={toLocalInput(date).slice(11)} onChange={onTime} />
       </div>
-
-      <section className="vf-size">
-        <SizeButtons kind={kind} ml={Number(ml)} onPick={(n) => { setMl(String(n)); setError(""); }} label={getString("edit_drink.size.label")} />
-        <label className="pour-other">
-          <span>{t("Other size")}</span>
-          <input className="input" name="ml" maxLength={4} inputMode="numeric" pattern="[0-9]*" placeholder="0" value={ml} onFocus={(e) => e.target.select()} onChange={(e) => setMl(e.target.value.replace(/[^0-9]/g, ""))} />
-          <span>ml</span>
-        </label>
-        {abv && ml ? <p className="vf-units">= <b>{calculateUnits(Number(ml), abv)}</b> {unitWord(calculateUnits(Number(ml), abv))}</p> : null}
-      </section>
 
       <div className="flow-foot step-foot vf-foot">
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

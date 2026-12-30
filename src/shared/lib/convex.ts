@@ -46,7 +46,7 @@ export async function q<F extends FunctionReference<"query">>(fn: F, args: F["_a
 }
 /** Changes on their way: the page head asks before leaving while there are any (src/layouts/AppPage.astro). */
 let sending = 0;
-if (typeof window !== "undefined") (window as any).__boilaPending = () => sending > 0;
+if (typeof window !== "undefined") (window as any).__coilaPending = () => sending > 0;
 async function track<T>(send: () => Promise<T>): Promise<T> {
   await callsAllowed();
   sending++;

@@ -81,11 +81,11 @@ export const userList = query({
       if (args.kind === "drinks") {
         const d = await ctx.db.get("drinks", r.drinkId);
         if (!d) continue;
-        const sub = d.subtypeId ? await ctx.db.get("drinkSubtypes", d.subtypeId) : null;
+        const type = d.typeId ? await ctx.db.get("drinkTypes", d.typeId) : null;
         out.push({
           id: r._id,
           created_at: iso(r._creationTime),
-          drink: { id: d.num, name: d.name, alcohol_percentage: d.abv ?? 0, brewery: d.brewery ?? null, subtype: sub ? { name: nameIn(sub, args.language) } : null },
+          drink: { id: d.num, name: d.name, type: type ? { name: nameIn(type, args.language) } : null },
         });
       } else if (args.kind === "locations") {
         const l = await ctx.db.get("locations", r.locationId);

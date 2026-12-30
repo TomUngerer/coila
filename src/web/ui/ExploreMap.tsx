@@ -201,7 +201,7 @@ export function PlaceCard({ place: p, person, on }: { place: Place; person?: Pla
       <span className="map-card-body">
         <span className="map-card-text marked"><span>{p.name}</span><PlaceMark id={p.id} /></span>
         <span className="map-card-meta">
-          {p.type?.name ?? t("Bar")}{p.address ? ` · ${p.address}` : ""}
+          {p.type?.name ?? t("Café")}{p.address ? ` · ${p.address}` : ""}
         </span>
         {person ? (
           <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{[person.username, ago(person.since)].filter(Boolean).join(" · ")}</span>

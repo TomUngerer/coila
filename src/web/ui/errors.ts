@@ -8,7 +8,7 @@ import { t } from "./i18n";
  */
 export function friendlyError(e: unknown, fallback: string): string {
   const raw = String((e as any)?.data?.message ?? (e as any)?.message ?? e ?? "");
-  if (raw) console.warn("[boila]", raw);
+  if (raw) console.warn("[coila]", raw);
   if (typeof navigator !== "undefined" && navigator.onLine === false) return t("No connection. Check your signal and try again.");
   if (/network|fetch|websocket|connection|timed? ?out/i.test(raw)) return t("No connection. Check your signal and try again.");
   if (/not signed in|unauthenticated|sign in/i.test(raw)) return t("You've been signed out. Sign in again to carry on.");
@@ -16,7 +16,7 @@ export function friendlyError(e: unknown, fallback: string): string {
   if (/not out any more/i.test(raw)) return t("They're not out any more.");
   if (/already dealt with/i.test(raw)) return t("Someone already dealt with this one.");
   if (/while you were reading/i.test(raw)) return t("This changed while you were reading. Take another look.");
-  if (/already in use/i.test(raw)) return t("This drink is part of someone's visit, so it can't be removed. You can edit it instead.");
+  if (/already in use/i.test(raw)) return t("This coffee is part of someone's visit, so it can't be removed. You can edit it instead.");
   if (/too many suggestions/i.test(raw)) return t("You have 10 changes waiting for review. Please wait until they've been checked.");
   if (/size|\bml\b/i.test(raw)) return t("Enter a size between 10 and 3000 ml.");
   if (/password/i.test(raw)) return t("That password doesn't match. Try again.");

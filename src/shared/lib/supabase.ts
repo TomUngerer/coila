@@ -7,7 +7,7 @@ type Result = { error: { message: string } | null; data?: any }
 
 export const authFns: Record<string, any> = {}
 
-const PENDING = "boila:pendingProfile"
+const PENDING = "coila:pendingProfile"
 export function savePendingProfile(p: Record<string, unknown>) {
 	localStorage.setItem(PENDING, JSON.stringify(p))
 }

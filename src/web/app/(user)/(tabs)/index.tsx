@@ -1,11 +1,9 @@
 import { thisDay } from "@/helpers/night";
-import { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import { useEffect, useState, type HTMLAttributes } from "react";
 import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { useDaysOutBefore, useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
-import { useWellbeing } from "@/api/wellbeing";
-import { format, startOfDay, subDays } from "date-fns";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useMe } from "@/api/me";
 import { useAuth } from "@/providers/AuthProvider";
@@ -13,28 +11,24 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
 import { notAPlace, placeName } from "../../../ui/placePage";
-import { rocking, sendOff, slideIn } from "../../../ui/clink";
+import { rocking } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
-import { AnyGlass } from "../../../ui/drink/BeerAmount";
-import { KINDS, savedGlass, saveGlass } from "../../../ui/drink/glasses";
+import { TodayCup } from "../../../ui/drink/Cup";
 import { rollAway, useCircle } from "../../../ui/circle";
 import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
 import FriendsOut from "../../../ui/FriendsOut";
-import GetHome from "../../../ui/GetHome";
 import Outings, { Coming } from "../../../ui/Outings";
-import LifeBar from "../../../ui/LifeBar";
-import BeerBackdrop from "../../../ui/BeerBackdrop";
-import { beerOn, tapGlass } from "../../../ui/beerTest";
+import CoffeeBackdrop from "../../../ui/CoffeeBackdrop";
+import { backdropOn, tapGlass } from "../../../ui/backdropOn";
 import { useTilt } from "../../../ui/useTilt";
-import Mood from "../../../ui/Mood";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
-import { nf, currentLang, t, ml as fmtMl, unitWord } from "../../../ui/i18n";
+import { coffees, coffeeWord, currentLang, t } from "../../../ui/i18n";
 import { useLogDrink } from "../../../ui/useLogDrink";
 
 /** Today: what you've had at this bar, and the next thing to do. */
@@ -55,15 +49,15 @@ export default function Today() {
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
   const [waited, setWaited] = useState(false);
-  const [beer, setBeer] = useState(beerOn);
+  const [backdrop, setBackdrop] = useState(backdropOn);
   const tilts = useTilt();
-  // The seventh quick tap turns the beer on or off; the others only make the glass wobble.
+  // The seventh quick tap turns the coffee behind the page on or off; the others only make the cup wobble.
   const glass = rocking(() => {
     const on = tilts ? tapGlass() : null;
     if (on === null) return false;
-    setBeer(on);
+    setBackdrop(on);
     haptic("thud");
-    toast(t(on ? "Beer on tap" : "Beer off"));
+    toast(t(on ? "Coffee poured" : "Coffee off"));
     return true;
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
@@ -74,12 +68,12 @@ export default function Today() {
 
   const drinks: any[] = visit?.drinks ?? [];
   const attendees: any[] = visit?.attendees ?? [];
-  const ml = visit?.totalMl ?? 0;
+  // How many coffees: here, and today.
+  const here = drinks.length, inAll = today?.totalDrinks ?? 0;
   // The last one: here, or at the bar before if nothing's been drunk here yet.
   const latest = (list: any[]) => [...list].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
   const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
-  const drunk = drinks.length > 0 || (!!lastDrink && (today?.totalUnits ?? 0) > 0);
-  // "One more" is judged on another of it.
+  const drunk = drinks.length > 0 || (!!lastDrink && inAll > 0);
   // Different bars today, this one included; home and away aren't bars. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && id !== LOCATION_HOME_ID && id !== LOCATION_AWAY_ID)).size;
   const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
@@ -87,8 +81,7 @@ export default function Today() {
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
-    const last = drinks.at(-1) ?? lastDrink;
-    select("drink", last ? { id: last.drink_id, name: last.name } : null);
+    select("drink", null);
     select("location", visit!.location);
     rollAway(() => router.push("/check-in/drink"));
   };
@@ -110,21 +103,11 @@ export default function Today() {
   const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
-  const unit = (key: string) => { const s = getString(key); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const amountOf = (total: number) => {
-    const kegs = Math.floor(total / 30000), pints = Math.floor((total % 30000) / 500), rest = Math.round(total % 500);
-    return [
-      kegs ? `${kegs} ${unit(kegs === 1 ? "units.keg" : "units.kegs")}` : "",
-      pints ? `${pints} ${unit(pints === 1 ? "units.pint" : "units.pints")}` : "",
-      rest ? `${rest} ml` : "",
-    ].filter(Boolean).join(" + ");
-  };
   // Just got to a bar, nothing drunk there yet ("Welcome to Home / Shop" would be odd).
-  const arrived = !!visit && !drinks.length && !(ml > 0) && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
+  const arrived = !!visit && !here && visit.location.id !== LOCATION_HOME_ID && visit.location.id !== LOCATION_AWAY_ID;
   // At home or out of town: "You're at home", not "Drinks logged at".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
-  const canGoHome = (today?.totalUnits ?? 0) > 0 || ml > 0;
-  const out = !!visit || canGoHome;
+  const out = !!visit || inAll > 0;
   const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
@@ -133,10 +116,8 @@ export default function Today() {
     <>
       {header}
       <div className="page today">
-        {/* It's all in the tilting: without it, no beer. */}
-        {beer && tilts ? <BeerBackdrop /> : null}
-        <LifeBar />
-        {!visit ? <MorningAfter /> : null}
+        {/* It's all in the tilting: without it, no coffee. */}
+        {backdrop && tilts ? <CoffeeBackdrop n={inAll} /> : null}
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
         {!visit ? <FriendsOut max={2} /> : null}
@@ -146,27 +127,24 @@ export default function Today() {
             <p>{arrived ? t("Welcome to") : away ? t("You're") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
             {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
-              : <p className="today-place">{today ? amountOf(today.totalMl ?? 0) || getString("home.latest_visit.nothing") : "\u00a0"}</p>}
-            {!visit && (today?.totalUnits ?? 0) > 0 ? <p className="today-none">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</p> : null}
-            {visit && !(ml > 0) ? <p className="today-none">{t((today?.totalUnits ?? 0) > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
+              : <p className="today-place">{today ? (inAll ? <>{coffees(inAll)}{places}</> : getString("home.latest_visit.nothing")) : "\u00a0"}</p>}
+            {visit && !here ? <p className="today-none">{t(inAll > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass units={visit?.totalUnits ?? 0} drunk={ml > 0} touch={glass} />
-          {ml > 0 ? (
+          <TodayGlass n={visit ? here : inAll} touch={glass} />
+          {here ? (
             <p className="today-amount">
-              <b>{amountOf(ml)}</b> <span aria-hidden="true">•</span> <span className="muted"><CountUp value={visit?.totalUnits ?? 0} pop /> {unitWord(visit?.totalUnits ?? 0)}</span>
-              {severalBars ? <small>{getString("home.latest_visit.total_units_today")} <b><CountUp value={today?.totalUnits ?? 0} pop /></b>{places}</small> : null}
+              <b><CountUp value={here} pop /> {coffeeWord(here)}</b>
+              {severalBars ? <small>{getString("home.latest_visit.total_today")} <b><CountUp value={inAll} pop /></b>{places}</small> : null}
             </p>
-          ) : visit && (today?.totalUnits ?? 0) > 0 ? (
+          ) : visit && inAll > 0 ? (
             // A new bar, but not the first of the day: what's already been drunk stays in sight.
             <p className="today-amount">
               <small>{t("So far:")}</small>
-              <b>{amountOf(today?.totalMl ?? 0)}</b> <span aria-hidden="true">•</span> <span className="muted">{nf(today?.totalUnits ?? 0)} {unitWord(today?.totalUnits ?? 0)}{places}</span>
+              <b>{coffees(inAll)}</b>{places}
             </p>
-          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for round two?" : "Ready for another round?")}</p>}
+          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for a second one?" : "Ready for another one?")}</p>}
           <PendingNote />
-          {/* With no life left, the way home is right by the glass; otherwise it comes last. */}
-          {canGoHome ? <GetHome /> : null}
           {out ? invite : null}
           <Coming />
         </section>
@@ -193,36 +171,16 @@ export default function Today() {
           ) : null}
         </div>
         {out ? null : invite}
-        {canGoHome ? <GetHome /> : null}
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
       </div>
     </>
   );
 }
 
-/** Your glass, on a circle that gives way to the check-in steps'. The arrows slide another kind along the bar. */
-function TodayGlass({ units, drunk, touch }: { units: number; drunk: boolean; touch: HTMLAttributes<HTMLSpanElement> }) {
+/** Your cup, on a circle that gives way to the check-in steps'. */
+function TodayGlass({ n, touch }: { n: number; touch: HTMLAttributes<HTMLSpanElement> }) {
   const circle = useCircle<HTMLSpanElement>("today");
-  const [kind, setKind] = useState(savedGlass);
-  const slid = useRef<1 | -1 | null>(null);
-  useLayoutEffect(() => {
-    if (slid.current && circle.current) slideIn(circle.current, slid.current);
-    slid.current = null;
-  }, [kind, circle]);
-  /** The next one comes from the side of the arrow. */
-  const change = (by: 1 | -1) => {
-    const next = KINDS[(KINDS.indexOf(kind) + by + KINDS.length) % KINDS.length], to = by === 1 ? -1 : 1;
-    if (circle.current) sendOff(circle.current, to);
-    slid.current = to;
-    saveGlass(next);
-    setKind(next);
-  };
-  const arrow = (by: 1 | -1) => (
-    <button type="button" className="glass-arrow" aria-label={t(by === 1 ? "Next glass" : "Previous glass")} onClick={() => change(by)}>
-      <svg viewBox="0 0 14 18" width="14" height="18" aria-hidden="true" style={by === 1 ? undefined : { transform: "scaleX(-1)" }}><path d="M3 3 11 9 3 15Z" fill="currentColor" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" /></svg>
-    </button>
-  );
-  return <div className="glass-bar">{arrow(-1)}<AnyGlass ref={circle} kind={kind} units={units} drunk={drunk} size={82} touch={touch} />{arrow(1)}</div>;
+  return <div className="glass-bar"><TodayCup ref={circle} n={n} size={82} touch={touch} /></div>;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */
@@ -230,19 +188,6 @@ function PendingNote() {
   const pending = usePendingDrinks();
   if (!pending.length) return null;
   return <p className="pending-note" role="status"><i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" /> {t("%{n} waiting to send", { n: pending.length })}</p>;
-}
-
-/** The day after a night out (until the evening, for late risers), and not once you're out again: one tap to say how it went. */
-function MorningAfter() {
-  const { userId } = useAuth();
-  const hour = new Date().getHours();
-  const yesterday = subDays(startOfDay(new Date()), 1);
-  const { data } = useUserVisitListByPeriod(userId, yesterday, "day");
-  const { data: mood } = useWellbeing(format(yesterday, "dd/MM/yyyy"));
-  const morning = hour >= 6 && hour < 20;
-  // null: we know there's none yet. Undefined is still loading.
-  if (!morning || !(data as any)?.visits?.length || mood !== null) return null;
-  return <Mood date={yesterday} title={t("How are you feeling after last night?")} className="morning-card" once />;
 }
 
 /** Log the last drink again in one tap. It names what it repeats; the toast can undo it. */
@@ -254,9 +199,9 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   const again = () => {
     if (!last || isPending) return;
     setTurns((n) => n + 1);
-    log(visit, { id: last.drink_id, name: last.name }, last.ml, { label: t("Another one logged") });
+    log(visit, { id: last.drink_id, name: last.name }, { label: t("Another one logged") });
   };
-  const what = last ? `${last.name ?? ""} · ${fmtMl(last.ml)}` : "";
+  const what = last?.name ?? "";
   return (
     <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={t("again")}>
       <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />

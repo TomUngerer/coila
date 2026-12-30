@@ -8,8 +8,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { dropAlerts } from "../ui/pushOn";
 import { clearCarried, keepForms, markStale, staleCopies } from "../carry";
 
-const SESSION_KEY = "boila-session";
-const PREFIX = "boila-saved:";
+const SESSION_KEY = "coila-session";
+const PREFIX = "coila-saved:";
 const MAX_AGE = 30 * 86_400_000;
 
 /** Never saved: form state, everyone's emails and usernames, and where buddies are right now. */

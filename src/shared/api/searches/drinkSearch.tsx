@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react"
 import { type Drink, useDrinkList } from "../drinks"
+import { coffeeWords } from "@/helpers/coffeeWords"
 import { normalizeString } from "@/helpers/normalizeString"
 import { useDrinkListByLocation } from "../drinks/drinks_by_location"
 
@@ -47,19 +48,18 @@ const useDrinkSearch = (
 
 		const localList = best(localDrinksData).slice(0, maxDrinks)
 
-		const suggested = best(drinksData.filter((drink) => !localDrinkIds.has(drink.id) && of(drink) >= 0)).slice(0, maxDrinks)
+		// In the menu's order (espresso first), not by name.
+		const suggested = best(drinksData.filter((drink) => !localDrinkIds.has(drink.id) && of(drink) >= 0).sort((a, b) => Number(a.id) - Number(b.id))).slice(0, maxDrinks)
 
 		const normalizedQuery = normalizeString(query)
-		// Score each drink: name first (start of the name best), then brewery,
-		// style and country; a near miss on the name (one typo) still counts.
+		// Score each coffee: its name first (the start of it best), then the other words for it and its type; a near miss on the name (one typo) still counts.
 		const score = (drink: Drink) => {
 			const name = normalizeString(drink.name)
 			const q = normalizedQuery
 			if (name.startsWith(q)) return 100
 			if (name.includes(q)) return 80
-			if (normalizeString((drink as any).brewery).includes(q)) return 60
-			if (normalizeString(drink.subtype?.name).includes(q) || normalizeString(drink.type?.name).includes(q)) return 40
-			if (normalizeString(drink.country?.name).includes(q)) return 30
+			if (coffeeWords(drink.name).split(" ").some((w) => w.startsWith(q)) || coffeeWords(drink.name).includes(q)) return 60
+			if (normalizeString(drink.type?.name).includes(q)) return 40
 			if (q.length >= 4 && nearMiss(name, q)) return 20
 			return 0
 		}

@@ -36,7 +36,7 @@ export default function Review() {
   if (asking || isPending) return <div className="page"><SkeletonList /></div>;
   if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
   if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
-  if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Suggested changes, and places and drinks added by members, show up here.")}</Empty></div>;
+  if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Suggested changes, and places and coffees added by members, show up here.")}</Empty></div>;
   return <div className="page slab reviews">{data.map((e) => <Card key={`${e.id} ${e.at} ${e.had}`} e={e} />)}</div>;
 }
 
@@ -78,7 +78,7 @@ function Card({ e }: { e: ToReview }) {
       <header>
         <h2>{e.name ? <Link href={page}>{e.name}</Link> : t("This was deleted")}</h2>
         <p className="muted">
-          {t(e.menu ? "What they serve" : e.added ? (e.kind === "place" ? "New place" : "New drink") : e.kind === "place" ? "Place" : "Drink")}
+          {t(e.menu ? "What they serve" : e.added ? (e.kind === "place" ? "New place" : "New coffee") : e.kind === "place" ? "Place" : "Coffee")}
           {e.username ? <> · <Link href={`/@${e.username}`}>@{e.username}</Link></> : null}
           {" · "}{e.live ? <>{t("already live")} · </> : null}{formatDistance(new Date(e.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}
         </p>
@@ -107,13 +107,13 @@ function Card({ e }: { e: ToReview }) {
         </dl>
       ) : null}
       {e.name ? (
-        <div className="cap-pick" role="group" aria-label={t("Bottle cap")}>
+        <div className="cap-pick" role="group" aria-label={t("Coffee bean")}>
           {COLOURS.map((c) => (
             <button key={c} type="button" aria-pressed={cap === c} disabled={CAPS[c] <= least} aria-label={t(CAPS[c] === 1 ? "%{p} point" : "%{p} points", { p: CAPS[c] })} onClick={() => setCap(cap === c ? null : c)}>
               <Cap colour={c} print={CAPS[c]} size={46} />
             </button>
           ))}
-          <p className="muted small">{e.had ? t("They already have a %{p}-point cap for this. A better one replaces it.", { p: least }) : cap ? t("Tap to change it, tap again for none.") : t("No cap")}</p>
+          <p className="muted small">{e.had ? t("They already have a %{p}-point bean for this. A better one replaces it.", { p: least }) : cap ? t("Tap to change it, tap again for none.") : t("No bean")}</p>
         </div>
       ) : null}
       <div className="review-acts">
@@ -137,7 +137,7 @@ function Card({ e }: { e: ToReview }) {
         </div>
       </Sheet>
       <Sheet open={asking === "ban"} onClose={() => setAsking(null)} title={t("Ban @%{name}?", { name: e.username ?? "" })}>
-        <p>{t("They can't add or correct places and drinks any more, and this one is refused. They can still log drinks, and they aren't told.")}</p>
+        <p>{t("They can't add or correct places and coffees any more, and this one is refused. They can still log coffees, and they aren't told.")}</p>
         <p className="muted small">{t("You can undo it in Settings, under Stopped edits.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setAsking(null)}>{t("Cancel")}</Button>
@@ -150,7 +150,7 @@ function Card({ e }: { e: ToReview }) {
 
 const LABEL: Record<string, string> = {
   name: "Name", type: "Type", address: "Street address", postcode: "Postcode", city: "City", wifi: "Wifi password", website: "Website", instagram: "Instagram",
-  attributes: "Good to know", opening: "Opening hours", happy: "Happy hours", brewery: "Brewery or producer", country: "Country", alcohol_percentage: "Alcohol",
+  attributes: "Good to know", opening: "Opening hours", 
 };
 
 function Amenities({ ids }: { ids: number[] }) {
@@ -163,5 +163,5 @@ function Shown({ field, x }: { field: string; x: EditValue }) {
   if (x === null || (Array.isArray(x) && !x.length)) return <span className="muted">{t("empty")}</span>;
   if (field === "attributes") return <Amenities ids={x as number[]} />;
   if (Array.isArray(x)) return <>{(x as Exclude<typeof x, number[]>).map((h, i) => <span key={i} className="review-hours">{formatOpeningDays(h.days, getString)} {h.open_time.slice(0, 5)} – {h.close_time.slice(0, 5)}</span>)}</>;
-  return <>{field === "alcohol_percentage" ? `${nf(Number(x), 2)} %` : x}</>;
+  return <>{x}</>;
 }

@@ -3,10 +3,10 @@
 When starting the dev server, use background mode:
 
 ```
-astro dev --background --port 4341
+astro dev --background --port 4342
 ```
 
-The port matters: links in emails point at 4341. Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+The port matters: links in emails point at 4342. Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
 ## Documentation
 
@@ -23,7 +23,7 @@ Consult these guides before working on related tasks:
 
 ## Offline and loading
 
-Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
+Coilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 
 - **Routes:** every screen is its own Astro page. A new one needs two files at the same address: the screen in
   `src/web/app` and its page in `src/pages` (copy a neighbour; `[id]` pages need their `getStaticPaths`). Nothing else
@@ -45,9 +45,9 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Already known:** a page opened from a list shows what the list says at once (`src/web/ui/known.ts`); the rest loads below.
 - **Nothing jumps:** what a screen shows on opening is asked for at the top of it, all at once, and waited for together
   (`coming`, `src/web/ui/coming.ts`), not by each part once the first answer is in.
-- **Code ahead:** the build names each page's code in its HTML (`boila-code-ahead`, `astro.config.mjs`). Screens a tap or
+- **Code ahead:** the build names each page's code in its HTML (`coila-code-ahead`, `astro.config.mjs`). Screens a tap or
   two away are fetched one by one, only once the first one is filled (`AHEAD` and `NEXT`, `src/web/RouterViews.tsx`): add a busy new one.
-- **Changes made with no signal:** only logged drinks wait on the phone (`src/web/ui/pendingDrinks.ts`). Others need a
+- **Changes made with no signal:** only logged coffees wait on the phone (`src/web/ui/pendingDrinks.ts`). Others need a
   connection.
 - **The service worker** (`public/sw.js`) runs on the built site only, never on `localhost`.
 - **New versions:** `src/web/offline/version.ts` looks for one when the app comes back on screen, then refreshes by itself or
@@ -60,7 +60,8 @@ Boilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Pop-ups** go through `src/web/ui/Sheet.tsx`, which holds the page behind still and stands out in the dark.
 - **Buttons** that act or change screen use `usePress` (`PressButton`, `PressLink`, `BigButton`), so a quick tap still shows.
 - **Movement** has a still version for people who ask for less (`motionPrefs.ts`).
-- **Words:** every `t("…")` needs its French in `src/web/ui/i18n.ts`. On screen it's "mates" / "potes", never "buddies".
+- **Words:** every `t("…")` needs its French in `src/web/ui/i18n.ts`. On screen it's "mates" / "potes", never "buddies". A drink is a "coffee", a cap a
+  "coffee bean" / "grain de café"; the code keeps Boilà's names.
   More in `README.md`, under Writing conventions.
 
 ## Backend and releases

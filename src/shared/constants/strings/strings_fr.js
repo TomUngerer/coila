@@ -1,9 +1,9 @@
 const strings_fr = {
-	app_name: "Boilà",
+	app_name: "Coilà",
 	auth: {
 		login: {
 			welcome: "T'es à Marseille ?",
-			welcome_sub: "Vois quels potes sont de sortie, retrouve-les et garde un œil sur ce que tu bois.",
+			welcome_sub: "Vois quels potes prennent un café, retrouve-les et garde un œil sur ta consommation.",
 			title: "Connexion",
 			email_label: "Email",
 			email_placeholder: "ton@email.com",
@@ -21,7 +21,7 @@ const strings_fr = {
 			username_label: "Pseudo",
 			username_placeholder: "Ton pseudo",
 			dob_label: "Date de naissance",
-			dob_instructions: "Tu dois avoir au moins 18 ans pour t'inscrire",
+			dob_instructions: "Tu dois avoir au moins 15 ans pour t'inscrire",
 			email_label: "Email",
 			email_placeholder: "ton@email.com",
 			password_label: "Mot de passe",
@@ -37,18 +37,6 @@ const strings_fr = {
 		sign_in_link: "Se connecter",
 		sign_up_link: "Nouveau ? Inscris-toi !",
 	},
-	units: {
-		empty: "vide",
-		pint: "pinte",
-		pints: "pintes",
-		keg: "fût",
-		kegs: "fûts",
-		a_pint: "une pinte",
-		a_schooner: "un schooner",
-		a_bottle: "une bouteille",
-		a_half: "un demi",
-		a_glass: "un verre",
-	},
 	days: {
 		mon: "Lundi",
 		tue: "Mardi",
@@ -60,11 +48,11 @@ const strings_fr = {
 	},
 	home: {
 		latest_visit: {
-			amount_drunk: "Verres ajoutés :",
-			amount_drunk_at: "Verres bus à",
+			amount_drunk: "Cafés ajoutés :",
+			amount_drunk_at: "Cafés bus à",
 			nothing: "rien pour l'instant !",
-			total_units_today: "Total des unités aujourd'hui :",
-			same_again: "La même",
+			total_today: "Total aujourd'hui :",
+			same_again: "Le même",
 		},
 		action_buttons: {
 			first: {
@@ -89,7 +77,7 @@ const strings_fr = {
 				subtitle: "Ajoute-le",
 			},
 			no_drinks: {
-				title: "Ton premier verre ?",
+				title: "Ton premier café ?",
 			},
 		},
 		actions: {
@@ -109,10 +97,9 @@ const strings_fr = {
 				button_empty: "Passer",
 			},
 			drink: {
-				title: "Qu'est-ce que tu bois ?",
+				title: "Tu prends quoi ?",
 				not_in_the_list: "Pas dans la liste ?",
 				add_it: "Ajoute-la !",
-				size_label: "Taille :",
 				submit: "C'est bon !",
 			},
 		},
@@ -132,9 +119,6 @@ const strings_fr = {
 		no_results: "Aucun résultat trouvé",
 		not_in_the_list: "Pas dans la liste ?",
 		add_it: "Ajoute-le !",
-		countries: {
-			title: "Sélectionner un pays",
-		},
 		drinks: {
 			title: "Trouver des boissons",
 			suggested_drinks: "Suggestions",
@@ -143,11 +127,6 @@ const strings_fr = {
 		drink_types: {
 			title: "Types de boissons",
 			no_types: "Aucun type de boissons disponible",
-		},
-		drink_sub_types: {
-			title: "Sous-types de boissons",
-			no_drink_type_selected: "Choisis d'abord un type de boisson.",
-			no_sub_types: "Aucun sous-type de boissons disponible",
 		},
 		locations: {
 			title: "Trouver des lieux",
@@ -168,9 +147,6 @@ const strings_fr = {
 	history: {
 		today: "Aujourd'hui",
 		this_week: "Cette semaine",
-		units: "Unités",
-		amount: "Quantité",
-		how_did_you_feel_after: "Comment t'es-tu senti après ?",
 	},
 	add_visit: {
 		title: "Ajouter une visite",
@@ -204,12 +180,6 @@ const strings_fr = {
 			placeholder: "Choisis une boisson",
 			error: "Choisis une boisson",
 		},
-		size: {
-			label: "Taille :",
-			error: "Indique une quantité",
-			error_small: "Indique une quantité d'au moins 10 ml",
-			error_large: "Un verre à la fois !",
-		},
 	},
 	me: {
 		day: "Jour",
@@ -226,22 +196,18 @@ const strings_fr = {
 		met: "rencontré",
 		stat_place: "lieu",
 		stat_places: "lieux",
-		stat_unit: "unité",
-		stat_units: "unités",
+		stat_kind: "sorte de café",
+		stat_kinds: "sortes de café",
 		stat_mate: "pote",
 		stat_mates: "potes",
 	},
 	drink: {
-		by: "de",
-		total_logs: "Verres ajoutés",
-		unique_logs: "Buveurs",
-		your_logs: "Tes verres",
-		units_calculator: "Calculateur d'unités d'alcool",
-		total_amount_consumed: "Volume bu :",
-		total_amount_consumed_by_you: "Volume bu par toi :",
+		total_logs: "Fois ajouté",
+		unique_logs: "Personnes",
+		your_logs: "Pour toi",
 		recent_activities: {
 			title: "Dernières activités",
-			drank: "a bu",
+			drank: "en a pris un",
 			at: "à",
 		},
 	},
@@ -252,7 +218,6 @@ const strings_fr = {
 		unique_visitors: "Visiteurs",
 		your_visits: "Tes sorties",
 		opening_hours: "Heures d'ouverture",
-		happy_hours: "Happy hours",
 		every_day: "Tous les jours",
 		weekdays: "En semaine",
 		weekends: "Les week-ends",
@@ -268,8 +233,8 @@ const strings_fr = {
 		following: "Potes",
 		following_since: "Potes depuis",
 		checkins: "Sorties",
-		unique_drinks: "Boissons uniques",
-		unique_venues: "Lieux uniques",
+		unique_drinks: "Sortes de café",
+		unique_venues: "Lieux",
 		favourite_drinks: "Boissons préférées",
 		favourite_locations: "Lieux préférés",
 	},

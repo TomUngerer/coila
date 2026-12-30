@@ -2,22 +2,17 @@ import { api, m, mNow } from "@/lib/convex"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 export type UserVisitDrink = {
-	alcohol_percentage: number
 	drink_id: number
 	id: string
 	timestamp: string
-	ml: number
 	name: string
-	units: number
 }
 
 const one = (d: any) =>
 	m(api.visits.insertVisitDrink, {
 		user_visit_id: d.user_visit_id,
 		drink_id: Number(d.drink_id),
-		ml: d.ml,
 		timestamp: d.timestamp,
-		alcohol_percentage: d.alcohol_percentage ?? null,
 	})
 
 export const useInsertVisitDrink = () => {
@@ -77,14 +72,14 @@ export const useDeleteVisitDrinks = () =>
 /** Put them back as they were. */
 export const useRestoreVisitDrinks = () =>
 	useVisitDrinksMutation(({ visitId, drinks }: { visitId: string; drinks: UserVisitDrink[] }) =>
-		mNow(api.visits.restoreVisitDrinks, { visitId: visitId as any, drinks: drinks.map((d) => ({ drink_id: Number(d.drink_id), ml: d.ml, timestamp: d.timestamp, alcohol_percentage: d.alcohol_percentage })) }),
+		mNow(api.visits.restoreVisitDrinks, { visitId: visitId as any, drinks: drinks.map((d) => ({ drink_id: Number(d.drink_id), timestamp: d.timestamp })) }),
 	)
 
 /** Save a visit's drinks from the edit form in one go (keeps, updates, adds, removes). */
 export const useSaveVisitDrinks = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
-		async mutationFn({ visitId, drinks }: { visitId: string; drinks: { id?: string; drink_id: number; ml: number; timestamp: string; alcohol_percentage?: number | null }[] }) {
+		async mutationFn({ visitId, drinks }: { visitId: string; drinks: { id?: string; drink_id: number; timestamp: string }[] }) {
 			await m(api.visits.saveVisitDrinks, { visitId: visitId as any, drinks })
 		},
 		async onSuccess() {

@@ -21,14 +21,14 @@ export default function Stats() {
     <div className="page page--wide">
       <div className="grid grid--2 tallies">
         <section>
-          <h2>{t("Drinks")}</h2>
-          <TallyOf href="/stats/drinks" icon="beer-glass-full" label={t("Drinks you've had")} n={had?.totalUniqueDrinks} total={drinkCount} of={t("of %{n} drinks in Boilà", { n: nf(drinkCount ?? 0) })} />
-          <Tally href="/stats/favourite-drinks" icon="heart" label={t("Favourite drinks")} n={likedDrinks?.length} />
-          <Tally href="/stats/disliked-drinks" icon="face-tired" label={t("Drinks you don't like")} n={dislikedDrinks?.length} />
+          <h2>{t("Coffees")}</h2>
+          <TallyOf href="/stats/drinks" icon="coffee-cup" label={t("Coffees you've had")} n={had?.totalUniqueDrinks} total={drinkCount} of={t("of %{n} coffees in Coilà", { n: nf(drinkCount ?? 0) })} />
+          <Tally href="/stats/favourite-drinks" icon="heart" label={t("Favourite coffees")} n={likedDrinks?.length} />
+          <Tally href="/stats/disliked-drinks" icon="face-tired" label={t("Coffees you don't like")} n={dislikedDrinks?.length} />
         </section>
         <section>
           <h2>{t("Places")}</h2>
-          <TallyOf href="/stats/places" icon="location-dot" label={t("Places you've been")} n={had?.totalUniqueLocations} total={placeCount} of={t("of %{n} places in Boilà", { n: nf(placeCount ?? 0) })} />
+          <TallyOf href="/stats/places" icon="location-dot" label={t("Places you've been")} n={had?.totalUniqueLocations} total={placeCount} of={t("of %{n} places in Coilà", { n: nf(placeCount ?? 0) })} />
           <Tally href="/stats/favourite-places" icon="heart" label={t("Favourite places")} n={likedPlaces?.length} />
           <Tally href="/stats/disliked-places" icon="face-tired" label={t("Disliked places")} n={dislikedPlaces?.length} />
         </section>

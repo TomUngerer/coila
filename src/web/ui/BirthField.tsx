@@ -16,7 +16,7 @@ export default function BirthField({ value, onChange, max, label, ...wrap }: Wra
     caret.current = null;
   }, [shown]);
   const iso = toIso(shown);
-  const error = shown.length < 10 ? undefined : !iso ? t("That date doesn't exist.") : iso > max ? t("You must be at least 18 years old.") : undefined;
+  const error = shown.length < 10 ? undefined : !iso ? t("That date doesn't exist.") : iso > max ? t("You must be at least 15 years old.") : undefined;
   return (
     <span ref={input} style={{ display: "contents" }}>
       <TextField {...wrap} label={label} error={error} value={shown} inputMode="numeric" autoComplete="bday" placeholder={t("DD/MM/YYYY")} required

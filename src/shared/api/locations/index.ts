@@ -60,10 +60,10 @@ export const useInsertLocation = () => {
 	const { language } = useStrings()
 	const queryClient = useQueryClient()
 	const setSelectedLocation = useSetSelectedLocation()
-	return useMutation<Location, Error, { data: Location; opening: any[]; happy: any[] }>({
+	return useMutation<Location, Error, { data: Location; opening: any[] }>({
 		networkMode: "always",
-		async mutationFn({ data, opening, happy }) {
-			return (await mNow(api.places.insertLocation, { data, opening, happy, language })) as unknown as Location
+		async mutationFn({ data, opening }) {
+			return (await mNow(api.places.insertLocation, { data, opening, language })) as unknown as Location
 		},
 		onSuccess(newLocation) {
 			void queryClient.invalidateQueries({ queryKey: ["locations"] })

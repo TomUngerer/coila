@@ -14,7 +14,7 @@ function LanguageSync({ children }: { children: ReactNode }) {
     document.documentElement.lang = language;
     document.documentElement.toggleAttribute("data-mrs", isMarseillais); // blue instead of orange (app.css)
   }
-  try { localStorage.setItem("boila-lang", language); localStorage.setItem("boila-mrs", isMarseillais ? "1" : ""); } catch { /* blocked storage */ }
+  try { localStorage.setItem("coila-lang", language); localStorage.setItem("coila-mrs", isMarseillais ? "1" : ""); } catch { /* blocked storage */ }
   return <Fragment key={`${language}${isMarseillais}`}>{children}</Fragment>;
 }
 

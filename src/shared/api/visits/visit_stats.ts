@@ -22,11 +22,7 @@ export type formatVisitStatsProps = {
   totalUniqueDrinks: number;
   totalLocations: number;
   totalUniqueLocations: number;
-  totalMl: number;
-  totalUnits: number;
   totalVisits: number;
-  avgUnitsPerDrink: number;
-  avgMlPerDrink: number;
   mostFrequentLocation: {
     id: string;
     name: string;
@@ -47,11 +43,7 @@ const defaultStats: formatVisitStatsProps = {
   totalUniqueDrinks: 0,
   totalLocations: 0,
   totalUniqueLocations: 0,
-  totalMl: 0,
-  totalUnits: 0,
   totalVisits: 0,
-  avgUnitsPerDrink: 0,
-  avgMlPerDrink: 0,
   mostFrequentLocation: null,
   mostFrequentDrink: null,
   visitedLocationIds: [],

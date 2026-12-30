@@ -23,11 +23,3 @@ export const GENDERS = [
   { label: "Prefer not to say", value: "prefer-not-to-say" },
   { label: "Other", value: "other" },
 ];
-
-export const WELLBEING_STATES = [
-  { id: 1, label: "Great" },
-  { id: 2, label: "Okay" },
-  { id: 3, label: "Groggy" },
-  { id: 4, label: "Hungover" },
-  { id: 5, label: "Awful" },
-];

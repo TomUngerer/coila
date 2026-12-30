@@ -1,9 +1,9 @@
 const strings_en = {
-	app_name: "Boilà",
+	app_name: "Coilà",
 	auth: {
 		login: {
 			welcome: "Welcome to Marseille",
-			welcome_sub: "See which mates are out, join them, and keep an eye on what you drink.",
+			welcome_sub: "See which mates are out for coffee, join them, and keep an eye on how many you drink.",
 			title: "Log in",
 			email_label: "Email",
 			email_placeholder: "email@address.com",
@@ -21,7 +21,7 @@ const strings_en = {
 			username_label: "Username",
 			username_placeholder: "jondoe123",
 			dob_label: "Date of birth",
-			dob_instructions: "Minimum 18 years old",
+			dob_instructions: "Minimum 15 years old",
 			email_label: "Email",
 			email_placeholder: "email@address.com",
 			password_label: "Password",
@@ -37,18 +37,6 @@ const strings_en = {
 		sign_in_link: "Sign in",
 		sign_up_link: "Don't have an account yet? Sign up",
 	},
-	units: {
-		empty: "empty",
-		pint: "pint",
-		pints: "pints",
-		keg: "keg",
-		kegs: "kegs",
-		a_pint: "a pint",
-		a_schooner: "a schooner",
-		a_bottle: "a bottle",
-		a_half: "a half",
-		a_glass: "a glass",
-	},
 	days: {
 		mon: "Mon",
 		tue: "Tue",
@@ -60,10 +48,10 @@ const strings_en = {
 	},
 	home: {
 		latest_visit: {
-			amount_drunk: "Drinks logged:",
-			amount_drunk_at: "Drinks logged at",
+			amount_drunk: "Coffees logged:",
+			amount_drunk_at: "Coffees logged at",
 			nothing: "nothing yet!",
-			total_units_today: "Total units today:",
+			total_today: "Total today:",
 			same_again: "Same again",
 		},
 		action_buttons: {
@@ -89,7 +77,7 @@ const strings_en = {
 				subtitle: "Log it in",
 			},
 			no_drinks: {
-				title: "First drink?",
+				title: "First coffee?",
 			},
 		},
 		actions: {
@@ -101,7 +89,7 @@ const strings_en = {
 				not_in_the_list: "Not in the list?",
 				add_it: "Add it!",
 				hide_button: "Hide this visit from others",
-				hide_instructions: "Your logged drinks will only be visible to you",
+				hide_instructions: "Your coffees will only be visible to you",
 			},
 			users: {
 				title: "Who's with you?",
@@ -109,16 +97,15 @@ const strings_en = {
 				button_empty: "Skip",
 			},
 			drink: {
-				title: "What are you drinking?",
+				title: "What are you having?",
 				not_in_the_list: "Not in the list?",
 				add_it: "Add it!",
-				size_label: "Size",
 				submit: "Submit",
 			},
 		},
 	},
 	explore: {
-		drinks: "Drinks",
+		drinks: "Coffees",
 		locations: "Places",
 		users: "People",
 		search_results: "Search results",
@@ -132,22 +119,14 @@ const strings_en = {
 		no_results: "No results found",
 		not_in_the_list: "Not in the list?",
 		add_it: "Add it!",
-		countries: {
-			title: "Search countries",
-		},
 		drinks: {
-			title: "Find drinks",
-			suggested_drinks: "Suggested drinks",
-			no_drinks_available: "No drinks available",
+			title: "Find coffees",
+			suggested_drinks: "Suggested coffees",
+			no_drinks_available: "No coffees available",
 		},
 		drink_types: {
-			title: "Drink types",
+			title: "Coffee types",
 			no_types: "No types available",
-		},
-		drink_sub_types: {
-			title: "Drink subtypes",
-			no_drink_type_selected: "Choose a drink type first.",
-			no_sub_types: "No subtypes available",
 		},
 		locations: {
 			title: "Find places",
@@ -168,9 +147,6 @@ const strings_en = {
 	history: {
 		today: "Today",
 		this_week: "This week",
-		units: "Units",
-		amount: "Amount",
-		how_did_you_feel_after: "How did you feel after?",
 	},
 	add_visit: {
 		title: "Add visit",
@@ -196,19 +172,13 @@ const strings_en = {
 		},
 	},
 	edit_drink: {
-		title: "Add a drink",
-		button: "Update drink",
+		title: "Add a coffee",
+		button: "Update coffee",
 		cancel: "cancel",
 		drink: {
-			label: "Select a drink:",
-			placeholder: "Choose a drink",
-			error: "Choose a drink",
-		},
-		size: {
-			label: "Size:",
-			error: "Enter an amount",
-			error_small: "Enter an amount of at least 10 ml",
-			error_large: "One drink at a time!",
+			label: "Select a coffee:",
+			placeholder: "Choose a coffee",
+			error: "Choose a coffee",
 		},
 	},
 	me: {
@@ -226,22 +196,18 @@ const strings_en = {
 		met: "met up with",
 		stat_place: "place",
 		stat_places: "places",
-		stat_unit: "unit",
-		stat_units: "units",
+		stat_kind: "kind of coffee",
+		stat_kinds: "kinds of coffee",
 		stat_mate: "mate",
 		stat_mates: "mates",
 	},
 	drink: {
-		by: "by",
-		total_logs: "Drinks logged",
-		unique_logs: "Drinkers",
+		total_logs: "Times logged",
+		unique_logs: "People",
 		your_logs: "Yours",
-		units_calculator: "Alcohol units calculator",
-		total_amount_consumed: "Total amount consumed",
-		total_amount_consumed_by_you: "Total amount consumed by you",
 		recent_activities: {
 			title: "Recent activities",
-			drank: "drank",
+			drank: "had one",
 			at: "at",
 		},
 	},
@@ -252,7 +218,6 @@ const strings_en = {
 		unique_visitors: "Visitors",
 		your_visits: "Your visits",
 		opening_hours: "Opening hours",
-		happy_hours: "Happy hours",
 		every_day: "Every day",
 		weekdays: "Weekdays",
 		weekends: "Weekends",
@@ -268,9 +233,9 @@ const strings_en = {
 		following: "Mates",
 		following_since: "Mates since",
 		checkins: "Check-ins",
-		unique_drinks: "Unique drinks",
-		unique_venues: "Unique venues",
-		favourite_drinks: "Favourite drinks",
+		unique_drinks: "Kinds of coffee",
+		unique_venues: "Places",
+		favourite_drinks: "Favourite coffees",
 		favourite_locations: "Favourite places",
 	},
 	settings: {

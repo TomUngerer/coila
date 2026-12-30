@@ -1,4 +1,4 @@
-import { nf, abv, howFar, t } from "./i18n";
+import { howFar, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
 import type { ReactNode } from "react";
 import { format } from "date-fns";
@@ -13,7 +13,7 @@ import { ago } from "./ago";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import { Cheers } from "./StepArt";
-import BoilaCap from "./BoilaCap";
+import CoilaCap from "./CoilaCap";
 import Button from "./Button";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
@@ -90,44 +90,43 @@ export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
       {...act}
       media={tile(<Avatar userId={u?.user_id} size={36} />)}
       title={u?.username ?? t("Someone")}
-      sub={logs.length === 1 ? [...drinks, `${nf(last.ml)} ml`].join(" · ") : drinks.join(" · ")}
+      sub={drinks.join(" · ")}
       meta={ago(last.timestamp)}
     />
   );
 }
 
-/** `note`: said instead of its brewery and style. `where`: instead of its style only. `value`: instead of its strength. */
+/** `note`: said instead of its type, and `where` too. `value`: on its right. */
 export function DrinkRow({ drink, note, where, value, ...act }: Act & { drink: any; note?: ReactNode; where?: string; value?: string }) {
   if (!drink) return null;
   const icon = drinkIcon(drink);
-  const info = [drink.subtype?.name, drink.type?.name && drink.type?.name !== drink.subtype?.name ? drink.type.name : null].filter(Boolean).join(" · ");
   return (
     <Row
       {...act}
       media={tile(<Icon name={icon} size={22} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
-      sub={note ?? ([drink.brewery && String(drink.brewery).toLowerCase() !== String(drink.name).toLowerCase() ? drink.brewery : null, where ?? info].filter(Boolean).join(" · ") || undefined)}
-      meta={value ?? (drink.alcohol_percentage != null ? abv(drink.alcohol_percentage) : undefined)}
+      sub={note ?? where ?? drink.type?.name}
+      meta={value}
     />
   );
 }
 
-/** With the Boilà cap on their photo, for whoever has it. */
+/** With the Coilà bean on their photo, for whoever has it. */
 export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { user: any; follow?: boolean; photo?: number }) {
   if (!user) return null;
   return (
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
-      media={user.editor ? <span className="capped"><Avatar userId={user.user_id} size={photo} /><BoilaCap size={Math.round(photo * 0.6)} /></span> : <Avatar userId={user.user_id} size={photo} />}
-      title={user.editor ? <>{user.username}<span className="sr-only">, {t("The Boilà cap")}</span></> : user.username}
+      media={user.editor ? <span className="capped"><Avatar userId={user.user_id} size={photo} /><CoilaCap size={Math.round(photo * 0.6)} /></span> : <Avatar userId={user.user_id} size={photo} />}
+      title={user.editor ? <>{user.username}<span className="sr-only">, {t("The Coilà bean")}</span></> : user.username}
       sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
     />
   );
 }
 
 /** Ask, asked, accept, buddies. `code`: from their invite link, so one tap makes you buddies. */
-/** Raise a glass to a buddy: they're told, and can raise theirs back. Then it's their turn. */
+/** Raise a cup to a mate: they're told, and can raise theirs back. Then it's their turn. */
 function CheersButton({ userId }: { userId: string }) {
   const { state, busy, send } = useCheers(userId);
   const sent = state === "sent";
@@ -163,7 +162,7 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
         <span className="tiny muted ask-note">
           {state === "buddies" && since ? <>{getString("user.following_since")} {format(new Date(since), "PPP", { locale: language === "fr" ? fr : undefined })}</>
             : state === "sent" && !open ? t("Waiting for their yes.")
-            : isPending ? null : t("Your mates can see where you're out and what you're drinking. You can see theirs too.")}
+            : isPending ? null : t("Your mates can see where you are and what you're drinking. You can see theirs too.")}
         </span>
       ) : null}
     </span>

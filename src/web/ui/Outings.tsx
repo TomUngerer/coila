@@ -53,7 +53,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
           : <BigButton tone="tint" loading={join.isPending} disabled={busy} onClick={() => attempt(() => join.mutateAsync(p.host_id))}>{t("I'm coming")}</BigButton>}
         {lat != null && lng != null ? <PressLink className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null}
       </div>
-      <button type="button" className="step-cancel" disabled={busy} onClick={() => attempt(() => leave.mutateAsync(p.host_id))}>{t(p.going ? "not going" : "not tonight")}</button>
+      <button type="button" className="step-cancel" disabled={busy} onClick={() => attempt(() => leave.mutateAsync(p.host_id))}>{t(p.going ? "not going" : "not today")}</button>
     </section>
   );
 }

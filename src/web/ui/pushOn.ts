@@ -5,7 +5,7 @@ import { apple, installed } from "./install";
 
 /** "install": an iPhone or iPad that only allows it from the home screen. "blocked": refused in the browser's settings. */
 export type AlertState = "none" | "install" | "blocked" | "off" | "on";
-const WANTED = "boila-alerts";
+const WANTED = "coila-alerts";
 
 const wanted = () => { try { return localStorage.getItem(WANTED) === "1"; } catch { return false; } };
 const want = (on: boolean) => { try { on ? localStorage.setItem(WANTED, "1") : localStorage.removeItem(WANTED); } catch { /* blocked storage */ } };

@@ -1,5 +1,5 @@
 /**
- * Locations and their opening and happy hours (api/locations in the app).
+ * Locations and their opening hours (api/locations in the app).
  */
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -107,7 +107,7 @@ const hoursInput = v.array(
 );
 
 export const insertLocation = mutation({
-  args: { data: v.any(), opening: v.optional(hoursInput), happy: v.optional(hoursInput), language: lang },
+  args: { data: v.any(), opening: v.optional(hoursInput), language: lang },
   handler: async (ctx, args) => {
     const me = await requireEditor(ctx);
     const f = await locationFields(ctx, args.data ?? {});
@@ -117,8 +117,7 @@ export const insertLocation = mutation({
     // Live at once (they may be standing in it); an admin looks it over afterwards (edits.ts).
     if (!me.isAdmin) await ctx.db.insert("edits", { kind: "place", num: n, added: true, userId: me._id, status: "waiting", changes: [], at: Date.now() });
     await tellLive(ctx, me, { kind: "place", num: n, name: f.name, added: true });
-    await addHours(ctx, "openingHours", id, args.opening ?? []);
-    await addHours(ctx, "happyHours", id, args.happy ?? []);
+    await addHours(ctx, id, args.opening ?? []);
     return await locationShape(ctx, (await ctx.db.get("locations", id))!, args.language);
   },
 });
@@ -137,7 +136,7 @@ export const updateLocation = mutation({
 
 // ----------------------------------------------------------------- hours
 
-const hoursShape = (h: Doc<"openingHours"> | Doc<"happyHours">, locationNum: number) => ({
+const hoursShape = (h: Doc<"openingHours">, locationNum: number) => ({
   id: h.num,
   location_id: locationNum,
   days: h.days,
@@ -155,31 +154,21 @@ export const openingHours = query({
   },
 });
 
-export const happyHours = query({
-  args: { locationId: v.union(v.number(), v.null()) },
-  handler: async (ctx, args) => {
-    const l = await byNum(ctx, "locations", args.locationId);
-    if (!l) return [];
-    const rows = await ctx.db.query("happyHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(50);
-    return rows.map((h) => hoursShape(h, l.num));
-  },
-});
-
 type Hours = { open_time: string; close_time: string; days: number[] }[];
 
-async function replaceHours(ctx: MutationCtx, table: "openingHours" | "happyHours", locationNum: number, data: Hours) {
+async function replaceHours(ctx: MutationCtx, locationNum: number, data: Hours) {
   await requireAdmin(ctx);
   const l = await mustNum(ctx, "locations", locationNum);
-  const old = await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(100);
-  for (const o of old) await ctx.db.delete(table, o._id);
-  await addHours(ctx, table, l._id, data);
+  const old = await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(100);
+  for (const o of old) await ctx.db.delete("openingHours", o._id);
+  await addHours(ctx, l._id, data);
   return locationNum;
 }
 
-export async function addHours(ctx: MutationCtx, table: "openingHours" | "happyHours", locationId: Id<"locations">, data: Hours) {
+export async function addHours(ctx: MutationCtx, locationId: Id<"locations">, data: Hours) {
   for (const h of data) {
-    await ctx.db.insert(table, {
-      num: await nextNum(ctx, table),
+    await ctx.db.insert("openingHours", {
+      num: await nextNum(ctx, "openingHours"),
       locationId,
       days: h.days,
       openTime: h.open_time,
@@ -190,10 +179,5 @@ export async function addHours(ctx: MutationCtx, table: "openingHours" | "happyH
 
 export const updateOpeningHours = mutation({
   args: { id: v.number(), data: hoursInput },
-  handler: (ctx, args) => replaceHours(ctx, "openingHours", args.id, args.data),
-});
-
-export const updateHappyHours = mutation({
-  args: { id: v.number(), data: hoursInput },
-  handler: (ctx, args) => replaceHours(ctx, "happyHours", args.id, args.data),
+  handler: (ctx, args) => replaceHours(ctx, args.id, args.data),
 });

@@ -2,19 +2,14 @@ import useStrings from "@/constants/strings"
 import { api, mNow, q } from "@/lib/convex"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { type DrinkType } from "./drink_type"
-import { type Country } from "../countries"
 import { type Attribute } from "../attributes/attributes"
 
 export type Drink = {
 	id: number
 	name: string
-	alcohol_percentage: number
 	updated_at: string
 	attributes: Attribute[]
-	subtype: DrinkType
 	type: DrinkType
-	country: Country
-	brewery: string
 }
 
 export const useDrink = (id: number | null) => {

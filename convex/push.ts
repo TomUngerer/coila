@@ -53,16 +53,16 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
     case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
-    case "nearby": return fr ? `${who} boit un verre de ${n.drink} à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
+    case "nearby": return fr ? `${who} prend un café (${n.drink}) à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
     case "cap": return n.capFor === "menu"
-      ? fr ? `Tu gagnes une capsule. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a bottle cap. Thanks for saying what they serve: ${at}`
-      : fr ? `Tu gagnes une capsule. Merci pour l'ajout : ${at}` : `You earned a bottle cap. Thanks for adding: ${at}`;
-    case "editor": return fr ? "Tu as reçu la capsule Boilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Boilà cap! Your corrections now go live straight away.";
+      ? fr ? `Tu gagnes un grain de café. Merci d'avoir dit ce qu'on y sert : ${at}` : `You earned a coffee bean. Thanks for saying what they serve: ${at}`
+      : fr ? `Tu gagnes un grain de café. Merci pour l'ajout : ${at}` : `You earned a coffee bean. Thanks for adding: ${at}`;
+    case "editor": return fr ? "Tu as reçu le grain Coilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Coilà bean! Your corrections now go live straight away.";
     case "live_edit": return fr ? `${who} a modifié ${at}. C'est déjà en ligne.` : `${who} changed ${at}. It's already live.`;
     case "live_add": return fr ? `${who} a ajouté ${at}. C'est déjà en ligne.` : `${who} added ${at}. It's already live.`;
-    case "editor_ask": return fr ? `${who} a ${EDITOR_POINTS} points. Tu lui donnes la capsule Boilà ?` : `${who} has ${EDITOR_POINTS} points. Do they get the Boilà cap?`;
+    case "editor_ask": return fr ? `${who} a ${EDITOR_POINTS} points. Tu lui donnes le grain Coilà ?` : `${who} has ${EDITOR_POINTS} points. Do they get the Coilà bean?`;
     case "edit_no": return (fr ? `Ta modification n'a pas été acceptée : ${at}` : `Your suggested change wasn't approved: ${at}`) + (n.reason ? `. ${n.reason}` : "");
     default: return n.body;
   }
@@ -75,7 +75,7 @@ export const toSend = internalQuery({
     const user = n && !n.deletedAt && !n.readAt && !n.seenAt ? await ctx.db.get("users", n.userId) : null;
     if (!n || !user) return null;
     const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
-    // About tonight: no use tomorrow.
+    // About right now: no use tomorrow.
     const tonight = n.kind === "invite" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
     const to = opensAt({ kind: n.kind, actor: n.actor, place: n.placeNum, drink: n.drinkNum }, true) ?? "/notifications";
     return {

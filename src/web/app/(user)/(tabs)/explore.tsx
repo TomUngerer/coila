@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useMemo, useState } from "react";
 import { useDrinkList } from "@/api/drinks";
 import { useDrinkAttributes, usePlaceAttributes } from "@/api/attributes/attributes";
-import { countryWords, nationStem } from "@/helpers/countries";
+import { coffeeWords } from "@/helpers/coffeeWords";
 import { useLocationList } from "@/api/locations";
 import { LOCATION_AWAY_ID, LOCATION_HOME_ID } from "@/constants/Data";
 import { useUserList } from "@/api/users";
@@ -18,12 +18,11 @@ import BigButton from "../../../ui/BigButton";
 import { useComputer } from "../../../ui/computer";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
 import { nearMiss } from "@/api/searches/drinkSearch";
-import { abvRange } from "../../../ui/abvQuery";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
-import { BEER, labelIds, labelWords, STRENGTHS, withLabels, withStrength } from "../../../ui/labels";
+import { labelIds, labelWords, withLabels } from "../../../ui/labels";
 import LabelFilter, { type Labels } from "../../../ui/LabelFilter";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
@@ -70,7 +69,7 @@ export default function Explore() {
   const { getString } = useStrings();
   const { tab: tabParam, view = savedView(), q: asked } = useLocalSearchParams<{ tab?: string; view?: string; q?: string }>();
   const tab: Tab = tabParam === "drinks" ? "drinks" : tabParam === "people" ? "users" : "locations";
-  // A drink's country opens this with a search already made (`q`), until it's changed.
+  // It can be opened with a search already made (`q`), until it's changed.
   const [query, setText] = useState(asked ?? "");
   const setQuery = (x: string) => {
     setText(x);
@@ -104,7 +103,7 @@ export default function Explore() {
       <div ref={away} className="page page--wide explore picker slab" data-tab={tab} data-over-map={map && !query.trim() ? "true" : undefined}>
         {/* Not in the bar: that slides away, and would take the box along. */}
         <div className="explore-search" ref={searchBox}>
-          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Bar, address, type…" : "Beer, style, country, 5%…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search drinks")} />
+          <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Café, address, type…" : "Flat white, iced, decaf…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search coffees")} />
         </div>
         <div className="explore-bar">
           <Segmented<Tab>
@@ -143,7 +142,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
   rank?: (list: any[]) => any[];
-  /** Puts search results in an order for this search (drinks by strength for "5%"). */
+  /** Narrows or orders the results of this search. */
   order?: (results: any[], q: string) => any[];
   /** Names what is listed (its filters too), for how far it had been scrolled. */
   list: string;
@@ -183,45 +182,40 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
       {leading.length ? <Section title={first!.title}>{grid(leading)}</Section> : null}
-      {others.length ? <Section title={leading.length ? t("Other drinks") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length ? null : <Empty title={t("Nothing here yet")} />}
+      {others.length ? <Section title={leading.length ? t("Other coffees") : suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : leading.length ? null : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
 
-const TITLES: Record<Mine, string> = { liked: "Drinks you like", not: "Not for me", done: "Drinks you've had" };
+const TITLES: Record<Mine, string> = { liked: "Coffees you like", not: "Not for me", done: "Coffees you've had" };
 const PLACE_TITLES: Record<Mine, string> = { liked: "Places you like", not: "Not for me", done: "Places you've been" };
 
 function Drinks(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
   const { data, isPending, error } = useDrinkList();
-  // At a bar: what's poured there first. Otherwise the list is just every drink.
+  // At a café: what's served there first. Otherwise the list is just every drink.
   const { data: current } = useUserVisitCurrent(userId);
   const barId = current?.location?.id;
   const { data: atBar } = useDrinkListByLocation(barId ? Number(barId) : undefined);
   const served = useMemo(() => new Set(((atBar as any[]) ?? []).map((d: any) => String(d.id))), [atBar]);
-  const { data: stored = [] } = useDrinkAttributes();
-  const labels = [...stored, ...STRENGTHS];
+  const { data: labels = [] } = useDrinkAttributes();
   const labelled = new Map(labels.map((a) => [a.id, labelWords(a.name)]));
-  // "asian beer", "bière de riz", "local bio": each word its own way, small ones left out, one of several without its s.
+  // "iced latte", "café sans lait": each word its own way, small ones left out, one of several without its s.
   const words = p.query.split(/\s+/).map(normalizeString).filter((w) => w.length > 2 || /\d/.test(w)).map((w) => (w.length > 3 ? w.replace(/s$/, "") : w));
   const says = (d: any) => {
-    const has = [d.name, d.brewery, d.type?.name, d.subtype?.name, ...(d.type?.id === BEER ? ["beer", "biere"] : [])].map((x) => normalizeString(x ?? ""));
-    const starts = [...(d.country ? countryWords(d.country.name) : []), ...(d.attributes ?? []).flatMap((id: number) => labelled.get(id) ?? [])].map(normalizeString);
-    return words.length > 0 && words.every((w) => has.some((x) => x.includes(w)) || starts.some((x) => x.startsWith(w) || x.startsWith(nationStem(w))));
+    const has = [d.name, d.type?.name, coffeeWords(d.name)].map((x) => normalizeString(x ?? ""));
+    const starts = (d.attributes ?? []).flatMap((id: number) => labelled.get(id) ?? []);
+    return words.length > 0 && words.every((w) => has.some((x) => x.includes(w)) || starts.some((x: string) => x.startsWith(w)));
   };
-  const exact = (d: any, q: string) => {
-    // "5%", ">6", "4-6": drinks of that strength, as well as any whose name has it ("Pastis 51").
-    const strength = abvRange(q);
-    if (strength && d.alcohol_percentage != null && d.alcohol_percentage >= strength.min && d.alcohol_percentage <= strength.max) return true;
-    return says(d) || [d.name, d.brewery, d.type?.name, d.subtype?.name].some((x) => normalizeString(x ?? "").includes(q));
-  };
+  const exact = (d: any, q: string) => says(d) || [d.name, d.type?.name].some((x) => normalizeString(x ?? "").includes(q));
   // Yours (liked, not for you, had) and the kind. In the address, so they're still there on the way back.
   const { mine: mineParam, type: typeParam, has: hasParam } = useLocalSearchParams<{ mine?: string; type?: string; has?: string }>();
   const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const mine = isMine(mineParam) ? mineParam : null;
-  const all = useMemo(() => ((data as any[]) ?? []).map(withStrength), [data]);
-  // Beer first, as they were added. By number: the names change with the language.
+  // In the menu's order: espresso first, then as they were added.
+  const all = useMemo(() => [...((data as any[]) ?? [])].sort((a, b) => a.id - b.id), [data]);
+  // Black first, as they were added. By number: the names change with the language.
   const types = useMemo(() => [...new Map<number, string>(all.filter((d) => d.type).map((d) => [d.type.id, d.type.name]))].sort((a, b) => a[0] - b[0]).map(([id, name]): [string, string] => [String(id), name]), [all]);
   const type = types.some(([id]) => id === typeParam) ? typeParam! : null;
   const ids = useMine("drinks");
@@ -240,18 +234,17 @@ function Drinks(p: PaneProps) {
   return (
     <>
     {!searching && !isPending ? (
-      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter drinks")}>
+      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter coffees")}>
         <LabelFilter kind="drinks" options={labels} value={has} onChange={(x) => go(mine, type, x)} all={all} list={all.filter((d) => isType(d) && (!mine || ids[mine].has(Number(d.id))))} />
         <MineChips counts={yours} total={total} value={mine} onChange={(m) => go(m, type)} done={t("You've had it")} />
         <TypeChips types={types} value={type} onChange={(ty) => go(mine, ty)} counts={counts} />
       </div>
     ) : null}
     <Pane {...p} recent={filtered || heading ? [] : p.recent} all={searching ? all : marked.filter(isType)} list={`drinks ${searching ? "" : `${type ?? ""} ${mine ?? ""} ${has}`}`} isPending={isPending} error={error} newHref="/drinks/new?from=explore"
-      first={!filtered && !heading && served.size ? { title: t("Poured at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
-      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : heading || types.find(([id]) => id === type)?.[1] || t("All drinks")}
+      first={!filtered && !heading && served.size ? { title: t("Served at %{bar}", { bar: current?.location?.name ?? "" }), has: (d) => served.has(String(d.id)) } : undefined}
+      recentTitle={getString("explore.recent_drinks")} suggestedTitle={filtered ? t(TITLES[filtered]) : heading || types.find(([id]) => id === type)?.[1] || t("All coffees")}
       matches={(d, q) => exact(d, q) || (q.length >= 4 && nearMiss(normalizeString(d.name), q))}
       order={(found, q) => {
-        if (abvRange(q)) return [...found].sort((a, b) => (a.alcohol_percentage ?? 0) - (b.alcohol_percentage ?? 0));
         // The near misses are for a typo: only when nothing really matches.
         const real = found.filter((d) => exact(d, q));
         return real.length ? real : found;

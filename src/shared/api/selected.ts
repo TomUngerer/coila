@@ -1,14 +1,5 @@
 import { type LanguageValues } from "@/constants/Data";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type Country } from "./countries";
-
-export const useSelectedCountryQuery = () => {
-	return useQuery<Country | null>({
-		queryKey: ["selected", "country"],
-		queryFn: () => null, // Initially, no country is selected
-		enabled: false, // This query won't run automatically
-	});
-};
 
 export const useSelectedLocationQuery = () => {
 	return useQuery<{ id: number; name: string; label?: string } | null>({
@@ -65,14 +56,6 @@ export const useSelectedDrinkTypeQuery = () => {
 	});
 };
 
-export const useSelectedDrinkSubTypeQuery = () => {
-	return useQuery({
-		queryKey: ["selected", "drink_sub_type"],
-		queryFn: () => null, // Initially, no drink sub type is selected
-		enabled: false, // This query won't run automatically
-	});
-};
-
 export const useSelectedDateQuery = () => {
 	return useQuery({
 		queryKey: ["selected", "date"],
@@ -97,10 +80,3 @@ export const useSelectedOpeningHoursQuery = () => {
 	});
 };
 
-export const useSelectedHappyHoursQuery = () => {
-	return useQuery({
-		queryKey: ["selected", "happy", "hours"],
-		queryFn: () => [], // Initially, no date is selected
-		enabled: false, // This query won't run automatically
-	});
-};

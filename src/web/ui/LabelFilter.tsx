@@ -29,7 +29,7 @@ export default function LabelFilter({ kind, options, value, onChange, list, all 
       <PressButton className="map-chip" aria-haspopup="dialog" aria-expanded={open} aria-pressed={value.length > 0} onClick={() => setOpen(true)}>
         <Icon name="sliders" size={14} /> {t("Filter")}{value.length ? <span className="map-chip-n">{value.length}</span> : null}
       </PressButton>
-      <Sheet open={open} onClose={() => setOpen(false)} title={t(kind === "places" ? "Places with" : "Drinks that are")}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t(kind === "places" ? "Places with" : "Coffees that are")}>
         <div className="form amenity-groups label-filter">
           {groups.map((g) => (
             <div key={g.title} role="group" aria-label={g.title ? t(g.title) : undefined}>
@@ -49,7 +49,7 @@ export default function LabelFilter({ kind, options, value, onChange, list, all 
           ))}
         </div>
         <div className="label-filter-foot">
-          <BigButton onClick={() => setOpen(false)}>{kind === "places" ? (n === 1 ? t("Show 1 place") : t("Show %{n} places", { n })) : n === 1 ? t("Show 1 drink") : t("Show %{n} drinks", { n })}</BigButton>
+          <BigButton onClick={() => setOpen(false)}>{kind === "places" ? (n === 1 ? t("Show 1 place") : t("Show %{n} places", { n })) : n === 1 ? t("Show 1 coffee") : t("Show %{n} coffees", { n })}</BigButton>
           <button type="button" className="step-cancel" disabled={!value.length} onClick={() => { haptic("tick"); onChange([]); }}>{t("Clear")}</button>
         </div>
       </Sheet>

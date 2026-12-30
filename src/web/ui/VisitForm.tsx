@@ -13,7 +13,7 @@ import Icon from "./Icon";
 import PeopleRow from "./PeopleRow";
 import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
-import { t, ml } from "./i18n";
+import { t } from "./i18n";
 import { placeName } from "./placePage";
 import { toast } from "./toast";
 import WhereField from "./WhereField";
@@ -36,8 +36,8 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
     const before = queryClient.getQueryData<any[]>(["selected", "visit_drinks"]) ?? drinks;
     const gone = before.find((d: any) => d.id === id);
     queryClient.setQueryData(["selected", "visit_drinks"], before.filter((d: any) => d.id !== id));
-    toast(gone?.drink?.name ?? t("Drink removed"), "info", {
-      label: t("Drink removed"),
+    toast(gone?.drink?.name ?? t("Coffee removed"), "info", {
+      label: t("Coffee removed"),
       action: { label: t("Undo"), run: () => queryClient.setQueryData(["selected", "visit_drinks"], before) },
     });
   };
@@ -95,7 +95,6 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
                     <span className="visit-row-time">{d.date ? <time>{format(new Date(d.date), "HH:mm")}</time> : null}</span>
                     <PressButton className="visit-row-body" onClick={() => openDrink(d.id)}>
                       <span className="visit-row-name">{name}</span>
-                      <span className="visit-row-sub">{ml(d.amount)}</span>
                     </PressButton>
                     <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name })} onClick={() => removeDrink(d.id)}><Icon name="trash" size={14} /></button>
                   </div>
@@ -104,7 +103,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
             })}
           </ul>
         ) : null}
-        <PressButton className="slot" onClick={() => openDrink()}><Icon name="plus" /> {t("Add a drink")}</PressButton>
+        <PressButton className="slot" onClick={() => openDrink()}><Icon name="plus" /> {t("Add a coffee")}</PressButton>
       </div>
 
       <div className="vf-private">

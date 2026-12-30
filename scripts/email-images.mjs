@@ -1,9 +1,9 @@
 /**
  * Draws the emails' titles and button words as pictures in Liquorstore, which mail apps can't load:
- * node scripts/email-images.mjs. Uses the run-boila skill's browser, and needs a connection (Adobe Fonts).
+ * node scripts/email-images.mjs. Uses the run-coila skill's browser, and needs a connection (Adobe Fonts).
  * Emails already sent keep using these files: never delete one.
  */
-import { chromium } from "../.claude/skills/run-boila/node_modules/playwright-core/index.mjs";
+import { chromium } from "../.claude/skills/run-coila/node_modules/playwright-core/index.mjs";
 import { KINDS } from "../convex/lib/emails.ts";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -22,7 +22,7 @@ const draw = async (file, words, { width, height, css }) => {
   await page.close();
 };
 for (const kind of Object.values(KINDS)) for (const lang of ["fr", "en"]) {
-  await draw(`email-${kind.img}-${lang}`, kind[lang].button, { width: 240, height: 54, css: "background:#f5ac56;font:400 21px/54px liquor-store;text-align:center" });
+  await draw(`email-${kind.img}-${lang}`, kind[lang].button, { width: 240, height: 54, css: "background:#c89b72;font:400 21px/54px liquor-store;text-align:center" });
   await draw(`email-${kind.img}-title-${lang}`, kind[lang].title, { width: 310, height: 38, css: "background:#ffffff;font:400 28px/38px liquor-store" });
 }
 await browser.close();

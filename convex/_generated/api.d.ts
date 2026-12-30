@@ -19,13 +19,11 @@ import type * as edits from "../edits.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_buddies from "../lib/buddies.js";
 import type * as lib_caps from "../lib/caps.js";
-import type * as lib_countries from "../lib/countries.js";
 import type * as lib_emails from "../lib/emails.js";
 import type * as lib_ids from "../lib/ids.js";
 import type * as lib_menu from "../lib/menu.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_opens from "../lib/opens.js";
-import type * as lib_units from "../lib/units.js";
 import type * as likes from "../likes.js";
 import type * as menus from "../menus.js";
 import type * as outings from "../outings.js";
@@ -36,7 +34,6 @@ import type * as pushSend from "../pushSend.js";
 import type * as seed from "../seed.js";
 import type * as users from "../users.js";
 import type * as visits from "../visits.js";
-import type * as wellbeing from "../wellbeing.js";
 
 import type {
   ApiFromModules,
@@ -56,13 +53,11 @@ declare const fullApi: ApiFromModules<{
   "lib/auth": typeof lib_auth;
   "lib/buddies": typeof lib_buddies;
   "lib/caps": typeof lib_caps;
-  "lib/countries": typeof lib_countries;
   "lib/emails": typeof lib_emails;
   "lib/ids": typeof lib_ids;
   "lib/menu": typeof lib_menu;
   "lib/notify": typeof lib_notify;
   "lib/opens": typeof lib_opens;
-  "lib/units": typeof lib_units;
   likes: typeof likes;
   menus: typeof menus;
   outings: typeof outings;
@@ -73,7 +68,6 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   users: typeof users;
   visits: typeof visits;
-  wellbeing: typeof wellbeing;
 }>;
 
 /**

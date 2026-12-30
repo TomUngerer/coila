@@ -19,7 +19,7 @@ export const createUser = internalMutation({
 });
 
 /**
- * The first time a Google account signs in. If its address is already confirmed on a Boilà account, that's whose it is;
+ * The first time a Google account signs in. If its address is already confirmed on a Coilà account, that's whose it is;
  * otherwise an empty profile, with the name to start from.
  */
 export const createGoogleUser = internalMutation({

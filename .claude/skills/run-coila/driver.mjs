@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * Boilà browser driver: headless Chrome (playwright-core, channel "chrome")
+ * Coilà browser driver: headless Chrome (playwright-core, channel "chrome")
  * reading one command per line from stdin. The profile persists between runs,
  * so a sign-in survives (Convex Auth keeps its tokens in localStorage).
  *
- *   node .claude/skills/run-boila/driver.mjs <<'EOF'
+ *   node .claude/skills/run-coila/driver.mjs <<'EOF'
  *   goto /sign-in
  *   ss sign-in
  *   EOF
  *
- * Env: BOILA_URL (default http://localhost:4341), BOILA_OUT (screenshots +
- * profile, default $TMPDIR/boila-driver), HEADED=1 to watch it.
+ * Env: COILA_URL (default http://localhost:4342), COILA_OUT (screenshots +
+ * profile, default $TMPDIR/coila-driver), HEADED=1 to watch it.
  * Run `help` for the command list.
  */
 import { chromium } from "playwright-core";
@@ -21,8 +21,8 @@ import { join, dirname } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-const BASE = (process.env.BOILA_URL || "http://localhost:4341").replace(/\/$/, "");
-const OUT = process.env.BOILA_OUT || join(tmpdir(), "boila-driver");
+const BASE = (process.env.COILA_URL || "http://localhost:4342").replace(/\/$/, "");
+const OUT = process.env.COILA_OUT || join(tmpdir(), "coila-driver");
 const UNIT = join(dirname(fileURLToPath(import.meta.url)), "../../.."); // the project root
 mkdirSync(join(OUT, "shots"), { recursive: true });
 
@@ -58,8 +58,8 @@ const ctx = await chromium.launchPersistentContext(join(OUT, "profile"), {
   // SCHEME=dark renders with prefers-color-scheme: dark (the app follows the system theme).
   colorScheme: process.env.SCHEME === "dark" ? "dark" : "light",
 });
-// The app opens in French; these commands look for the English labels. BOILA_LANG=fr leaves it as a new visitor gets it.
-if (process.env.BOILA_LANG !== "fr") await ctx.addInitScript(() => { try { localStorage.getItem("boila-lang") ?? localStorage.setItem("boila-lang", "en"); } catch { /* about:blank */ } });
+// The app opens in French; these commands look for the English labels. COILA_LANG=fr leaves it as a new visitor gets it.
+if (process.env.COILA_LANG !== "fr") await ctx.addInitScript(() => { try { localStorage.getItem("coila-lang") ?? localStorage.setItem("coila-lang", "en"); } catch { /* about:blank */ } });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(10000);
 const errors = [];
@@ -194,11 +194,11 @@ async function run(line) {
 
 const rl = createInterface({ input: process.stdin, terminal: false });
 const tty = process.stdin.isTTY;
-if (tty) process.stdout.write("boila> ");
+if (tty) process.stdout.write("coila> ");
 let code = 0;
 for await (const raw of rl) {
   const line = raw.trim();
-  if (!line || line.startsWith("#")) { if (tty) process.stdout.write("boila> "); continue; }
+  if (!line || line.startsWith("#")) { if (tty) process.stdout.write("coila> "); continue; }
   try {
     const r = await run(line);
     if (r === null) break;
@@ -207,7 +207,7 @@ for await (const raw of rl) {
     code = 1;
     console.log(`> ${line}\nERROR ${String(e.message || e).split("\n")[0]}`);
   }
-  if (tty) process.stdout.write("boila> ");
+  if (tty) process.stdout.write("coila> ");
 }
 await ctx.close();
 process.exit(code);

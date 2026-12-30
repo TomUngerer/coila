@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { inFlow } from "../carry";
 
-declare global { interface Window { boilaNew?: boolean } }
+declare global { interface Window { coilaNew?: boolean } }
 
 const HALF_HOUR = 30 * 60_000;
 
 /** Whether what's now saved on the phone is another version than the page on screen: the page may already have been the new one. */
 async function differs() {
   try {
-    const newest = (await caches.keys()).filter((k) => k.startsWith("boila-")).pop();
+    const newest = (await caches.keys()).filter((k) => k.startsWith("coila-")).pop();
     const page = newest && await (await caches.open(newest)).match("/404"); // any page: they all load the same app
     if (!page) return true;
     const html = await page.text();
@@ -45,11 +45,11 @@ export function useNewVersion() {
       // A moment later: a tap on a notification may be opening its screen, and marking it read.
       wait = setTimeout(() => { if (!busy() && !client.isMutating()) location.reload(); }, 400);
     };
-    if (window.boilaNew) arrived();
-    addEventListener("boila-new", arrived);
+    if (window.coilaNew) arrived();
+    addEventListener("coila-new", arrived);
     document.addEventListener("visibilitychange", back);
     const timer = setInterval(look, HALF_HOUR);
-    return () => { gone = true; clearTimeout(wait); clearInterval(timer); removeEventListener("boila-new", arrived); document.removeEventListener("visibilitychange", back); };
+    return () => { gone = true; clearTimeout(wait); clearInterval(timer); removeEventListener("coila-new", arrived); document.removeEventListener("visibilitychange", back); };
   }, [client]);
   return ready;
 }

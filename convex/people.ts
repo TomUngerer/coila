@@ -7,7 +7,7 @@ import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { hasBoilaCap } from "./lib/caps";
+import { hasCoilaCap } from "./lib/caps";
 import { areBuddies } from "./lib/buddies";
 import { getMember, requireMember } from "./lib/auth";
 import { notify } from "./lib/notify";
@@ -38,8 +38,6 @@ export const me = query({
       image: u.imageId ?? null,
       avatar: await imageUrl(ctx, u),
       gender: u.gender ?? null,
-      height: u.height ?? null,
-      weight: u.weight ?? null,
       dob: u.dob ?? null,
       language: u.language ?? "en",
       city: u.city ?? "mrs",
@@ -63,8 +61,6 @@ const profileInput = {
   l_name: v.optional(v.string()),
   dob: v.optional(v.union(v.string(), v.null())),
   gender: v.optional(v.union(gender, v.null())),
-  height: v.optional(v.union(v.number(), v.null())),
-  weight: v.optional(v.union(v.number(), v.null())),
   language: v.optional(language),
   city: v.optional(v.string()),
   nearby_alerts: v.optional(v.boolean()),
@@ -99,8 +95,6 @@ export const updateMe = mutation({
     if (a.l_name !== undefined) patch.lastName = a.l_name.trim();
     if (a.dob !== undefined) patch.dob = a.dob ?? undefined;
     if (a.gender !== undefined) patch.gender = a.gender ?? undefined;
-    if (a.height !== undefined) patch.height = a.height ?? undefined;
-    if (a.weight !== undefined) patch.weight = a.weight ?? undefined;
     if (a.language !== undefined) patch.language = a.language;
     if (a.city !== undefined) patch.city = a.city;
     if (a.nearby_alerts !== undefined) {
@@ -142,7 +136,7 @@ export const reportPosition = mutation({
  * Like Tom on MySpace: the founder asks everyone who signs up to be buddies. Theirs to accept: buddies see where
  * you are.
  */
-const FOUNDER = "boilatom";
+const FOUNDER = "coilatom";
 async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
   if (username === FOUNDER) return;
   const founder = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", FOUNDER)).first();
@@ -230,7 +224,7 @@ export const userList = query({
     const rows = await ctx.db.query("users").take(2000);
     return rows
       .filter((u) => u.username !== undefined)
-      .map((u) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username!, editor: hasBoilaCap(u) }));
+      .map((u) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username!, editor: hasCoilaCap(u) }));
   },
 });
 
@@ -245,7 +239,7 @@ export const usernameTaken = query({
 
 async function mini(ctx: QueryCtx, id: Id<"users">) {
   const u = await ctx.db.get("users", id);
-  return { user_id: id, username: u?.username ?? "", f_name: u?.firstName ?? "", l_name: u?.lastName ?? "", editor: !!u && hasBoilaCap(u) };
+  return { user_id: id, username: u?.username ?? "", f_name: u?.firstName ?? "", l_name: u?.lastName ?? "", editor: !!u && hasCoilaCap(u) };
 }
 
 /** useUserRelationships: "friends" = who they said yes to; "followers" = who said yes to them. Someone else's: only the buddies. */

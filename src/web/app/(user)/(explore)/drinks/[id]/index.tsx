@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDrink } from "@/api/drinks";
 import { usePlacesWith } from "@/api/menus";
@@ -10,8 +10,6 @@ import { useIsDrinkFavourited, useToggleUserFavouriteDrink } from "@/api/favouri
 import { useIsDrinkDisliked, useToggleUserDislikedDrink } from "@/api/dislikes/drinks";
 import { useEditsLive } from "@/api/caps";
 import { LOCATION_HOME_ID } from "@/constants/Data";
-import { calculateUnits } from "@/helpers/calculateUnits";
-import { countryName } from "@/helpers/countries";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../../../router";
@@ -19,7 +17,6 @@ import { useCanEdit } from "../../../../../ui/editing";
 import EditWaiting from "../../../../../ui/EditWaiting";
 import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
-import BeerAmount from "../../../../../ui/drink/BeerAmount";
 import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { useListedDrink } from "../../../../../ui/known";
@@ -27,23 +24,18 @@ import { SkBelow } from "../../../../../ui/Skeleton";
 import { coming } from "../../../../../ui/coming";
 import { Empty, Loading, Section } from "../../../../../ui/State";
 import { placeName } from "../../../../../ui/placePage";
-import { t, abv, ml, units as fmtUnits } from "../../../../../ui/i18n";
+import { t } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import BigButton from "../../../../../ui/BigButton";
-import UnitsInfo from "../../../../../ui/UnitsInfo";
 import { LocationRow } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
-import { fmtSize, kindOf, lastMl, SIZES, type Kind } from "../../../../../ui/drinkSizes";
 
-/** One tap logs this much of a kind of drink you've never had. */
-const USUAL: Record<Kind, number> = { beer: 500, wine: 120, spirit: 20, cocktail: 200 };
-
-/** A drink: what it is, who drinks it where, and how many units a glass is. */
+/** A coffee: what it is, who drinks it, and where. */
 export default function DrinkPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const num = Number(id);
   const { userId } = useAuth();
-  const { getString, language } = useStrings();
+  const { getString } = useStrings();
   const queryClient = useQueryClient();
   const asked = useDrink(num), { isError } = asked;
   const listed = useListedDrink(num);
@@ -56,24 +48,18 @@ export default function DrinkPage() {
   const canEdit = useCanEdit();
   const fav = useToggleUserFavouriteDrink();
   const dis = useToggleUserDislikedDrink();
-  // Checked in somewhere: log this drink there in one tap, at the size you last had it.
+  // Checked in somewhere: log this drink there in one tap.
   const { data: current } = useUserVisitCurrent(userId);
   const { log, isPending: logging } = useLogDrink();
 
-  if (isError) return <><Screen options={{ title: "Drink" }} /><div className="page"><Empty title={t("This drink doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore drinks")}</Link>} /></div></>;
-  const wine = String(drink?.type?.name ?? "").toLowerCase() === "wine";
+  if (isError) return <><Screen options={{ title: "Coffee" }} /><div className="page"><Empty title={t("This coffee doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore coffees")}</Link>} /></div></>;
   const edit = () => {
-    queryClient.setQueryData(["selected", "country"], drink?.country || null);
     queryClient.setQueryData(["selected", "drink_type"], drink?.type || null);
-    queryClient.setQueryData(["selected", "drink_sub_type"], drink?.subtype || null);
     router.push(`/drinks/${id}/edit`);
   };
 
   const people = new Set(logs.map((l: any) => l.visit?.user?.user_id)).size;
-  const country = drink?.country?.name ? countryName(drink.country.name, language) : null;
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);
-  const totalMl = logs.reduce((a: number, l: any) => a + l.ml, 0);
-  const myMl = mine.reduce((a: number, l: any) => a + l.ml, 0);
   const seen = new Set<string>();
   const recent = logs.filter((l: any) => l.visit?.location?.id !== LOCATION_HOME_ID).filter((l: any) => {
     const u = l.visit?.user?.user_id;
@@ -84,13 +70,13 @@ export default function DrinkPage() {
 
   return (
     <>
-      <Screen options={{ headerShown: false, title: drink?.name ?? t("Drink") }} />
+      <Screen options={{ headerShown: false, title: drink?.name ?? t("Coffee") }} />
       <DetailTop
         actions={drink ? (
           <>
             <HeroAction icon="heart" text={t("Like")} label={t(isFavourited ? "Remove from favourites" : "Add to favourites")} pressed={isFavourited} tone="red" gone={isDisliked && !isFavourited} disabled={favBusy} onClick={() => { if (!fav.isPending) fav.mutate({ drinkId: num, isFavourite: isFavourited }); }} />
             <HeroAction icon="face-meh" text={t("Not for me")} label={t(isDisliked ? "Undo not for me" : "Not for me")} pressed={isDisliked} tone="tint" gone={isFavourited} disabled={disBusy} onClick={() => { if (!dis.isPending) dis.mutate({ drinkId: num, isDisliked }); }} />
-            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit drink" : "Suggest a change")} onClick={edit} /> : null}
+            {canEdit ? <HeroAction icon="pen" label={t(live ? "Edit coffee" : "Suggest a change")} onClick={edit} /> : null}
           </>
         ) : null}
       />
@@ -98,22 +84,16 @@ export default function DrinkPage() {
         <div className="page page--wide place picker slab">
           <header className="place-head">
             <h1 className="me-name">{drink.name}</h1>
-            {drink.brewery && drink.brewery.toLowerCase() !== String(drink.name).toLowerCase() ? <p className="me-user">{getString("drink.by")} {drink.brewery}</p> : null}
             <p className="me-facts">
-              {drink.alcohol_percentage != null ? <span>{wine ? "~" : ""}{abv(drink.alcohol_percentage)}</span> : null}
-              {drink.subtype?.name || drink.type?.name ? <span>{drink.subtype?.name || drink.type?.name}</span> : null}
-              {country ? <span><Link href={`/explore?tab=drinks&q=${encodeURIComponent(country)}`} aria-label={t("More from %{country}", { country })}>{country}</Link></span> : null}
+              {drink.type?.name ? <span>{drink.type.name}</span> : null}
             </p>
             <EditWaiting kind="drink" num={num} />
           </header>
-          {current?.id && current.location?.name ? (() => {
-            const size = Number(lastMl(num, kindOf(drink))) || USUAL[kindOf(drink)];
-            return (
-              <BigButton className="place-go" loading={logging} sub={`${ml(size)} · ${placeName(current.location)}`} onClick={() => log(current, { id: num, name: drink.name }, size)}>
-                {t("Add this drink")}
-              </BigButton>
-            );
-          })() : null}
+          {current?.id && current.location?.name ? (
+            <BigButton className="place-go" loading={logging} sub={placeName(current.location)} onClick={() => log(current, { id: num, name: drink.name })}>
+              {t("Add this coffee")}
+            </BigButton>
+          ) : null}
 
           {coming(asked, logged, places) ? <SkBelow rows /> : <>
           {logs.length ? (
@@ -124,19 +104,12 @@ export default function DrinkPage() {
             ]} />
           ) : null}
           <div className="split split--drink">
-            {!wine ? <aside><FoundAt drink={num} /></aside> : null}
+            <aside><FoundAt drink={num} /></aside>
             <div className="stack">
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
-              {drink.alcohol_percentage ? <Units abv={drink.alcohol_percentage} kind={kindOf(drink)} /> : null}
-              {!wine && totalMl > 0 ? (
-                <div className="grid grid--2">
-                  <Card title={getString("drink.total_amount_consumed")}><BeerAmount ml={totalMl} size={50} /></Card>
-                  {myMl > 0 && myMl !== totalMl ? <Card title={getString("drink.total_amount_consumed_by_you")}><BeerAmount ml={myMl} size={50} /></Card> : null}
-                </div>
-              ) : null}
               {recent.length ? (
                 <Card title={getString("drink.recent_activities.title")}>
-                  <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} wine={wine} />)}</ul>
+                  <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} />)}</ul>
                 </Card>
               ) : null}
             </div>
@@ -164,26 +137,5 @@ function FoundAt({ drink }: { drink: number }) {
         : <p className="muted">{t("Nobody has said yet. Seen it somewhere?")}</p>}
       {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/places?includeHome=isFalse&drink=${drink}`)}><Icon name="plus" size={14} /> {t("Add a place")}</Button> : null}
     </Section>
-  );
-}
-
-function Units({ abv: drinkAbv, kind }: { abv: number; kind: Kind }) {
-  const { getString } = useStrings();
-  const sizes = SIZES[kind];
-  const [sizeMl, setSizeMl] = useState(sizes[0].ml);
-  const units = calculateUnits(sizeMl, drinkAbv);
-  return (
-    <Card title={<span className="spread grow">{getString("drink.units_calculator")}<span className="units-out" aria-live="polite">{fmtUnits(units)}</span></span>}>
-      <div className="sizes-grid" style={{ gridTemplateColumns: `repeat(${sizes.length}, minmax(0, 1fr))` }}>
-        {sizes.map((s) => (
-          <button key={s.ml} type="button" className="size" aria-pressed={sizeMl === s.ml} onClick={() => setSizeMl(s.ml)}>
-            <span className="size-icon"><img src={s.icon} alt="" width={40} height={40} style={s.scale ? { transform: `scale(${s.scale})` } : undefined} /></span>
-            <span className="bold">{t(s.label)}</span>
-            <span className="small muted">{fmtSize(s.ml)}</span>
-          </button>
-        ))}
-      </div>
-      <UnitsInfo />
-    </Card>
   );
 }

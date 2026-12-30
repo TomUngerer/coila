@@ -1,10 +1,11 @@
 /**
  * One short message at a time, announced to screen readers. It springs up
- * from the bottom with an icon (a filling glass for a logged drink, a tick,
+ * from the bottom with an icon (a filling cup for a logged drink, a tick,
  * or "!"), shows how long it stays with a thin line, and slides away. Tap to
  * dismiss. A new message replaces the current one with a small bump.
  * With `action` (e.g. "Annuler") it shows a button and stays at least 5 s.
  */
+import { CUP } from "./drink/glasses";
 import { faceSvg } from "./faces";
 import { leaveToast, type CarriedToast } from "../carry";
 
@@ -28,7 +29,7 @@ if (typeof window !== "undefined") {
 
 const TICK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="toast-tick" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const BANG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 6v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></svg>';
-const GLASS = '<span class="toast-glass" aria-hidden="true"><span class="toast-liquid"></span><img src="/assets/images/glass.svg" alt=""><img class="toast-foam" src="/assets/images/foam.svg" alt=""></span>';
+const GLASS = `<svg class="toast-cup" viewBox="0 0 71 54" fill="currentColor" aria-hidden="true"><clipPath id="toast-cup"><path d="${CUP.inside}"/></clipPath><g clip-path="url(#toast-cup)"><rect class="toast-liquid" x="8" y="14" width="50" height="38"/></g>${CUP.shape.map((d) => `<path d="${d}"/>`).join("")}</svg>`;
 
 let leaving: Animation | null = null;
 

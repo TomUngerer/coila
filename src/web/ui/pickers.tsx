@@ -35,7 +35,7 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
   );
   return (
     <>
-      <SearchInput value={query} onChange={setQuery} placeholder={t("Bar, pub, café…")} autoFocus={!inStep} label={t("Search locations")} />
+      <SearchInput value={query} onChange={setQuery} placeholder={t("Café, address…")} autoFocus={!inStep} label={t("Search locations")} />
       {home && !query ? (
         <div className="btn-row">
           <PressButton className="tile" onClick={() => onPick({ id: LOCATION_HOME_ID, name: LOCATION_HOME_NAME })}>
@@ -65,17 +65,17 @@ export function LocationPicker({ onPick, home = true, exclude, inStep }: InStep 
   );
 }
 
-/** Drinks: what you've had tonight, what this bar pours, then others. Ones you like lead, then ones you've had. */
+/** Coffees: what you've had today, what this café serves, then all the others (the list is short). Ones you like lead, then ones you've had. */
 export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: { id: any; name?: string } | null; onPick: (d: { id: any; name: string }) => void }) {
   const canEdit = useCanEdit();
   const { getString } = useStrings();
   const { rank, isLoading: rankLoading } = useDrinkRank();
-  const { query, setQuery, searchResults, local, suggestions, isLoading: listLoading, error } = useDrinkSearch(location?.id, 8, rank);
+  const { query, setQuery, searchResults, local, suggestions, isLoading: listLoading, error } = useDrinkSearch(location?.id, 40, rank);
   const isLoading = listLoading || rankLoading;
   // What you've had tonight comes first: the likeliest next one.
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
-  const tonight = [...new Map(((visit as any)?.drinks ?? []).slice().reverse().map((d: any) => [String(d.drink_id), { id: d.drink_id, name: d.name, type: d.type, subtype: d.subtype, brewery: d.brewery, alcohol_percentage: d.alcohol_percentage }])).values()] as any[];
+  const tonight = [...new Map(((visit as any)?.drinks ?? []).slice().reverse().map((d: any) => [String(d.drink_id), { id: d.drink_id, name: d.name, type: d.type }])).values()] as any[];
   const tonightIds = new Set(tonight.map((d) => String(d.id)));
   const notTonight = (xs: any[]) => xs.filter((d) => !tonightIds.has(String(d.id)));
   const here = new Set(local.map((d) => String(d.id)));
@@ -87,15 +87,15 @@ export function DrinkPicker({ location, onPick, inStep }: InStep & { location?: 
   );
   return (
     <>
-      <SearchInput value={query} onChange={setQuery} placeholder={t("Beer, brewery, style…")} autoFocus={!inStep} label={t("Search drinks")} />
+      <SearchInput value={query} onChange={setQuery} placeholder={t("Flat white, iced, decaf…")} autoFocus={!inStep} label={t("Search coffees")} />
       {error ? <ErrorNotice error={error} /> : isLoading ? <SkeletonList /> : query ? (
         searchResults.length ? <Section title={getString("search.search_results")}>{list(searchResults)}</Section> : (
           <Empty title={getString("search.no_results")} action={canEdit ? <BigButton onClick={add("/drinks/new", inStep)}>{t("Add “%{q}”", { q: query })}</BigButton> : undefined} />
         )
       ) : (
         <>
-          {tonight.length ? <Section title={t("Tonight here")}>{list(tonight)}</Section> : null}
-          {notTonight(local).length ? <Section title={t("Poured at %{bar}", { bar: location?.name ?? "" })}>
+          {tonight.length ? <Section title={t("Here today")}>{list(tonight)}</Section> : null}
+          {notTonight(local).length ? <Section title={t("Served at %{bar}", { bar: location?.name ?? "" })}>
             <StackList items={[...new Map(notTonight(local).map((d) => [d.id, d])).values()]} max={3} row={(d) => <DrinkRow drink={d} press onClick={() => onPick({ id: d.id, name: d.name })} />} />
           </Section> : null}
           {others.length ? <Section title={getString("search.drinks.suggested_drinks")}>{list(others)}</Section> : tonight.length || local.length ? null : <Empty title={getString("search.drinks.no_drinks_available")} />}

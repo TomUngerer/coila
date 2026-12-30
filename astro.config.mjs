@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { listPages, pageFor, patternOf, redirectsFile } from "./src/web/pages.mjs";
 
 /**
- * Boilà is a client-only React app (src/web) with one Astro page per screen (src/pages), talking
+ * Coilà is a client-only React app (src/web) with one Astro page per screen (src/pages), talking
  * to Convex. The data hooks shared with the Android app live in src/shared and
  * are imported as "@/…".
  */
@@ -18,7 +18,7 @@ const alias = [{ find: /^@\//, replacement: fileURLToPath(new URL("./src/shared/
 /** @returns {import("vite").Plugin} */
 function varyingPages() {
   return {
-    name: "boila-varying-pages",
+    name: "coila-varying-pages",
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
         const url = req.url ?? "/";
@@ -35,7 +35,7 @@ function varyingPages() {
 /** The build writes dist/_redirects from the same list, so the host and the dev server agree. */
 /** @type {import("astro").AstroIntegration} */
 const pageRedirects = {
-  name: "boila-page-redirects",
+  name: "coila-page-redirects",
   hooks: {
     "astro:build:done": ({ dir }) => writeFileSync(new URL("_redirects", dir), redirectsFile()),
   },
@@ -47,7 +47,7 @@ const pageRedirects = {
  */
 /** @type {import("astro").AstroIntegration} */
 const codeAhead = {
-  name: "boila-code-ahead",
+  name: "coila-code-ahead",
   hooks: {
     "astro:build:done": ({ dir, logger }) => {
       const root = fileURLToPath(dir), built = join(root, "_astro"), app = fileURLToPath(new URL("./src/web/app/", import.meta.url));
@@ -63,7 +63,7 @@ const codeAhead = {
         const screen = page === "/" ? "(user)/(tabs)/index.tsx" : screens.find((f) => addressOf(f) === page);
         const file = join(root, page === "/" ? "index.html" : `${page}.html`), html = readFileSync(file, "utf8");
         const starts = [...html.matchAll(/(?:component|renderer)-url="\/_astro\/([^"]+)"/g)].map((m) => m[1]);
-        if (!screen || !builtAs.has(screen) || starts.length < 2) throw new Error(`No code found for the page ${page}: see boila-code-ahead in astro.config.mjs.`);
+        if (!screen || !builtAs.has(screen) || starts.length < 2) throw new Error(`No code found for the page ${page}: see coila-code-ahead in astro.config.mjs.`);
         const folders = screen.split("/").map((_, i, all) => [...all.slice(0, i), "_layout.tsx"].join("/"));
         const need = new Set([...starts, ...folders.flatMap((f) => builtAs.get(f) ?? []), builtAs.get(screen) ?? ""]);
         for (const f of need) uses(f).forEach((u) => need.add(u));
@@ -83,7 +83,7 @@ const codeAhead = {
  */
 /** @type {import("astro").AstroIntegration} */
 const serviceWorker = {
-  name: "boila-service-worker",
+  name: "coila-service-worker",
   hooks: {
     "astro:build:done": ({ dir, logger }) => {
       const root = fileURLToPath(dir);
@@ -107,7 +107,7 @@ const serviceWorker = {
         out = out.replaceAll(name, () => value);
       }
       writeFileSync(sw, out);
-      logger.info(`service worker: boila-${build}, ${keep.length} files kept`);
+      logger.info(`service worker: coila-${build}, ${keep.length} files kept`);
     },
   },
 };

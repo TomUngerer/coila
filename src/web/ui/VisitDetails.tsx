@@ -4,11 +4,11 @@ import { router } from "../router";
 import Button from "./Button";
 import Sheet from "./Sheet";
 import { ErrorNotice, SkeletonList } from "./State";
-import { nf, t, units } from "./i18n";
+import { coffees, t } from "./i18n";
 import { DrinkRow, LocationRow, UserRow } from "./rows";
 
 export type Which = "places" | "drinks" | "mates";
-const TITLE = { places: "Places", drinks: "Drinks", mates: "Mates" };
+const TITLE = { places: "Places", drinks: "Coffees", mates: "Mates" };
 /** More than this waits for "Show all". */
 const FIRST = 10;
 
@@ -31,7 +31,7 @@ function List({ which, onClose, date, period }: { which: Which; onClose: () => v
     <div className="slab people stat-list">
       <ul className="list list--stack">
         {which === "places" ? some(data.places).map((l) => <li key={l.id}><LocationRow location={l} note={t(l.times === 1 ? "once" : "%{n} times", { n: l.times })} press onClick={() => open(`/places/${l.id}`)} /></li>)
-          : which === "drinks" ? some(data.drinks).map((d) => <li key={d.id}><DrinkRow drink={d} note={`${t(d.glasses === 1 ? "%{n} glass" : "%{n} glasses", { n: d.glasses })} · ${d.ml < 1000 ? `${nf(d.ml, 0)} ml` : `${nf(d.ml / 1000)} L`}`} value={units(d.units)} press onClick={() => open(`/drinks/${d.id}`)} /></li>)
+          : which === "drinks" ? some(data.drinks).map((d) => <li key={d.id}><DrinkRow drink={d} value={coffees(d.times)} press onClick={() => open(`/drinks/${d.id}`)} /></li>)
           : some(data.mates).map((u) => <li key={u.user_id}><UserRow user={{ ...u, f_name: t(u.times === 1 ? "%{n} time out together" : "%{n} times out together", { n: u.times }) }} follow={false} press onClick={() => open(`/@${u.username}`)} /></li>)}
       </ul>
       {n > FIRST && !all ? <Button variant="light" block onClick={() => setAll(true)}>{t("Show all (%{n})", { n })}</Button> : null}

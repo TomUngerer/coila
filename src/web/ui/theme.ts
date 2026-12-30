@@ -6,7 +6,7 @@
  */
 export type Theme = "system" | "light" | "dark";
 
-const KEY = "boila-theme";
+const KEY = "coila-theme";
 const BAR = { light: "#ffffff", dark: "#1d1e21" }; // the browser / status bar colour
 
 export function getTheme(): Theme {

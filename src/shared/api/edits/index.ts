@@ -46,7 +46,7 @@ export const useMyEdit = (kind: EditKind, num: number | null) => {
 const useRefresh = () => {
 	const queryClient = useQueryClient()
 	return () =>
-		Promise.all(["location_drinks", "drink_places", "locations", "drinks", "opening_hours", "happy_hours", "edits", "caps"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
+		Promise.all(["location_drinks", "drink_places", "locations", "drinks", "opening_hours", "edits", "caps"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
 }
 
 /** Sends a form. It's live at once for an admin ("applied"); anyone else's waits for one ("waiting"). */
@@ -86,11 +86,11 @@ export const useReview = () => {
 	})
 }
 
-/** Admins: who has the points for the Boilà cap (`asked`), and who has it. */
+/** Admins: who has the points for the Coilà cap (`asked`), and who has it. */
 export const useEditors = (on = true) =>
 	useQuery({ queryKey: ["edits", "editors"], queryFn: () => q(api.edits.editors, {}), enabled: on })
 
-/** Admins: give someone the Boilà cap, or not. */
+/** Admins: give someone the Coilà cap, or not. */
 export const useSetEditor = () => {
 	const queryClient = useQueryClient()
 	return useMutation({

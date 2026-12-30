@@ -9,14 +9,14 @@ export default function StatsLayout() {
 				headerShadowVisible: false,
 			}}>
 			<Stack.Screen name="index" options={{ title: "Your stats" }} />
-			<Stack.Screen name="drinks" options={{ title: "Drinks you've had" }} />
+			<Stack.Screen name="drinks" options={{ title: "Coffees you've had" }} />
 			<Stack.Screen
 				name="favourite-drinks"
-				options={{ title: "Favourite drinks" }}
+				options={{ title: "Favourite coffees" }}
 			/>
 			<Stack.Screen
 				name="disliked-drinks"
-				options={{ title: "Drinks you don't like" }}
+				options={{ title: "Coffees you don't like" }}
 			/>
 			<Stack.Screen
 				name="places"

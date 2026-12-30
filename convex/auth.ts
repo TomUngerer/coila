@@ -15,7 +15,7 @@ const emailSender = {
   // Through devEmail.send, which forwards to Resend unless DEV_EMAIL_INBOX=1.
   sendEmail: makeFunctionReference<"mutation">("devEmail:send") as unknown as typeof components.resend.lib.sendEmail,
   apiKey: env.RESEND_API_KEY,
-  from: `${env.SENDER_NAME ?? "Boilà"} <${env.SENDER_EMAIL}>`,
+  from: `${env.SENDER_NAME ?? "Coilà"} <${env.SENDER_EMAIL}>`,
 };
 
 const auth = setupConvexAuth({ component: components.auth });

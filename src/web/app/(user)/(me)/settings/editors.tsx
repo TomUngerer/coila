@@ -3,7 +3,7 @@ import { useEditors, useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
 import { EDITOR_POINTS } from "../../../../../../convex/lib/caps";
 import { router } from "../../../../router";
-import BoilaCap from "../../../../ui/BoilaCap";
+import CoilaCap from "../../../../ui/CoilaCap";
 import Button from "../../../../ui/Button";
 import { UserRow } from "../../../../ui/rows";
 import { Segmented } from "../../../../ui/Field";
@@ -14,7 +14,7 @@ import { toast } from "../../../../ui/toast";
 
 type Tab = "asked" | "have";
 
-/** Admins: who has enough points for the Boilà cap, to give it or not, and who has it. Anyone else gets it from their profile. */
+/** Admins: who has enough points for the Coilà cap, to give it or not, and who has it. Anyone else gets it from their profile. */
 export default function Editors() {
   const { data: isAdmin, isPending: asking } = useIsAdmin();
   const { data = [], isPending, error, refetch } = useEditors(!!isAdmin);
@@ -37,7 +37,7 @@ export default function Editors() {
         u.asked ? (
           <span className="editor-acts">
             <Button variant="light" size="small" disabled={set.isPending} onClick={() => give(u, false, t("Not given. They haven't been told."))}>{t("No")}</Button>
-            <Button variant="primary" size="small" disabled={set.isPending} onClick={() => give(u, true, t("@%{name} has the Boilà cap", { name: u.username }))}>{t("Give it")}</Button>
+            <Button variant="primary" size="small" disabled={set.isPending} onClick={() => give(u, true, t("@%{name} has the Coilà bean", { name: u.username }))}>{t("Give it")}</Button>
           </span>
         ) : <Button variant="light" size="small" disabled={set.isPending} onClick={() => give(u, false, t("Taken back. They haven't been told."))}>{t("Take back")}</Button>
       } />
@@ -55,8 +55,8 @@ export default function Editors() {
           <ul className="list list--stack">{rows.map(row)}</ul>
         </>
       ) : tab === "asked" ? (
-        <Empty icon={<BoilaCap size={64} />} title={t("Nobody to decide on")}>{t("People with %{p} points show up here, for you to decide. You can also give it from someone's profile, under their bottle caps.", { p: EDITOR_POINTS })}</Empty>
-      ) : <Empty icon={<BoilaCap size={64} />} title={t("Nobody has it yet")} />}
+        <Empty icon={<CoilaCap size={64} />} title={t("Nobody to decide on")}>{t("People with %{p} points show up here, for you to decide. You can also give it from someone's profile, under their coffee beans.", { p: EDITOR_POINTS })}</Empty>
+      ) : <Empty icon={<CoilaCap size={64} />} title={t("Nobody has it yet")} />}
     </div>
   );
 }

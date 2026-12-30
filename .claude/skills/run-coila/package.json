@@ -1,8 +1,8 @@
 {
-  "name": "run-boila-driver",
+  "name": "run-coila-driver",
   "private": true,
   "type": "module",
-  "description": "Headless Chrome driver for Boilà (agent tooling)",
+  "description": "Headless Chrome driver for Coilà (agent tooling)",
   "dependencies": {
     "playwright-core": "^1.66.1"
   }

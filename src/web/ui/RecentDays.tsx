@@ -6,11 +6,11 @@ import { useUserVisitListByPeriod } from "@/api/visits";
 import useStrings from "@/constants/strings";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link } from "../router";
-import { nf, t, unitWord } from "./i18n";
+import { coffeeWord, nf, t } from "./i18n";
 
 const MAX = 5;
 
-/** The last days out, from this month and the one before: places, drinks and units. Your own open their day in the Calendar;
+/** The last days out, from this month and the one before: places and coffees. Your own open their day in the Calendar;
  *  someone else's are only read (and leave out their private visits: the server does), and the days you were out together are
  *  marked: they added you to their visit, or you added them to yours. */
 export default function RecentDays({ userId, own = true }: { userId: string; own?: boolean }) {
@@ -40,7 +40,6 @@ export default function RecentDays({ userId, own = true }: { userId: string; own
       at: new Date(`${key}T12:00:00`),
       places: new Set(visits.map((v) => v.location?.id)).size,
       drinks: visits.reduce((n, v) => n + (v.drinks?.length ?? 0), 0),
-      units: visits.reduce((n, v) => n + (v.totalUnits ?? 0), 0),
     }));
   }, [month, before, mine, mineBefore, me, userId, own]);
   // Both months first, or the older days would show up and then be pushed down.
@@ -55,9 +54,9 @@ export default function RecentDays({ userId, own = true }: { userId: string; own
               <time className="visit-row-time" dateTime={d.key}><b>{format(d.at, "d")}</b>{format(d.at, "MMM", { locale })}</time>
               <span className="visit-row-body">
                 <span className="visit-row-name recent-day">{isSameDay(d.at, now) ? t("Today") : isSameDay(d.at, subDays(now, 1)) ? t("Yesterday") : format(d.at, "EEEE", { locale })}{d.withYou ? <span className="recent-with">{t("with you")}</span> : null}</span>
-                <span className="visit-row-sub">{d.places === 1 ? t("1 place") : t("%{n} places", { n: d.places })} • {d.drinks === 1 ? t("1 drink") : t("%{n} drinks", { n: d.drinks })}</span>
+                <span className="visit-row-sub">{d.places === 1 ? t("1 place") : t("%{n} places", { n: d.places })}</span>
               </span>
-              <span className="visit-row-time recent-units"><b>{nf(Math.round(d.units * 10) / 10)}</b>{unitWord(d.units)}</span>
+              <span className="visit-row-time recent-units"><b>{nf(d.drinks)}</b>{coffeeWord(d.drinks)}</span>
             </Row>
           </li>
         ))}

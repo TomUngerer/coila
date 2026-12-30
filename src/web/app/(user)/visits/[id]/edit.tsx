@@ -1,11 +1,8 @@
-import { dayOf } from "@/helpers/night";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedDateQuery } from "@/api/selected";
-import { useDeleteUserVisit, useUpdateUserVisit, useUserVisit, useUserVisitListByPeriod } from "@/api/visits";
-import { useAuth } from "@/providers/AuthProvider";
+import { useDeleteUserVisit, useUpdateUserVisit, useUserVisit } from "@/api/visits";
 import { useSaveVisitDrinks } from "@/api/visit_drinks";
-import { useDeleteWellbeing } from "@/api/wellbeing";
 import useStrings from "@/constants/strings";
 import { router, Screen, useLocalSearchParams } from "../../../../router";
 import Button from "../../../../ui/Button";
@@ -28,14 +25,9 @@ export default function EditVisit() {
   const initial = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
   const draft = useVisitDraft(initial);
   useEffect(() => { if (visit) draft.setIsPrivate(!!visit.is_private); }, [visit?.id]);
-  const { userId } = useAuth();
   const update = useUpdateUserVisit();
   const saveDrinks = useSaveVisitDrinks();
   const remove = useDeleteUserVisit();
-  const deleteWellbeing = useDeleteWellbeing();
-  // Deleting the day's only visit also removes that day's mood check-in; editing never does.
-  const { data: sameDay } = useUserVisitListByPeriod(userId, dayOf(initial), "day");
-  const lastOfDay = (((sameDay as any)?.visits as any[]) ?? []).filter((v: any) => v.id !== id).length === 0;
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
 
@@ -58,7 +50,7 @@ export default function EditVisit() {
         visitId: id,
         drinks: draft.drinks
           .filter((d) => d.date && !isNaN(new Date(d.date).getTime()))
-          .map((d) => ({ id: d.id, timestamp: new Date(d.date).toISOString(), drink_id: Number(d.drink?.id), ml: Number(d.amount), alcohol_percentage: d.drink?.alcohol_percentage ?? null })),
+          .map((d) => ({ id: d.id, timestamp: new Date(d.date).toISOString(), drink_id: Number(d.drink?.id) })),
       });
       await done(getString("edit_visit.updated"));
     } catch (e: any) {
@@ -68,7 +60,6 @@ export default function EditVisit() {
   const destroy = async () => {
     try {
       await remove.mutateAsync(id);
-      if (lastOfDay) deleteWellbeing.mutate({ date: draft.date });
       setConfirm(false);
       await done(t("Visit deleted"));
     } catch (e: any) {
@@ -88,7 +79,7 @@ export default function EditVisit() {
         onCancel={() => { resetSelection(queryClient); router.back(); }}
       />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
-        <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks will be deleted too.")}{lastOfDay ? ` ${t("It's your only visit that day, so deleting it will also delete that day's morning-after check-in.")}` : ""}</p>
+        <p>{getString("edit_visit.delete.subtitle")} {t("Its coffees will be deleted too.")}</p>
         <div className="btn-row">
           <Button variant="light" press={() => setConfirm(false)}>{getString("edit_visit.delete.cancel")}</Button>
           <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>

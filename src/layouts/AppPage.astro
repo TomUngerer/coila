@@ -28,7 +28,7 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       try {
         // The phone's or computer's until another is chosen (src/web/ui/theme.ts).
         var theme = "system";
-        try { theme = localStorage.getItem("boila-theme") || theme; } catch (e) {}
+        try { theme = localStorage.getItem("coila-theme") || theme; } catch (e) {}
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = theme === "dark" ? "#1d1e21" : "#ffffff"; });
@@ -39,11 +39,11 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       // Before the first paint: the language this phone last used, and whether to show this page's placeholder
       // (a page for someone signed in, and someone is).
       try {
-        if (localStorage.getItem("boila-lang") === "en") document.documentElement.lang = "en";
-        if (signedIn && localStorage.getItem("boila-session")) document.documentElement.dataset.pre = "";
-        if (localStorage.getItem("boila-mrs")) document.documentElement.dataset.mrs = "";
-        // The day on the menu's calendar: yesterday's until 8 (src/shared/helpers/night.ts).
-        document.documentElement.style.setProperty("--day", '"' + new Date(Date.now() - 288e5).getDate() + '"');
+        if (localStorage.getItem("coila-lang") === "en") document.documentElement.lang = "en";
+        if (signedIn && localStorage.getItem("coila-session")) document.documentElement.dataset.pre = "";
+        if (localStorage.getItem("coila-mrs")) document.documentElement.dataset.mrs = "";
+        // The day on the menu's calendar: yesterday's until 4 AM (src/shared/helpers/night.ts).
+        document.documentElement.style.setProperty("--day", '"' + new Date(Date.now() - 144e5).getDate() + '"');
         var tab = /[?&]tab=(drinks|people)/.exec(location.search);
         if (tab) document.documentElement.dataset.tab = tab[1];
         // Explore's placeholder is a map, unless what opens is a list.
@@ -54,7 +54,7 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       // The one "Leave site?" prompt, registered before any library so it stops theirs: Convex asks whenever anything is
       // in flight, a routine session refresh included. Ask only for a real change.
       addEventListener("beforeunload", function (e) {
-        if (typeof window.__boilaPending === "function" && window.__boilaPending()) { e.preventDefault(); e.returnValue = ""; }
+        if (typeof window.__coilaPending === "function" && window.__coilaPending()) { e.preventDefault(); e.returnValue = ""; }
         e.stopImmediatePropagation();
       });
     </script>
@@ -62,8 +62,8 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
       // Chrome's offer to install the app, kept for the button in Settings (src/web/ui/install.ts) instead of its own banner.
       addEventListener("beforeinstallprompt", function (e) {
         e.preventDefault();
-        window.__boilaInstall = e;
-        dispatchEvent(new Event("boila-install"));
+        window.__coilaInstall = e;
+        dispatchEvent(new Event("coila-install"));
       });
     </script>
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -71,15 +71,15 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Boilà" />
+    <meta name="apple-mobile-web-app-title" content="Coilà" />
     <title>{title}</title>
     {/* How a shared link looks in a chat: the same for every page, an invite most of all. Whole addresses, as chats need. */}
     <meta name="description" content={ABOUT} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Boilà" />
-    <meta property="og:title" content="Boilà · Marseille" />
+    <meta property="og:site_name" content="Coilà" />
+    <meta property="og:title" content="Coilà · Marseille" />
     <meta property="og:description" content={ABOUT} />
-    <meta property="og:image" content="https://boila.app/app-icons/icon-512.png" />
+    <meta property="og:image" content="https://coila.app/app-icons/icon-512.png" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.png" />
     {/* Liquorstore, the logo's lettering, for the big buttons. Adobe Fonts only allows it from its own servers, so it isn't
@@ -106,7 +106,7 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
         // Here, so none is missed while the app loads: another version took over (not the very first one). web/offline/NewVersion.tsx says so.
         let had = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (had) { window.boilaNew = true; dispatchEvent(new Event("boila-new")); }
+          if (had) { window.coilaNew = true; dispatchEvent(new Event("coila-new")); }
           had = true;
         });
         navigator.serviceWorker.register("/sw.js");

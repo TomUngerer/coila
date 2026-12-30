@@ -165,7 +165,7 @@ function StackNav({ children, screenOptions, noBack }: { children?: ReactNode; s
   // The page's title in its HTML is in English; here it's in the language in use, with the drink's or place's name.
   const title = opts.pageTitle ?? (typeof opts.headerTitle === "string" ? opts.headerTitle : opts.title);
   useEffect(() => {
-    if (title) document.title = title === "Boilà" ? title : `${t(title)} · Boilà`;
+    if (title) document.title = title === "Coilà" ? title : `${t(title)} · Coilà`;
   }, [title]);
   if (!child) return null;
   return (

@@ -40,7 +40,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   const shown = all || data.length <= max + 1 ? data : data.slice(0, max);
   return (
     <section className="recent out-now" aria-labelledby="out-now-title">
-      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out tonight")}</h2>
+      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out today")}</h2>
       <ul>
         {shown.map((f) => (
           <li key={f.user_id}>

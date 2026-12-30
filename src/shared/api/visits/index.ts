@@ -36,7 +36,7 @@ export function periodBounds(date: Date, period: "day" | "week" | "month" | "yea
 		: period === "week" ? [startOfWeek(date, { weekStartsOn: 1 }), endOfWeek(date, { weekStartsOn: 1 })]
 		: period === "month" ? [startOfMonth(date), endOfMonth(date)]
 		: [startOfYear(date), endOfYear(date)]
-	// Each day runs until 8 the next morning. For "today", pass thisDay(), not the time it is.
+	// Each day runs until 4 the next morning. For "today", pass thisDay(), not the time it is.
 	return { start: setHours(start, DAY_STARTS), end: subMilliseconds(setHours(startOfDay(addDays(end, 1)), DAY_STARTS), 1) }
 }
 
@@ -95,7 +95,6 @@ function useInvalidateVisits() {
 	return async () => {
 		await queryClient.invalidateQueries({ queryKey: ["user_visits"] })
 		await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
-		await queryClient.invalidateQueries({ queryKey: ["wellbeing"] })
 		// A check-in makes the place "been".
 		await queryClient.invalidateQueries({ queryKey: ["been_locations"] })
 	}

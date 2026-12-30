@@ -28,7 +28,7 @@ export default function Stopped() {
   };
   return (
     <div className="page slab people">
-      <p className="muted">{t("They can't add or correct places and drinks. They haven't been told.")}</p>
+      <p className="muted">{t("They can't add or correct places and coffees. They haven't been told.")}</p>
       <ul className="list list--stack">
         {data.map((u) => <li key={u.user_id}><UserRow user={u} press="main" onClick={() => router.push(`/@${u.username}`)} end={<Button variant="light" size="small" disabled={set.isPending} onClick={() => allow(u)}>{t("Allow again")}</Button>} /></li>)}
       </ul>

@@ -1,8 +1,8 @@
-// Boilà service worker (after LMAB's): keeps the app itself on the phone, so it opens at once and with no signal.
+// Coilà service worker (after LMAB's): keeps the app itself on the phone, so it opens at once and with no signal.
 // Data comes from Convex and is never cached here (its copies: src/web/offline/saved.ts).
 // The build fills in the placeholders (astro.config.mjs): __BUILD__ is a fingerprint of the built site, so every
 // deploy that changes the app gets a fresh cache.
-const CACHE = 'boila-__BUILD__';
+const CACHE = 'coila-__BUILD__';
 // Every page, as [pattern of the addresses it serves, page], and the "not found" one (src/web/pages.mjs).
 const PAGES = __PAGES__;
 const NOT_FOUND = '/404';
@@ -35,7 +35,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => {
-        const older = keys.filter((k) => k !== CACHE && k.startsWith('boila-'));
+        const older = keys.filter((k) => k !== CACHE && k.startsWith('coila-'));
         const keep = older[older.length - 1];
         return Promise.all(older.filter((k) => k !== keep).map((k) => caches.delete(k)));
       })
@@ -87,8 +87,8 @@ self.addEventListener('push', (event) => {
   let n = {};
   try { n = event.data.json(); } catch { /* shown without its words */ }
   event.waitUntil(Promise.all([
-    self.registration.showNotification('Boilà', { body: n.body || '', tag: n.tag, icon: '/app-icons/icon-192.png', badge: '/app-icons/badge.png', data: { url: n.url || '/notifications' } }),
-    self.clients.matchAll({ type: 'window' }).then((all) => all.forEach((c) => c.postMessage({ boila: 'news' }))),
+    self.registration.showNotification('Coilà', { body: n.body || '', tag: n.tag, icon: '/app-icons/icon-192.png', badge: '/app-icons/badge.png', data: { url: n.url || '/notifications' } }),
+    self.clients.matchAll({ type: 'window' }).then((all) => all.forEach((c) => c.postMessage({ coila: 'news' }))),
   ]));
 });
 
@@ -99,7 +99,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (all) => {
     const app = all.find((c) => c.focused) ?? all[0];
     if (!app) return self.clients.openWindow(url);
-    app.postMessage({ boila: 'open', url });
+    app.postMessage({ coila: 'open', url });
     return app.focus();
   }));
 });

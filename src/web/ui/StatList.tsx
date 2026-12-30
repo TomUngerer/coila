@@ -43,10 +43,10 @@ export function ConsumedList({ kind }: { kind: Kind }) {
   return (
     <List
       loading={isPending || pages.isPending}
-summary={total ? <TallyOf icon={kind === "drinks" ? "beer-glass-full" : "location-dot"} n={had} total={total} percent of={kind === "drinks" ? t("of %{n} drinks in Boilà", { n: nf(total) }) : t("of %{n} places in Boilà", { n: nf(total) })} /> : null}
+summary={total ? <TallyOf icon={kind === "drinks" ? "coffee-cup" : "location-dot"} n={had} total={total} percent of={kind === "drinks" ? t("of %{n} coffees in Coilà", { n: nf(total) }) : t("of %{n} places in Coilà", { n: nf(total) })} /> : null}
       items={items}
       kind={kind}
-      empty={kind === "drinks" ? t("You haven't logged a drink yet.") : t("You haven't checked in anywhere yet.")}
+      empty={kind === "drinks" ? t("You haven't logged a coffee yet.") : t("You haven't checked in anywhere yet.")}
       more={pages.hasNextPage ? <BigButton tone="grey" loading={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()}>{t("Load more")}</BigButton> : null}
     />
   );
@@ -67,7 +67,7 @@ export function LikedList({ kind, mode }: { kind: Kind; mode: "favourite" | "dis
       summary={items.length && total ? <Tally icon={mode === "favourite" ? "heart" : "face-tired"} n={items.length} of={t("of %{total} %{noun}", { total: nf(total), noun })} /> : null}
       items={items}
       kind={kind}
-      empty={t(mode === "favourite" ? (kind === "drinks" ? "No favourite drinks yet. Tap the heart on a drink to save it here." : "No favourite places yet. Tap the heart on a place to add it.") : (kind === "drinks" ? "No drinks marked as 'Not for me' yet. Use that option to keep them out of your suggestions." : "No disliked places. Use “Not for me” on a place to hide it from suggestions."))}
+      empty={t(mode === "favourite" ? (kind === "drinks" ? "No favourite coffees yet. Tap the heart on a coffee to save it here." : "No favourite places yet. Tap the heart on a place to add it.") : (kind === "drinks" ? "No coffees marked as 'Not for me' yet. Use that option to keep them out of your suggestions." : "No disliked places. Use “Not for me” on a place to hide it from suggestions."))}
     />
   );
 }

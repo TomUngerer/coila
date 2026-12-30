@@ -18,7 +18,7 @@ export const send = internalAction({
     await Promise.all(what.phones.map(async (p) => {
       try {
         await sendNotification({ endpoint: p.endpoint, keys: p.keys }, what.payload, {
-          vapidDetails: { subject: "https://boila.app", publicKey, privateKey },
+          vapidDetails: { subject: "https://coila.app", publicKey, privateKey },
           TTL: what.tonight ? 4 * 3600 : 24 * 3600,
           urgency: what.tonight ? "high" : "normal",
           timeout: 10_000,

@@ -6,7 +6,7 @@ import { Wordmark } from "../../../ui/Logo";
 const STEPS = ["/check-in/place", "/check-in/people", "/check-in/drink", "/invite-out"];
 
 /**
- * The check-in steps: on the page colour, a back arrow and the BOILÀ word, as on Today. Back leaves the check-in
+ * The check-in steps: on the page colour, a back arrow and the COILÀ word, as on Today. Back leaves the check-in
  * (the circles move between steps, and take each other's place in the history). The "new type" forms go back as usual.
  */
 export default function DashboardLayout() {

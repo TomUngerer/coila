@@ -11,16 +11,12 @@ export type NumTable =
   | "avatarTypes"
   | "avatars"
   | "friendGroups"
-  | "countries"
   | "drinkTypes"
-  | "drinkSubtypes"
   | "locationTypes"
   | "attributes"
   | "locations"
   | "openingHours"
-  | "happyHours"
   | "drinks"
-  | "wellbeing"
   | "crawls";
 
 export async function nextNum(ctx: MutationCtx, table: NumTable): Promise<number> {

@@ -52,7 +52,7 @@ function Nights({ id, own }: { id: string; own: boolean }) {
       {known ? <UserTotals userId={id} /> : null}
       <CapPile userId={id} own={own} />
       <Favourites userId={id} />
-      {known ? <RecentDays userId={id} own={own} /> : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their nights out.")}</p>}
+      {known ? <RecentDays userId={id} own={own} /> : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their visits.")}</p>}
     </>
   );
 }

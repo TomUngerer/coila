@@ -1,0 +1,3700 @@
+{
+ "source": "© OpenStreetMap contributors, ODbL. Addresses: Base Adresse Nationale and Recherche d'entreprises, Licence Ouverte",
+ "fetched": "2026-12-30",
+ "cafes": [
+  {
+   "osmId": "node/8475740471",
+   "name": "101",
+   "address": "Rue de Rome",
+   "postcode": "13006",
+   "lat": 43.291658,
+   "lng": 5.380603,
+   "type": "Café",
+   "attrs": [
+    "Food",
+    "Takeaway"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "07:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/658342572",
+   "name": "1860 Le palais",
+   "address": "Place Gabriel Peri",
+   "postcode": "13001",
+   "lat": 43.295975,
+   "lng": 5.374873,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/7682985239",
+   "name": "7VB",
+   "address": "9 Rue Caisserie",
+   "postcode": "13002",
+   "lat": 43.297137,
+   "lng": 5.368851,
+   "type": "Café",
+   "attrs": [
+    "Wi-Fi",
+    "Specialty coffee"
+   ],
+   "website": "https://www.7vbcafe.fr/",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "10:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/14182539701",
+   "name": "Art Café",
+   "address": "23 Rue du Chevalier Roze",
+   "postcode": "13002",
+   "lat": 43.298309,
+   "lng": 5.371533,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3540743755",
+   "name": "Au métro gourmand",
+   "postcode": "13015",
+   "lat": 43.320572,
+   "lng": 5.371411,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "06:00",
+     "close": "20:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/4393393890",
+   "name": "Aux 5 Avenues",
+   "address": "105 Avenue Camille Pelletan",
+   "postcode": "13003",
+   "lat": 43.30663,
+   "lng": 5.37338,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13514037501",
+   "name": "Barbotyne",
+   "address": "103 Rue Paradis",
+   "postcode": "13006",
+   "lat": 43.289117,
+   "lng": 5.37869,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://barbotyne.fr",
+   "phone": "+33 9 64 28 16 68",
+   "instagram": "barbotyne.marseille",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "14:00",
+     "close": "21:30"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "11:00",
+     "close": "21:30"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "11:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/6766452801",
+   "name": "Beau rivage",
+   "address": "Quai de Rive-Neuve",
+   "postcode": "13007",
+   "lat": 43.293063,
+   "lng": 5.371003,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9905724618",
+   "name": "Ben Mouture",
+   "address": "34 Rue du Petit Chantier",
+   "postcode": "13007",
+   "lat": 43.290511,
+   "lng": 5.368751,
+   "type": "Roastery",
+   "attrs": [
+    "Wi-Fi",
+    "Specialty coffee",
+    "Roasts its own"
+   ],
+   "phone": "+33 6 58 13 87 69",
+   "instagram": "benmouture",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:00",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/8989818603",
+   "name": "Biohack Salon de thé",
+   "address": "Boulevard Vauban",
+   "postcode": "13006",
+   "lat": 43.284846,
+   "lng": 5.376806,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5122261477",
+   "name": "Black Bird Coffee",
+   "address": "92 Cours Julien",
+   "postcode": "13006",
+   "lat": 43.293127,
+   "lng": 5.383129,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Wi-Fi",
+    "Food",
+    "Takeaway"
+   ],
+   "hours": [
+    {
+     "days": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "10:30",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/8072021975",
+   "name": "Bloomdrops",
+   "address": "2 Rue Briffaut",
+   "postcode": "13005",
+   "lat": 43.294789,
+   "lng": 5.394192,
+   "type": "Tea room",
+   "attrs": [],
+   "website": "https://www.bloomdrops.fr/",
+   "hours": []
+  },
+  {
+   "osmId": "node/4580397396",
+   "name": "Bonino café",
+   "lat": 43.25299,
+   "lng": 5.422789,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12806314001",
+   "name": "Boujou Coffee",
+   "address": "160 Corniche du Président John Fitzgerald Kennedy",
+   "postcode": "13007",
+   "lat": 43.281104,
+   "lng": 5.35164,
+   "type": "Coffee shop",
+   "attrs": [],
+   "instagram": "boujou.coffee",
+   "hours": [
+    {
+     "days": [
+      6,
+      7
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9979364917",
+   "name": "Brûlerie Moka",
+   "address": "36 Boulevard Eugène Pierre",
+   "postcode": "13005",
+   "lat": 43.296994,
+   "lng": 5.390463,
+   "type": "Roastery",
+   "attrs": [
+    "Terrace",
+    "Specialty coffee"
+   ],
+   "website": "https://brulerie-moka.com/",
+   "phone": "+33 4 65 95 05 70",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:30",
+     "close": "17:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "09:00",
+     "close": "14:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9385586517",
+   "name": "Ca Phê S",
+   "address": "35 Rue Sainte",
+   "postcode": "13001",
+   "lat": 43.292414,
+   "lng": 5.375194,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Wi-Fi",
+    "Food"
+   ],
+   "phone": "+33972531317",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:30",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "09:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/2019893911",
+   "name": "Café Baille",
+   "address": "Boulevard Baille",
+   "postcode": "13006",
+   "lat": 43.286729,
+   "lng": 5.386094,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11373110169",
+   "name": "Café Bikini",
+   "address": "10 Rue des Catalans",
+   "postcode": "13007",
+   "lat": 43.291086,
+   "lng": 5.356021,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2368671374",
+   "name": "Café Borély",
+   "postcode": "13008",
+   "lat": 43.257186,
+   "lng": 5.382538,
+   "type": "Café",
+   "attrs": [
+    "Wheelchair access"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/11217784538",
+   "name": "Café cantine",
+   "address": "17 Place Joseph Étienne",
+   "postcode": "13007",
+   "lat": 43.288934,
+   "lng": 5.36672,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9054265546",
+   "name": "Cafe D'Alger",
+   "address": "1 Rue Loubon",
+   "postcode": "13003",
+   "lat": 43.311361,
+   "lng": 5.378086,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3594277007",
+   "name": "Café de France",
+   "address": "1 Boulevard Maurice Bourdet",
+   "postcode": "13001",
+   "lat": 43.302108,
+   "lng": 5.379471,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2810647830",
+   "name": "Café de la Banque",
+   "address": "24 Boulevard Paul Peytral",
+   "postcode": "13006",
+   "lat": 43.29023,
+   "lng": 5.378653,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/9082339645",
+   "name": "Café de la Gare",
+   "address": "54 Avenue de Saint Antoine",
+   "postcode": "13015",
+   "lat": 43.368953,
+   "lng": 5.356617,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "way/159902104",
+   "name": "Café de la Gare",
+   "address": "77 Avenue de Saint Antoine",
+   "postcode": "13015",
+   "lat": 43.370376,
+   "lng": 5.356568,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5609697217",
+   "name": "Café de la Paix",
+   "address": "Rue Francis de Pressensé",
+   "postcode": "13001",
+   "lat": 43.300889,
+   "lng": 5.376651,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/2014136652",
+   "name": "Café de la Pointe",
+   "address": "Avenue de Montredon",
+   "postcode": "13008",
+   "lat": 43.244014,
+   "lng": 5.371344,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2259960341",
+   "name": "Café de la République",
+   "address": "Rue de l'Évêché",
+   "postcode": "13002",
+   "lat": 43.303834,
+   "lng": 5.367714,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12667389496",
+   "name": "Café des femmes",
+   "lat": 43.370123,
+   "lng": 5.350572,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5188583892",
+   "name": "Café du Coin",
+   "address": "Avenue Florian",
+   "postcode": "13010",
+   "lat": 43.281697,
+   "lng": 5.42767,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3634375261",
+   "name": "Café du Littoral",
+   "lat": 43.364014,
+   "lng": 5.350202,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/6031903502",
+   "name": "Café du théâtre",
+   "address": "Rue de l'Évêché",
+   "postcode": "13002",
+   "lat": 43.2978,
+   "lng": 5.365755,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12330295476",
+   "name": "Café Flammarion",
+   "address": "Boulevard Camille Flammarion",
+   "postcode": "13004",
+   "lat": 43.308018,
+   "lng": 5.396093,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3636748080",
+   "name": "Café Hôtel Edmond",
+   "address": "31 rue Dragon",
+   "postcode": "13006",
+   "lat": 43.288173,
+   "lng": 5.380439,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://www.hoteledmondrostand.com/",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "07:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9670223917",
+   "name": "Café Joyeux",
+   "address": "Place du Général de Gaulle",
+   "postcode": "13001",
+   "lat": 43.29454,
+   "lng": 5.375643,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Takeaway"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/2041086086",
+   "name": "Café La Muse",
+   "address": "Rue de Lodi",
+   "postcode": "13006",
+   "lat": 43.291398,
+   "lng": 5.384881,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "08:00",
+     "close": "01:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9266400467",
+   "name": "Café Lauca / La boutchica",
+   "address": "Rue Grignan",
+   "postcode": "13001",
+   "lat": 43.29169,
+   "lng": 5.374775,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Specialty coffee"
+   ],
+   "website": "cafelauca.fr",
+   "phone": "+337 67 30 86 67",
+   "hours": []
+  },
+  {
+   "osmId": "node/13891670273",
+   "name": "Café le Major",
+   "address": "55 Boulevard des Dames",
+   "postcode": "13002",
+   "lat": 43.302992,
+   "lng": 5.366304,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4713564946",
+   "name": "Café le Massy",
+   "address": "25 Boulevard Dugommier",
+   "postcode": "13001",
+   "lat": 43.298736,
+   "lng": 5.380723,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2511318240",
+   "name": "Café Le numéro 10",
+   "address": "Rue du Marche des Capucins",
+   "postcode": "13001",
+   "lat": 43.296283,
+   "lng": 5.380066,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3756217303",
+   "name": "Café Les Fabrettes",
+   "address": "Avenue de Saint-Antoine",
+   "postcode": "13015",
+   "lat": 43.380021,
+   "lng": 5.357468,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14000607505",
+   "name": "Café Lulli",
+   "address": "18 Rue Haxo",
+   "postcode": "13001",
+   "lat": 43.293834,
+   "lng": 5.377131,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://www.lulli-sur-la-toile.com/toutes-nos-boutiques-mode/le-cafe-lulli-marseille",
+   "hours": []
+  },
+  {
+   "osmId": "node/14455205966",
+   "name": "Café Meinado",
+   "address": "6 Place du Lycée",
+   "postcode": "13001",
+   "lat": 43.296925,
+   "lng": 5.382373,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/9054265537",
+   "name": "Café National",
+   "address": "Boulevard National",
+   "postcode": "13003",
+   "lat": 43.31161,
+   "lng": 5.377733,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5119639615",
+   "name": "Café noir",
+   "address": "Rue Jean-Pierre Moustier",
+   "postcode": "13001",
+   "lat": 43.294036,
+   "lng": 5.379757,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/2511318284",
+   "name": "Café Prinder",
+   "address": "1 Rue du Marche des Capucins",
+   "postcode": "13001",
+   "lat": 43.296577,
+   "lng": 5.379659,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/6031903349",
+   "name": "Café Sole",
+   "address": "Place de Lenche",
+   "postcode": "13002",
+   "lat": 43.297598,
+   "lng": 5.365904,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "08:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5428983524",
+   "name": "Café Square Louise Michel",
+   "address": "Rue Francis de Pressensé",
+   "postcode": "13001",
+   "lat": 43.300952,
+   "lng": 5.377883,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/12996890109",
+   "name": "Café Zitoune",
+   "address": "Rue Mazagran",
+   "postcode": "13001",
+   "lat": 43.297346,
+   "lng": 5.383451,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4535326289",
+   "name": "Café-galerie Nucleus",
+   "address": "Rue du Docteur Jean Fiolle",
+   "postcode": "13006",
+   "lat": 43.284488,
+   "lng": 5.381158,
+   "type": "Café",
+   "attrs": [],
+   "website": "http://www.nucleus-asso.fr",
+   "hours": []
+  },
+  {
+   "osmId": "node/5541113893",
+   "name": "Cafétéria Babor",
+   "address": "Rue Francis de Pressensé",
+   "postcode": "13001",
+   "lat": 43.300733,
+   "lng": 5.375766,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "way/1166185635",
+   "name": "Caffè San Carlo",
+   "postcode": "13003",
+   "lat": 43.303626,
+   "lng": 5.379117,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13270040301",
+   "name": "Caravane Café",
+   "address": "Boulevard Roger Chieusse",
+   "postcode": "13016",
+   "lat": 43.362134,
+   "lng": 5.315065,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11379953370",
+   "name": "Carry Aum",
+   "address": "2 Rue Sainte-Famille",
+   "postcode": "13008",
+   "lat": 43.278046,
+   "lng": 5.392832,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      5
+     ],
+     "open": "10:00",
+     "close": "15:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12959391302",
+   "name": "Cécile",
+   "address": "16 Rue Désiré Pelaprat",
+   "postcode": "13008",
+   "lat": 43.215212,
+   "lng": 5.346472,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/13413267901",
+   "name": "Chez Adele",
+   "address": "16 Rue Saint-Sébastien",
+   "postcode": "13006",
+   "lat": 43.285668,
+   "lng": 5.382328,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "instagram": "chezadele_cafe",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/1594633518",
+   "name": "Chez Axel",
+   "address": "122 Avenue des Chartreux",
+   "postcode": "13004",
+   "lat": 43.306699,
+   "lng": 5.399793,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/10942365005",
+   "name": "Coffeat",
+   "address": "9 Avenue de Saint Antoine",
+   "lat": 43.363573,
+   "lng": 5.347161,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/6570625348",
+   "name": "Coffee Time",
+   "address": "Rue Colbert",
+   "postcode": "13001",
+   "lat": 43.298999,
+   "lng": 5.375857,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Takeaway"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/12590483601",
+   "name": "Coffee&Bakery",
+   "address": "Passage des Folies Bergères",
+   "postcode": "13002",
+   "lat": 43.300001,
+   "lng": 5.370512,
+   "type": "Coffee shop",
+   "attrs": [],
+   "instagram": "coffeeandbakery.marseille",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5265778668",
+   "name": "Columbus Café & Co",
+   "address": "Route de la Sablière, centre commercial Géant Casino",
+   "postcode": "13011",
+   "lat": 43.294993,
+   "lng": 5.477631,
+   "type": "Coffee shop",
+   "attrs": [
+    "Takeaway"
+   ],
+   "website": "https://www.columbuscafe.com/boutique/marseillegeant-casino-la-valentine/",
+   "phone": "+33 4 91 89 01 73",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "20:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/8195328199",
+   "name": "Columbus Café & Co",
+   "lat": 43.278648,
+   "lng": 5.424813,
+   "type": "Coffee shop",
+   "attrs": [
+    "Takeaway"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/11768935369",
+   "name": "Compose",
+   "address": "Boulevard Notre-Dame",
+   "postcode": "13006",
+   "lat": 43.290253,
+   "lng": 5.372301,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "21:30"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:30",
+     "close": "16:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5600546124",
+   "name": "Coogee",
+   "address": "100 Boulevard Baille",
+   "postcode": "13005",
+   "lat": 43.287642,
+   "lng": 5.390745,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "16:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "10:00",
+     "close": "15:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12314146473",
+   "name": "Corto",
+   "postcode": "13008",
+   "lat": 43.279487,
+   "lng": 5.387175,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:00",
+     "close": "14:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/10025390923",
+   "name": "Cotti Coffee",
+   "address": "192 Rue de Rome",
+   "postcode": "13006",
+   "lat": 43.286829,
+   "lng": 5.383084,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4184108589",
+   "name": "Cup of Tea",
+   "address": "Rue Caisserie",
+   "postcode": "13002",
+   "lat": 43.297326,
+   "lng": 5.369155,
+   "type": "Tea room",
+   "attrs": [
+    "Terrace",
+    "Air conditioning"
+   ],
+   "phone": "+33 4 91 90 84 02",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      5,
+      6,
+      7
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9922494195",
+   "name": "Daily Cat",
+   "address": "Place Saint-Eugène",
+   "postcode": "13007",
+   "lat": 43.284506,
+   "lng": 5.358469,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9668050903",
+   "name": "Damascus",
+   "address": "104 Rue Paradis",
+   "postcode": "13006",
+   "lat": 43.289017,
+   "lng": 5.378564,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "10:30",
+     "close": "18:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5041268922",
+   "name": "Damdy's",
+   "address": "31 Rue de la Loge / Carriera de la Lòtja",
+   "postcode": "13002",
+   "lat": 43.296018,
+   "lng": 5.367337,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "website": "http://www.damdys.fr",
+   "phone": "+33 7 61 00 56 45",
+   "hours": []
+  },
+  {
+   "osmId": "node/14380295201",
+   "name": "De bon'heur",
+   "address": "206 Boulevard Baille",
+   "postcode": "13008",
+   "lat": 43.2891,
+   "lng": 5.396125,
+   "type": "Coffee shop",
+   "attrs": [
+    "Food"
+   ],
+   "instagram": "debonheur_cafe",
+   "hours": []
+  },
+  {
+   "osmId": "node/12788919201",
+   "name": "Deïa Coffee & Kitchen",
+   "address": "Rue Molière",
+   "postcode": "13001",
+   "lat": 43.293786,
+   "lng": 5.376049,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/10896341036",
+   "name": "Dutch Café",
+   "postcode": "13002",
+   "lat": 43.299328,
+   "lng": 5.368061,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11513710469",
+   "name": "Éclectique - le jardin",
+   "address": "95 Boulevard Longchamp",
+   "postcode": "13001",
+   "lat": 43.302725,
+   "lng": 5.390908,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://eclectique-le-jardin.com/fr",
+   "phone": "06 47 35 89 37;+33771642836",
+   "instagram": "eclectique_le_jardin",
+   "hours": [
+    {
+     "days": [
+      6,
+      7
+     ],
+     "open": "12:30",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "10:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/6060022981",
+   "name": "ego",
+   "address": "73 Cours Julien",
+   "postcode": "13006",
+   "lat": 43.293141,
+   "lng": 5.383871,
+   "type": "Tea room",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9054265543",
+   "name": "El Marhala",
+   "address": "Boulevard National",
+   "postcode": "13003",
+   "lat": 43.311457,
+   "lng": 5.377927,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4627151989",
+   "name": "El Rincon Argentino",
+   "address": "25 Rue des Bergers",
+   "postcode": "13006",
+   "lat": 43.291404,
+   "lng": 5.38459,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "12:00",
+     "close": "14:30"
+    },
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "19:00",
+     "close": "22:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12692711395",
+   "name": "Emilie and the cool kids",
+   "postcode": "13002",
+   "lat": 43.306737,
+   "lng": 5.365274,
+   "type": "Café",
+   "attrs": [
+    "Wheelchair access"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/5139621769",
+   "name": "Equinoxe",
+   "lat": 43.248898,
+   "lng": 5.417376,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/9073757972",
+   "name": "Essence",
+   "address": "Boulevard Notre-Dame",
+   "postcode": "13006",
+   "lat": 43.288731,
+   "lng": 5.37299,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11932543643",
+   "name": "Flashback",
+   "address": "Rue de Beausset",
+   "postcode": "13001",
+   "lat": 43.29664,
+   "lng": 5.374321,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14455200749",
+   "name": "FLOR Café Céramique",
+   "address": "Rue Saint-Savournin",
+   "postcode": "13005",
+   "lat": 43.297591,
+   "lng": 5.387585,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4498776298",
+   "name": "Gargantu'Art",
+   "lat": 43.229234,
+   "lng": 5.435375,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "way/352447634",
+   "name": "Go Johnny Go",
+   "lat": 43.30286,
+   "lng": 5.380422,
+   "type": "Café",
+   "attrs": [
+    "Wheelchair access"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "04:40",
+     "close": "19:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12666641762",
+   "name": "Gold cafe",
+   "address": "Avenue de Saint-Antoine",
+   "postcode": "13015",
+   "lat": 43.369959,
+   "lng": 5.356176,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4535626297",
+   "name": "Green Bear Coffee",
+   "address": "22 Boulevard Paul Peytral",
+   "postcode": "13006",
+   "lat": 43.290213,
+   "lng": 5.378767,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Wi-Fi",
+    "Food",
+    "Pastries"
+   ],
+   "website": "https://greenbearcoffee.com/",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12240823701",
+   "name": "Grigne Café",
+   "address": "109 Boulevard Notre-Dame",
+   "postcode": "13006",
+   "lat": 43.284813,
+   "lng": 5.374936,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4
+     ],
+     "open": "08:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      5
+     ],
+     "open": "08:00",
+     "close": "18:30"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:00",
+     "close": "15:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/3636748077",
+   "name": "Grumpy Cakes",
+   "address": "Rue Corneille",
+   "postcode": "13001",
+   "lat": 43.293363,
+   "lng": 5.375452,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/8601906883",
+   "name": "Happy Days",
+   "postcode": "13012",
+   "lat": 43.299523,
+   "lng": 5.440186,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13162999564",
+   "name": "Hausmann Café",
+   "address": "Rue de la République",
+   "postcode": "13002",
+   "lat": 43.30358,
+   "lng": 5.367978,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "way/154569860",
+   "name": "Henry Blanc",
+   "lat": 43.278539,
+   "lng": 5.409098,
+   "type": "Roastery",
+   "attrs": [
+    "Roasts its own"
+   ],
+   "website": "http://www.henry-blanc.com/",
+   "hours": []
+  },
+  {
+   "osmId": "node/14270298167",
+   "name": "Inae Café",
+   "address": "136 Rue de Rome",
+   "postcode": "13006",
+   "lat": 43.288881,
+   "lng": 5.381934,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4374349489",
+   "name": "Italia Cafe",
+   "address": "14 Place Félix Baret",
+   "postcode": "13006",
+   "lat": 43.290998,
+   "lng": 5.379342,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "06:30",
+     "close": "20:15"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13607569001",
+   "name": "Josie",
+   "address": "56 Rue de Bruys",
+   "postcode": "13005",
+   "lat": 43.293844,
+   "lng": 5.388829,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "17:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "10:00",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/14213889572",
+   "name": "Kalá",
+   "address": "22 Rue Consolat",
+   "postcode": "13001",
+   "lat": 43.299709,
+   "lng": 5.386498,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "18:30"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/3807170691",
+   "name": "karma",
+   "address": "Rue Longue des Capucins",
+   "postcode": "13001",
+   "lat": 43.295914,
+   "lng": 5.37943,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/5183645893",
+   "name": "Kawaa",
+   "address": "Rue de la République",
+   "postcode": "13001",
+   "lat": 43.298871,
+   "lng": 5.372247,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "open": "08:00",
+     "close": "22:00"
+    },
+    {
+     "days": [
+      1,
+      2
+     ],
+     "open": "08:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13536340501",
+   "name": "Kess'Café",
+   "address": "23 Boulevard des Dames",
+   "postcode": "13002",
+   "lat": 43.302117,
+   "lng": 5.37054,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3756217305",
+   "name": "Konya Salon de thé",
+   "address": "169 Chemin de Mimet",
+   "postcode": "13015",
+   "lat": 43.381007,
+   "lng": 5.357793,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1933757432",
+   "name": "Krisbikaju",
+   "address": "Boulevard Chave",
+   "postcode": "13005",
+   "lat": 43.295134,
+   "lng": 5.391112,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13464790801",
+   "name": "krm",
+   "address": "12 Rue Rouget de Lisle",
+   "postcode": "13001",
+   "lat": 43.295421,
+   "lng": 5.37765,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "instagram": "krm.marseille",
+   "hours": []
+  },
+  {
+   "osmId": "node/6862377677",
+   "name": "L'Artistic Café",
+   "address": "4 Cours Joseph Thierry",
+   "postcode": "13001",
+   "lat": 43.299827,
+   "lng": 5.385678,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3636748078",
+   "name": "L'Artistique",
+   "address": "Rue Corneille",
+   "postcode": "13001",
+   "lat": 43.293313,
+   "lng": 5.375495,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/4973332221",
+   "name": "L'ascenseur",
+   "address": "Rue Jules Moulet",
+   "postcode": "13006",
+   "lat": 43.28677,
+   "lng": 5.373304,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2368671376",
+   "name": "L'écomotive",
+   "address": "2 Place des Marseillaises",
+   "postcode": "13001",
+   "lat": 43.301372,
+   "lng": 5.380782,
+   "type": "Café",
+   "attrs": [
+    "Wi-Fi"
+   ],
+   "website": "https://www.instagram.com/cafelecomotive",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      6,
+      7
+     ],
+     "open": "09:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9683194821",
+   "name": "L'Effet Mer",
+   "lat": 43.278874,
+   "lng": 5.303422,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2115086366",
+   "name": "La Bakery By Deïa",
+   "address": "5 Rue Saint-Saëns",
+   "postcode": "13001",
+   "lat": 43.293935,
+   "lng": 5.376128,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "website": "https://www.facebook.com/deiacoffeekitchen/",
+   "phone": "+33 9 82 41 16 33",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "09:00",
+     "close": "16:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5890723098",
+   "name": "La bohème",
+   "address": "Cours Julien",
+   "postcode": "13006",
+   "lat": 43.293916,
+   "lng": 5.38358,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12806276222",
+   "name": "La Cantine",
+   "address": "Place Jean Jaurès",
+   "postcode": "13001",
+   "lat": 43.296065,
+   "lng": 5.386308,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/997670284",
+   "name": "La Cantine du Boulanger",
+   "address": "Cours Jean Ballard",
+   "postcode": "13001",
+   "lat": 43.293471,
+   "lng": 5.374618,
+   "type": "Café",
+   "attrs": [
+    "Food",
+    "Pastries"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/14214595908",
+   "name": "La Mûrisserie",
+   "address": "44 Cours Julien",
+   "postcode": "13006",
+   "lat": 43.294764,
+   "lng": 5.38278,
+   "type": "Café",
+   "attrs": [
+    "Wi-Fi",
+    "Air conditioning"
+   ],
+   "website": "https://lamurisserie.fr/",
+   "hours": []
+  },
+  {
+   "osmId": "node/11494722628",
+   "name": "La Pépite",
+   "address": "Rue Sainte",
+   "postcode": "13007",
+   "lat": 43.290885,
+   "lng": 5.367181,
+   "type": "Café",
+   "attrs": [
+    "Takeaway",
+    "Pastries"
+   ],
+   "website": "https://www.labolapepite.com/",
+   "phone": "+33 9 81 94 48 09",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "10:30",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11502889647",
+   "name": "La Pépite",
+   "address": "Place Daviel",
+   "postcode": "13002",
+   "lat": 43.297855,
+   "lng": 5.369495,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Takeaway",
+    "Pastries",
+    "Air conditioning"
+   ],
+   "website": "https://www.labolapepite.com/",
+   "phone": "+33 9 51 35 44 96",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      1,
+      7
+     ],
+     "open": "10:30",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/3647443696",
+   "name": "La Poz Gourmande",
+   "address": "3 Rue Desiree Clary",
+   "postcode": "13003",
+   "lat": 43.30955,
+   "lng": 5.373126,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3558472769",
+   "name": "La Réale",
+   "address": "Montée Ludovic Henri Monnier",
+   "postcode": "13001",
+   "lat": 43.292229,
+   "lng": 5.372138,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/1933755839",
+   "name": "La Rêveuse",
+   "address": "Boulevard Chave",
+   "postcode": "13005",
+   "lat": 43.295206,
+   "lng": 5.392302,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:30",
+     "close": "20:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/1846539363",
+   "name": "La Royale",
+   "address": "Boulevard Baille",
+   "postcode": "13006",
+   "lat": 43.286592,
+   "lng": 5.385609,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2014136656",
+   "name": "La Strada",
+   "address": "Avenue de Montredon",
+   "postcode": "13008",
+   "lat": 43.243057,
+   "lng": 5.369956,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "phone": "+33 4 91 66 45 71",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "06:00",
+     "close": "23:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/8302313952",
+   "name": "La Tisserie - Cafés de Spécialité",
+   "address": "Rue d'Endoume",
+   "postcode": "13007",
+   "lat": 43.286494,
+   "lng": 5.363195,
+   "type": "Coffee shop",
+   "attrs": [
+    "Specialty coffee"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "13:00"
+    },
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "15:00",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:00",
+     "close": "13:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "15:00",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "09:00",
+     "close": "13:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13343065901",
+   "name": "lala café",
+   "address": "10-12 Rue des Trois Rois",
+   "postcode": "13006",
+   "lat": 43.29428,
+   "lng": 5.384578,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://www.instagram.com/lalacafemarseille",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:00",
+     "close": "18:30"
+    },
+    {
+     "days": [
+      1,
+      7
+     ],
+     "open": "10:00",
+     "close": "18:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11231372981",
+   "name": "Le Bergerac",
+   "address": "131 Rue d'Endoume",
+   "postcode": "13007",
+   "lat": 43.286189,
+   "lng": 5.36307,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/1871283589",
+   "name": "Le Bistroquet",
+   "address": "71 Boulevard Eugene Pierre",
+   "postcode": "13005",
+   "lat": 43.295911,
+   "lng": 5.390931,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14508999504",
+   "name": "Le café des minots",
+   "address": "Boulevard de la Libération - Général de Monsabert",
+   "postcode": "13001",
+   "lat": 43.299928,
+   "lng": 5.387611,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:45",
+     "close": "17:45"
+    }
+   ]
+  },
+  {
+   "osmId": "node/2016402299",
+   "name": "Le café en bois",
+   "address": "Rue Fontange",
+   "postcode": "13006",
+   "lat": 43.292581,
+   "lng": 5.385277,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://cafeenbois.eatbu.com/",
+   "hours": []
+  },
+  {
+   "osmId": "node/4172951382",
+   "name": "Le Carré d'As",
+   "address": "Avenue de Toulon",
+   "postcode": "13010",
+   "lat": 43.284738,
+   "lng": 5.394874,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11511158169",
+   "name": "Le Chips",
+   "address": "30 Boulevard Georges Clemenceau",
+   "postcode": "13004",
+   "lat": 43.29994,
+   "lng": 5.397539,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/5385592853",
+   "name": "Le Comptoir 31",
+   "address": "Place Jean Jaurès",
+   "postcode": "13005",
+   "lat": 43.295186,
+   "lng": 5.387351,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      3,
+      5,
+      7
+     ],
+     "open": "14:00",
+     "close": "01:00"
+    },
+    {
+     "days": [
+      2,
+      4,
+      6
+     ],
+     "open": "06:30",
+     "close": "01:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/6505663623",
+   "name": "Le Continental",
+   "address": "Rue Kléber",
+   "postcode": "13003",
+   "lat": 43.306507,
+   "lng": 5.374126,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/7829025635",
+   "name": "Le Flash",
+   "address": "2 Rue Granoux",
+   "postcode": "13004",
+   "lat": 43.298618,
+   "lng": 5.397667,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1982739668",
+   "name": "Le Flint",
+   "address": "Avenue de la Pointe Rouge",
+   "postcode": "13008",
+   "lat": 43.248461,
+   "lng": 5.375268,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4713564665",
+   "name": "Le Gardian",
+   "address": "Boulevard Dugommier",
+   "postcode": "13001",
+   "lat": 43.298409,
+   "lng": 5.380758,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/6934829785",
+   "name": "Le Grand Cafe",
+   "address": "Avenue du Prado",
+   "postcode": "13006",
+   "lat": 43.285343,
+   "lng": 5.384498,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2028106643",
+   "name": "Le Jean Jaurès",
+   "address": "40 Place Jean Jaurès",
+   "postcode": "13001",
+   "lat": 43.294583,
+   "lng": 5.385549,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Food"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/11825159269",
+   "name": "Le K",
+   "address": "23 Rue du Panier",
+   "postcode": "13002",
+   "lat": 43.299284,
+   "lng": 5.36843,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2016443150",
+   "name": "Le Laetitia",
+   "address": "Boulevard de la Liberté",
+   "postcode": "13001",
+   "lat": 43.300987,
+   "lng": 5.383453,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5815425635",
+   "name": "Le Latin",
+   "postcode": "13006",
+   "lat": 43.287059,
+   "lng": 5.379224,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11768934870",
+   "name": "Le Marigny",
+   "address": "Boulevard Notre-Dame",
+   "postcode": "13006",
+   "lat": 43.290252,
+   "lng": 5.372623,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5584615721",
+   "name": "Le Mirage",
+   "address": "Cours Lieutaud",
+   "postcode": "13006",
+   "lat": 43.295647,
+   "lng": 5.381783,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "08:00",
+     "close": "02:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/2352033227",
+   "name": "Le Môle - Café",
+   "postcode": "13002",
+   "lat": 43.295412,
+   "lng": 5.36162,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/2924809736",
+   "name": "Le Nautile",
+   "postcode": "13013",
+   "lat": 43.325308,
+   "lng": 5.42464,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/6027212008",
+   "name": "Le Notre Dame",
+   "address": "Boulevard Notre-Dame",
+   "postcode": "13006",
+   "lat": 43.287,
+   "lng": 5.373989,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2024973912",
+   "name": "Le Nouryad",
+   "address": "5 Boulevard Théodore Thurner",
+   "postcode": "13006",
+   "lat": 43.292578,
+   "lng": 5.383452,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2241170387",
+   "name": "Le Panier Marseillais",
+   "address": "Rue des Pistoles",
+   "postcode": "13002",
+   "lat": 43.299775,
+   "lng": 5.368066,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1871316006",
+   "name": "Le Paoli",
+   "address": "Boulevard Eugène Pierre",
+   "postcode": "13005",
+   "lat": 43.296429,
+   "lng": 5.390885,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "06:30",
+     "close": "21:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5411678412",
+   "name": "Le Perrin",
+   "address": "1 Cours Saint-Louis",
+   "postcode": "13001",
+   "lat": 43.296265,
+   "lng": 5.378184,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/10731723005",
+   "name": "Le Petit Café",
+   "address": "2 Place de la Corderie Henri Bergasse",
+   "postcode": "13006",
+   "lat": 43.291035,
+   "lng": 5.371944,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      7
+     ],
+     "open": "07:00",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      5
+     ],
+     "open": "07:00",
+     "close": "14:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/14356954301",
+   "name": "Le Petit Noir",
+   "address": "280 Boulevard Michelet",
+   "postcode": "13008",
+   "lat": 43.261659,
+   "lng": 5.395295,
+   "type": "Coffee shop",
+   "attrs": [],
+   "website": "https://www.cafe-lepetitnoir.fr",
+   "phone": "+33 9 86 77 71 01",
+   "hours": []
+  },
+  {
+   "osmId": "node/9711762658",
+   "name": "Le Petit Perrin",
+   "address": "143 Rue Pierre Doize",
+   "postcode": "13010",
+   "lat": 43.275949,
+   "lng": 5.426483,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/3768685633",
+   "name": "Le Plan 1.2.3",
+   "address": "123 La Canebière",
+   "postcode": "13001",
+   "lat": 43.298535,
+   "lng": 5.382831,
+   "type": "Café",
+   "attrs": [],
+   "instagram": "leplan1.2.3",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:00",
+     "close": "23:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13137126933",
+   "name": "Le Prado courses",
+   "address": "Avenue du Prado",
+   "postcode": "13006",
+   "lat": 43.284385,
+   "lng": 5.385043,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2024973913",
+   "name": "Le Rallye",
+   "address": "Cours Lieutaud",
+   "postcode": "13006",
+   "lat": 43.290994,
+   "lng": 5.383003,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      5
+     ],
+     "open": "07:00",
+     "close": "19:30"
+    },
+    {
+     "days": [
+      3,
+      4,
+      6
+     ],
+     "open": "08:00",
+     "close": "19:30"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "08:00",
+     "close": "12:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/627616770",
+   "name": "Le Royale",
+   "address": "Avenue du Merlan",
+   "postcode": "13014",
+   "lat": 43.338973,
+   "lng": 5.407836,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1822939013",
+   "name": "Le Saint-Eugène",
+   "address": "6 Place Saint Eugene",
+   "postcode": "13007",
+   "lat": 43.284512,
+   "lng": 5.358297,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9846519244",
+   "name": "Le Salengro",
+   "address": "264 Avenue Roger Salengro",
+   "postcode": "13015",
+   "lat": 43.322395,
+   "lng": 5.367894,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1354779048",
+   "name": "Le Skating",
+   "postcode": "13008",
+   "lat": 43.261682,
+   "lng": 5.378911,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13871079415",
+   "name": "Le St. Bazile",
+   "address": "Rue Saint-Bazile",
+   "postcode": "13001",
+   "lat": 43.300063,
+   "lng": 5.383248,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/9057078487",
+   "name": "Le Tassili",
+   "address": "4 Rue Jean Cristofol",
+   "postcode": "13003",
+   "lat": 43.309825,
+   "lng": 5.379786,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14510676920",
+   "name": "Les comptoirs d’Athènes",
+   "address": "Boulevard d'Athènes",
+   "postcode": "13001",
+   "lat": 43.301253,
+   "lng": 5.3808,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1640858762",
+   "name": "Les Danaïdes",
+   "address": "Square Stalingrad",
+   "postcode": "13001",
+   "lat": 43.29966,
+   "lng": 5.385723,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12864950101",
+   "name": "Les Délices d'Anis",
+   "address": "Rue Bussy l'Indien",
+   "postcode": "13006",
+   "lat": 43.293253,
+   "lng": 5.384141,
+   "type": "Coffee shop",
+   "attrs": [
+    "Food",
+    "Pastries"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/3448681480",
+   "name": "Les Demoiselles du Cinq",
+   "address": "Rue de l'Arc",
+   "postcode": "13001",
+   "lat": 43.294465,
+   "lng": 5.380009,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/8601906909",
+   "name": "Les Favoris",
+   "address": "Allée de la Grande Bastide Cazaulx",
+   "postcode": "13012",
+   "lat": 43.299331,
+   "lng": 5.437007,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/8989853723",
+   "name": "Les Gourmandines du Prado",
+   "address": "Avenue du Prado",
+   "postcode": "13006",
+   "lat": 43.284815,
+   "lng": 5.383974,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4901242306",
+   "name": "Les Routiers",
+   "address": "Avenue de Saint-Louis",
+   "postcode": "13015",
+   "lat": 43.349429,
+   "lng": 5.358726,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2039908823",
+   "name": "Levon",
+   "address": "12 Rue Saint-Ferréol",
+   "postcode": "13001",
+   "lat": 43.295603,
+   "lng": 5.377006,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/13667924001",
+   "name": "Little Coffee",
+   "address": "2 Rue Capitaine Dessemond",
+   "postcode": "13007",
+   "lat": 43.288619,
+   "lng": 5.358373,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/10968685754",
+   "name": "Little Pôz",
+   "address": "Place Edmond Audran",
+   "postcode": "13004",
+   "lat": 43.309186,
+   "lng": 5.401912,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14302752901",
+   "name": "Livresse du Goût",
+   "address": "Rue Bussy l'Indien",
+   "postcode": "13006",
+   "lat": 43.293413,
+   "lng": 5.384938,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/5552062259",
+   "name": "Maison Charlie",
+   "address": "Rue Caisserie",
+   "postcode": "13002",
+   "lat": 43.296952,
+   "lng": 5.367396,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace"
+   ],
+   "website": "https://maisoncharlie.fr",
+   "phone": "+33 4 91 52 44 82",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13162985093",
+   "name": "Mama Nelly Bistro",
+   "address": "Rue de la République",
+   "postcode": "13002",
+   "lat": 43.302927,
+   "lng": 5.368491,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "way/67717790",
+   "name": "Manufactory",
+   "address": "4bis Rue du Lacydon",
+   "postcode": "13002",
+   "lat": 43.296936,
+   "lng": 5.369194,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Wi-Fi",
+    "Food"
+   ],
+   "phone": "+33604530125",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "08:00",
+     "close": "22:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9925152614",
+   "name": "Massilia",
+   "address": "Rue Saint-Antoine",
+   "postcode": "13002",
+   "lat": 43.299596,
+   "lng": 5.369483,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/9929575740",
+   "name": "Medellin",
+   "address": "18 Rue Saint-Michel",
+   "postcode": "13006",
+   "lat": 43.293527,
+   "lng": 5.385679,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2365950578",
+   "name": "MICHEL",
+   "postcode": "13002",
+   "lat": 43.296827,
+   "lng": 5.360662,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "07:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13566022301",
+   "name": "Mo:stera",
+   "address": "84 Rue de Lodi",
+   "postcode": "13006",
+   "lat": 43.288125,
+   "lng": 5.3881,
+   "type": "Coffee shop",
+   "attrs": [
+    "Wi-Fi"
+   ],
+   "website": "https://bio.site/mostera",
+   "instagram": "mostera.conceptstore",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:30",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/10017557033",
+   "name": "Mon Café",
+   "address": "10 Place Jean Jaurès",
+   "postcode": "13001",
+   "lat": 43.296152,
+   "lng": 5.386347,
+   "type": "Café",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      7
+     ],
+     "open": "09:00",
+     "close": "00:00"
+    },
+    {
+     "days": [
+      5,
+      6
+     ],
+     "open": "09:00",
+     "close": "02:00"
+    },
+    {
+     "days": [
+      1
+     ],
+     "open": "18:00",
+     "close": "00:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/14473151918",
+   "name": "Mr Charles - cantine marseillaise",
+   "address": "Cours Pierre Puget",
+   "postcode": "13006",
+   "lat": 43.290641,
+   "lng": 5.377461,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "15:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/6957100734",
+   "name": "Noailles",
+   "address": "Avenue du Prado",
+   "postcode": "13006",
+   "lat": 43.285139,
+   "lng": 5.384613,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1
+     ],
+     "open": "09:30",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:15",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/2645432610",
+   "name": "O' Café Sucré",
+   "address": "Rue de Lyon",
+   "postcode": "13015",
+   "lat": 43.335423,
+   "lng": 5.363271,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14099097506",
+   "name": "O'Café",
+   "postcode": "13013",
+   "lat": 43.329809,
+   "lng": 5.427227,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1102602125",
+   "name": "O'Nuage d'Orient",
+   "address": "Rue Saint-Pierre",
+   "postcode": "13005",
+   "lat": 43.293874,
+   "lng": 5.387162,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2511318305",
+   "name": "Pâtisserie orientale / café le Rif",
+   "address": "7 Place du Marché des Capucins",
+   "postcode": "13001",
+   "lat": 43.296579,
+   "lng": 5.380064,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/9976606402",
+   "name": "Pétrin Couchette",
+   "address": "Cours Saint-Louis",
+   "postcode": "13001",
+   "lat": 43.295821,
+   "lng": 5.378471,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Pastries",
+    "Specialty coffee"
+   ],
+   "website": "https://www.petrincouchette.com/",
+   "hours": []
+  },
+  {
+   "osmId": "node/12526185076",
+   "name": "Pollux",
+   "address": "15 Rue d'Isoard",
+   "postcode": "13001",
+   "lat": 43.302593,
+   "lng": 5.390101,
+   "type": "Café",
+   "attrs": [
+    "Specialty coffee"
+   ],
+   "website": "https://www.instagram.com/cafe.pollux/",
+   "phone": "+33 6 16 59 71 75",
+   "hours": []
+  },
+  {
+   "osmId": "node/14322684801",
+   "name": "Pompe",
+   "address": "Corniche President John F Kennedy",
+   "postcode": "13007",
+   "lat": 43.28119,
+   "lng": 5.351515,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/1355099516",
+   "name": "Propaganda cafe",
+   "address": "Place aux Huiles",
+   "postcode": "13001",
+   "lat": 43.293155,
+   "lng": 5.371273,
+   "type": "Café",
+   "attrs": [
+    "Terrace",
+    "Wi-Fi"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/14100670901",
+   "name": "Pulse",
+   "address": "Rue Jean de Bernardy",
+   "postcode": "13001",
+   "lat": 43.304438,
+   "lng": 5.393003,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3814402617",
+   "name": "Quai de la Galiote",
+   "address": "Place aux Huiles",
+   "postcode": "13001",
+   "lat": 43.293172,
+   "lng": 5.371387,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/14184674001",
+   "name": "Rakwé - Coffee Shop",
+   "address": "Rue du Chevalier Roze",
+   "postcode": "13002",
+   "lat": 43.297664,
+   "lng": 5.372062,
+   "type": "Coffee shop",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2024973917",
+   "name": "Razzia",
+   "address": "2 Rue Fontange",
+   "postcode": "13006",
+   "lat": 43.292792,
+   "lng": 5.385363,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "17:00"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/10942364305",
+   "name": "Richard's Café",
+   "lat": 43.363099,
+   "lng": 5.346986,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12953601201",
+   "name": "Risette",
+   "address": "37 Rue Vacon",
+   "postcode": "13001",
+   "lat": 43.29465,
+   "lng": 5.376827,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      3,
+      4,
+      5
+     ],
+     "open": "09:30",
+     "close": "17:30"
+    },
+    {
+     "days": [
+      6,
+      7
+     ],
+     "open": "09:30",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/13871050907",
+   "name": "Roj Çay Salonu Roj Aras",
+   "address": "Rue Saint-Bazile",
+   "postcode": "13001",
+   "lat": 43.300115,
+   "lng": 5.383025,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11389672569",
+   "name": "Salon de thé - café - Canebière",
+   "address": "107 Voie la Canebiere",
+   "postcode": "13001",
+   "lat": 43.298309,
+   "lng": 5.38218,
+   "type": "Tea room",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/4430423950",
+   "name": "Salon de thé Les deux frères",
+   "address": "Boulevard National",
+   "postcode": "13003",
+   "lat": 43.306491,
+   "lng": 5.382784,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/4430423949",
+   "name": "salon de thé oriental",
+   "address": "Boulevard National",
+   "postcode": "13003",
+   "lat": 43.306213,
+   "lng": 5.383183,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3780623735",
+   "name": "Salon de thé Roj",
+   "address": "Avenue de La Rose",
+   "postcode": "13013",
+   "lat": 43.327273,
+   "lng": 5.423462,
+   "type": "Tea room",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12802803971",
+   "name": "Santa Giulia",
+   "address": "74 Avenue des Chartreux",
+   "postcode": "13004",
+   "lat": 43.305152,
+   "lng": 5.399206,
+   "type": "Café",
+   "attrs": [],
+   "phone": "+33491852845",
+   "hours": []
+  },
+  {
+   "osmId": "node/4535075890",
+   "name": "Si Par Azar",
+   "address": "18 Rue Pastoret",
+   "postcode": "13006",
+   "lat": 43.293658,
+   "lng": 5.384638,
+   "type": "Café",
+   "attrs": [
+    "Pastries"
+   ],
+   "phone": "+33680900646",
+   "hours": [
+    {
+     "days": [
+      1,
+      7
+     ],
+     "open": "14:30",
+     "close": "20:30"
+    },
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "14:30",
+     "close": "00:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11115998765",
+   "name": "Silk",
+   "address": "54 Rue Vacon",
+   "postcode": "13001",
+   "lat": 43.29473,
+   "lng": 5.37657,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3634336622",
+   "name": "Sizun",
+   "postcode": "13016",
+   "lat": 43.363543,
+   "lng": 5.346742,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11584788047",
+   "name": "Spartiates Café",
+   "address": "Boulevard Fernand Bonnefoy",
+   "postcode": "13010",
+   "lat": 43.281418,
+   "lng": 5.4018,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3634336620",
+   "name": "Starbucks",
+   "lat": 43.363336,
+   "lng": 5.34723,
+   "type": "Coffee shop",
+   "attrs": [
+    "Takeaway"
+   ],
+   "website": "https://www.starbucks.fr/",
+   "hours": []
+  },
+  {
+   "osmId": "node/4272918076",
+   "name": "Starbucks",
+   "address": "12 Rue Montgrand",
+   "postcode": "13006",
+   "lat": 43.291941,
+   "lng": 5.379561,
+   "type": "Coffee shop",
+   "attrs": [
+    "Takeaway"
+   ],
+   "website": "https://www.starbucks.fr/store-locator/17886-184826",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "19:30"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "10:00",
+     "close": "17:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/5193941530",
+   "name": "Starbucks",
+   "address": "Rue de la République",
+   "postcode": "13002",
+   "lat": 43.297646,
+   "lng": 5.372802,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Takeaway"
+   ],
+   "website": "https://www.starbucks.fr/store-locator/1753-143004",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "19:30"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "08:30",
+     "close": "19:30"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11596108958",
+   "name": "Starbucks",
+   "address": "Quai du Maroc",
+   "postcode": "13002",
+   "lat": 43.306333,
+   "lng": 5.365313,
+   "type": "Coffee shop",
+   "attrs": [
+    "Takeaway",
+    "Wheelchair access"
+   ],
+   "website": "https://www.starbucks.fr/store-locator/22076-151787",
+   "phone": "+33 4 91 31 11 11",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "09:45",
+     "close": "20:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/9452247861",
+   "name": "Succulentes cafe cactus",
+   "address": "16 Boulevard Vauban",
+   "postcode": "13006",
+   "lat": 43.285401,
+   "lng": 5.377173,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/12096882801",
+   "name": "Tarlata Café",
+   "address": "30 Cours Julien",
+   "postcode": "13006",
+   "lat": 43.295172,
+   "lng": 5.382572,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11486730145",
+   "name": "Te miti",
+   "address": "15 Rue des Vignerons",
+   "postcode": "13006",
+   "lat": 43.287088,
+   "lng": 5.379761,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:00",
+     "close": "18:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "10:00",
+     "close": "18:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11824608769",
+   "name": "The laboratoire",
+   "address": "Boulevard de la Libération - Général de Monsabert",
+   "postcode": "13001",
+   "lat": 43.299686,
+   "lng": 5.387516,
+   "type": "Café",
+   "attrs": [],
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "10:00",
+     "close": "16:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/3636748079",
+   "name": "Torréfaction centrale",
+   "address": "Rue Francis Davso",
+   "postcode": "13001",
+   "lat": 43.293048,
+   "lng": 5.375539,
+   "type": "Roastery",
+   "attrs": [
+    "Terrace"
+   ],
+   "hours": []
+  },
+  {
+   "osmId": "node/7797691369",
+   "name": "Torrefaction Noailles",
+   "postcode": "13008",
+   "lat": 43.241724,
+   "lng": 5.387478,
+   "type": "Roastery",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/3594277010",
+   "name": "Twali",
+   "address": "57 Rue Bernard du Bois",
+   "postcode": "13001",
+   "lat": 43.302052,
+   "lng": 5.379325,
+   "type": "Café",
+   "attrs": [],
+   "website": "https://www.twalimarseille.fr/",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "09:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/11932549961",
+   "name": "Vita Loca",
+   "address": "Rue de la Loge",
+   "postcode": "13002",
+   "lat": 43.296693,
+   "lng": 5.370832,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/11266619015",
+   "name": "Wake Up Cafe",
+   "address": "Rue Pautrier",
+   "postcode": "13004",
+   "lat": 43.309487,
+   "lng": 5.391971,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/10042581434",
+   "name": "Welcome Café",
+   "address": "8 Rue des Catalans",
+   "postcode": "13007",
+   "lat": 43.291036,
+   "lng": 5.356013,
+   "type": "Café",
+   "attrs": [],
+   "hours": []
+  },
+  {
+   "osmId": "node/2120124065",
+   "name": "Youpi Juice",
+   "address": "Rue de l'Évêché",
+   "postcode": "13002",
+   "lat": 43.298543,
+   "lng": 5.366017,
+   "type": "Coffee shop",
+   "attrs": [
+    "Food"
+   ],
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "07:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "node/12368451001",
+   "name": "Zia Concetta",
+   "address": "315 Corniche President John F Kennedy",
+   "postcode": "13007",
+   "lat": 43.275586,
+   "lng": 5.359841,
+   "type": "Coffee shop",
+   "attrs": [
+    "Terrace",
+    "Food"
+   ],
+   "website": "https://www.ziaconcetta.com/",
+   "phone": "+33 4 91 19 84 45",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "08:00",
+     "close": "19:00"
+    }
+   ]
+  }
+ ]
+}

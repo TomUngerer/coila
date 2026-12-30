@@ -1,8 +1,7 @@
 /**
- * Boilà: a Convex port of the Pints of Nice Android app (v1.1.4, the
- * ~/Desktop/Sites/pon2025 source). Tables follow its Supabase schema one to
- * one; ids become Convex ids, snake_case becomes camelCase, timestamps are
- * milliseconds.
+ * Coilà: Boilà's sister app, for coffee. The tables are Boilà's (a port of the Pints of Nice Android app), without
+ * strengths, sizes, subtypes, breweries, countries, happy hours and the day after. Timestamps are milliseconds.
+ * A coffee is a "drink" in the code, as in Boilà, so its fixes can still be merged here.
  */
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
@@ -19,10 +18,10 @@ export const language = v.union(v.literal("en"), v.literal("fr"), v.literal("mrs
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
-/** Bottle caps (lib/caps.ts): what they're worth, and what for. */
-export const capColour = v.union(v.literal("white"), v.literal("red"), v.literal("blue"), v.literal("black"), v.literal("gold"));
+/** Coffee beans, "caps" in the code (lib/caps.ts): what they're worth, by how roasted they are, and what for. */
+export const capColour = v.union(v.literal("green"), v.literal("blonde"), v.literal("medium"), v.literal("dark"), v.literal("gold"));
 export const capFor = v.union(v.literal("place"), v.literal("drink"), v.literal("menu"));
-/** A form's value: a text, a number (or the number of a type or country), numbers (of amenities), or rows of hours. */
+/** A form's value: a text, a number (or the number of a type), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
 export default defineSchema({
@@ -41,8 +40,6 @@ export default defineSchema({
     lastName: v.optional(v.string()),
     dob: v.optional(v.string()), // YYYY-MM-DD
     gender: v.optional(gender),
-    height: v.optional(v.number()), // cm
-    weight: v.optional(v.number()), // kg
     avatarId: v.optional(v.id("avatars")), // a stock avatar
     imageId: v.optional(v.id("_storage")), // or an uploaded photo
     imageUrl: v.optional(v.string()),
@@ -52,7 +49,7 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
     // An admin stopped their additions and corrections to places and drinks (edits.setStopped).
     noEdits: v.optional(v.boolean()),
-    // The Boilà cap (edits.ts): "yes", their corrections go live at once. "asked": they have the points, an admin decides. "no": one did.
+    // The Coilà cap (edits.ts): "yes", their corrections go live at once. "asked": they have the points, an admin decides. "no": one did.
     editor: v.optional(v.union(v.literal("asked"), v.literal("yes"), v.literal("no"))),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
@@ -126,16 +123,8 @@ export default defineSchema({
     .index("by_actor", ["actor"]),
 
   // ------------------------------------------------------------- reference
-  countries: defineTable({
-    num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_name", ["name"]).index("by_num", ["num"]),
   drinkTypes: defineTable({
     num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_num", ["num"]),
-  drinkSubtypes: defineTable({
-    num: v.number(), // the app's numeric id
-    typeId: v.id("drinkTypes"),
-    name: v.string(),
-    nameFr: v.optional(v.string()),
-  }).index("by_type", ["typeId"]).index("by_num", ["num"]),
   locationTypes: defineTable({
     num: v.number(), name: v.string(), nameFr: v.optional(v.string()) }).index("by_num", ["num"]),
   /** Amenities of a place, or traits of a drink. `icon` is an IcoMoon glyph name. */
@@ -172,7 +161,7 @@ export default defineSchema({
     .index("by_osm", ["osmId"])
     .searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
 
-  /** opening_hours and happy_hours share a shape. days: 1 = Monday … 7 = Sunday (the form and the open-now check use this). */
+  /** days: 1 = Monday … 7 = Sunday (the form and the open-now check use this). */
   openingHours: defineTable({
     num: v.number(), // the app's numeric id
     locationId: v.id("locations"),
@@ -180,23 +169,12 @@ export default defineSchema({
     openTime: v.string(), // "HH:MM"
     closeTime: v.string(),
   }).index("by_location", ["locationId"]).index("by_num", ["num"]),
-  happyHours: defineTable({
-    num: v.number(), // the app's numeric id
-    locationId: v.id("locations"),
-    days: v.array(v.number()),
-    openTime: v.string(),
-    closeTime: v.string(),
-  }).index("by_location", ["locationId"]).index("by_num", ["num"]),
 
   // ---------------------------------------------------------------- drinks
   drinks: defineTable({
     num: v.number(), // the app's numeric id
     name: v.string(),
-    brewery: v.optional(v.string()),
-    countryId: v.optional(v.id("countries")),
     typeId: v.optional(v.id("drinkTypes")),
-    subtypeId: v.optional(v.id("drinkSubtypes")),
-    abv: v.optional(v.number()), // alcohol_percentage
     attributeIds: v.array(v.id("attributes")),
     favouriteCount: v.number(),
   }).searchIndex("search_name", { searchField: "name" }).index("by_num", ["num"]),
@@ -234,7 +212,7 @@ export default defineSchema({
     .index("by_visit_drink", ["visitDrinkId"]),
 
   // ---------------------------------------------------------------- visits
-  /** user_visits. A visit lasts until `expires` (the next 8 AM). */
+  /** user_visits. A visit lasts until `expires` (the next 4 AM). */
   visits: defineTable({
     userId: v.id("users"),
     locationId: v.id("locations"),
@@ -259,8 +237,6 @@ export default defineSchema({
     userId: v.id("users"),
     locationId: v.id("locations"),
     drinkId: v.id("drinks"),
-    ml: v.number(),
-    abv: v.number(),
     timestamp: v.number(),
   })
     .index("by_visit", ["visitId", "timestamp"])
@@ -290,16 +266,6 @@ export default defineSchema({
   })
     .index("by_user", ["userId", "hostId"])
     .index("by_host", ["hostId"]),
-
-  /** wellbeing: how you felt the day after. state: 1 Great … 5 Awful. */
-  wellbeing: defineTable({
-    num: v.number(), // the app's numeric id
-    userId: v.id("users"),
-    date: v.string(), // dd/MM/yyyy, as the app writes it
-    state: v.number(),
-    comment: v.optional(v.string()),
-    units: v.optional(v.number()),
-  }).index("by_user_date", ["userId", "date"]).index("by_num", ["num"]),
 
   // ------------------------------------------------------- likes, dislikes
   favouriteDrinks: defineTable({ userId: v.id("users"), drinkId: v.id("drinks") })

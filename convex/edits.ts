@@ -1,7 +1,7 @@
 /**
  * Corrections to places and drinks. An admin's go live at once; anyone else's wait here until an admin approves them.
  * An editor's go live at once too, but for a place's name and address, and are listed here to look over. An admin makes
- * someone an editor by giving them the Boilà cap (setEditor), and is asked to when they have the points.
+ * someone an editor by giving them the Coilà cap (setEditor), and is asked to when they have the points.
  * What members add (a new place or drink) shows straight away, and is listed here too, to look over.
  */
 import { ConvexError, v, type Infer } from "convex/values";
@@ -32,8 +32,8 @@ const bad = (message: string) => new ConvexError({ code: "BAD_EDIT", message });
 
 // ------------------------------------------------------- what's there now
 
-async function hoursOf(ctx: QueryCtx, table: "openingHours" | "happyHours", locationId: Id<"locations">): Promise<Hours> {
-  const rows = await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", locationId)).take(50);
+async function hoursOf(ctx: QueryCtx, locationId: Id<"locations">): Promise<Hours> {
+  const rows = await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", locationId)).take(50);
   return rows.map((h) => ({ days: h.days, open_time: h.openTime, close_time: h.closeTime }));
 }
 
@@ -54,14 +54,13 @@ async function valuesOf(ctx: QueryCtx, kind: Kind, num: number): Promise<Values 
     return {
       ...text, type: type?.num ?? null, latitude: l.latitude ?? null, longitude: l.longitude ?? null,
       attributes: await numsOf(ctx, l.attributeIds),
-      opening: await hoursOf(ctx, "openingHours", l._id), happy: await hoursOf(ctx, "happyHours", l._id),
+      opening: await hoursOf(ctx, l._id),
     };
   }
   const d = await byNum(ctx, "drinks", num);
   if (!d) return null;
-  const sub = d.subtypeId ? await ctx.db.get("drinkSubtypes", d.subtypeId) : null;
-  const country = d.countryId ? await ctx.db.get("countries", d.countryId) : null;
-  return { name: d.name, brewery: d.brewery ?? null, alcohol_percentage: d.abv ?? null, type: sub?.num ?? null, country: country?.num ?? null, attributes: await numsOf(ctx, d.attributeIds) };
+  const type = d.typeId ? await ctx.db.get("drinkTypes", d.typeId) : null;
+  return { name: d.name, type: type?.num ?? null, attributes: await numsOf(ctx, d.attributeIds) };
 }
 
 const isNumbers = (x: Value): x is number[] => Array.isArray(x) && x.every((n) => typeof n === "number");
@@ -75,7 +74,7 @@ const same = (a: Value, b: Value) => plain(a) === plain(b);
 
 /** Only what the forms send, and only values that make sense: this ends up on a page everyone sees. */
 async function clean(ctx: QueryCtx, kind: Kind, field: string, x: Value): Promise<Value> {
-  if (field === "opening" || field === "happy") {
+  if (field === "opening") {
     if (!isHours(x) || x.length > 14) throw bad("Those hours don't look right.");
     for (const h of x) {
       const time = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
@@ -90,13 +89,11 @@ async function clean(ctx: QueryCtx, kind: Kind, field: string, x: Value): Promis
     for (const n of new Set(x)) if ((await byNum(ctx, "attributes", n))?.type === (kind === "place" ? "location" : "drink")) nums.push(n);
     return nums;
   }
-  if (["type", "country", "latitude", "longitude", "alcohol_percentage"].includes(field)) {
+  if (["type", "latitude", "longitude"].includes(field)) {
     if (x === null) return null;
     if (typeof x !== "number" || !Number.isFinite(x)) throw bad("That number doesn't look right.");
-    if (field === "alcohol_percentage" && (x < 0 || x > 100)) throw bad("That number doesn't look right.");
     if ((field === "latitude" || field === "longitude") && Math.abs(x) > (field === "latitude" ? 90 : 180)) throw bad("That number doesn't look right.");
-    if (field === "country" && !(await byNum(ctx, "countries", x))) throw bad("Unknown country.");
-    if (field === "type" && !(await byNum(ctx, kind === "place" ? "locationTypes" : "drinkSubtypes", x))) throw bad("Unknown type.");
+    if (field === "type" && !(await byNum(ctx, kind === "place" ? "locationTypes" : "drinkTypes", x))) throw bad("Unknown type.");
     return x;
   }
   if (x !== null && typeof x !== "string") throw bad("That text doesn't look right.");
@@ -111,18 +108,16 @@ async function clean(ctx: QueryCtx, kind: Kind, field: string, x: Value): Promis
 async function apply(ctx: MutationCtx, kind: Kind, num: number, changes: Doc<"edits">["changes"]) {
   const row = await find(ctx, kind, num);
   if (!row) return;
-  const { opening, happy, ...fields } = Object.fromEntries(changes.map((c) => [c.field, c.to]));
+  const { opening, ...fields } = Object.fromEntries(changes.map((c) => [c.field, c.to]));
   if (kind === "drink") {
     await ctx.db.patch("drinks", row._id as Id<"drinks">, await drinkFields(ctx, fields));
     return;
   }
   const id = row._id as Id<"locations">;
   await ctx.db.patch("locations", id, await locationFields(ctx, fields));
-  for (const [table, hours] of [["openingHours", opening], ["happyHours", happy]] as const) {
-    if (hours === undefined || !isHours(hours)) continue;
-    for (const old of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).take(100)) await ctx.db.delete(table, old._id);
-    await addHours(ctx, table, id, hours);
-  }
+  if (opening === undefined || !isHours(opening)) return;
+  for (const old of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", id)).take(100)) await ctx.db.delete("openingHours", old._id);
+  await addHours(ctx, id, opening);
 }
 
 const waitingBy = (ctx: QueryCtx, userId: Id<"users">) =>
@@ -185,17 +180,9 @@ export const mine = query({
     if (!e) return null;
     const out: Record<string, unknown> = {};
     for (const { field, to } of e.changes) {
-      if (field === "country") {
-        const c = await byNum(ctx, "countries", to as number | null);
-        out.country = c ? { id: c.num, name: nameIn(c, language) } : null;
-      } else if (field === "type" && kind === "place") {
-        const ty = await byNum(ctx, "locationTypes", to as number | null);
+      if (field === "type") {
+        const ty = await byNum(ctx, kind === "place" ? "locationTypes" : "drinkTypes", to as number | null);
         out.type = ty ? { id: ty.num, name: nameIn(ty, language) } : null;
-      } else if (field === "type") {
-        const sub = await byNum(ctx, "drinkSubtypes", to as number | null);
-        const ty = sub ? await ctx.db.get("drinkTypes", sub.typeId) : null;
-        out.type = ty ? { id: ty.num, name: nameIn(ty, language) } : null;
-        out.subtype = sub ? { id: sub.num, name: nameIn(sub, language) } : null;
       } else out[field] = to;
     }
     return out;
@@ -206,8 +193,7 @@ export const mine = query({
 
 async function shown(ctx: QueryCtx, kind: Kind, field: string, x: Value, language?: string): Promise<Value> {
   if (typeof x !== "number") return x;
-  if (field === "country") return nameIn(await byNum(ctx, "countries", x), language) || null;
-  if (field === "type") return nameIn(await byNum(ctx, kind === "place" ? "locationTypes" : "drinkSubtypes", x), language) || null;
+  if (field === "type") return nameIn(await byNum(ctx, kind === "place" ? "locationTypes" : "drinkTypes", x), language) || null;
   return x;
 }
 
@@ -292,12 +278,12 @@ async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, ca
 const pointsOf = async (ctx: QueryCtx, id: Id<"users">) =>
   (await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", id).eq("status", "approved")).take(2000)).reduce((n, e) => n + (e.cap ? CAPS[e.cap] : 0), 0);
 
-/** The first time they have enough points: the admins are asked if they get the Boilà cap. */
+/** The first time they have enough points: the admins are asked if they get the Coilà cap. */
 async function askEditor(ctx: MutationCtx, id: Id<"users">) {
   const u = await ctx.db.get("users", id);
   if (!u || u.editor || u.isAdmin || u.noEdits || (await pointsOf(ctx, id)) < EDITOR_POINTS) return;
   await ctx.db.patch("users", id, { editor: "asked" });
-  await notifyAdmins(ctx, { kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Boilà cap?` });
+  await notifyAdmins(ctx, { kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Coilà cap?` });
 }
 
 /** Take an editor's change back, but for what someone has changed again since. */
@@ -359,7 +345,7 @@ export const removeAdded = mutation({
       const used = (await ctx.db.query("visits").withIndex("by_location_time", (q) => q.eq("locationId", l)).first())
         ?? (await ctx.db.query("crawls").take(500)).find((c) => c.locationIds.includes(l));
       if (used) throw new ConvexError({ code: "IN_USE", message: "Already in use." });
-      for (const table of ["openingHours", "happyHours", "favouriteLocations", "dislikedLocations", "beenLocations", "locationDrinks"] as const) {
+      for (const table of ["openingHours", "favouriteLocations", "dislikedLocations", "beenLocations", "locationDrinks"] as const) {
         for (const r of await ctx.db.query(table).withIndex("by_location", (q: any) => q.eq("locationId", l)).take(1000)) await ctx.db.delete(table, r._id as any);
       }
       await ctx.db.delete("locations", l);
@@ -394,7 +380,7 @@ export const setStopped = mutation({
   },
 });
 
-/** Give someone the Boilà cap, or not (or no longer). They're told when they get it, never when they don't. */
+/** Give someone the Coilà cap, or not (or no longer). They're told when they get it, never when they don't. */
 export const setEditor = mutation({
   args: { user: v.id("users"), editor: v.boolean() },
   returns: v.null(),
@@ -406,14 +392,14 @@ export const setEditor = mutation({
     if (editor && u.noEdits) throw bad("Their edits are stopped.");
     if ((u.editor === "yes") === editor && u.editor !== "asked") return null;
     await ctx.db.patch("users", user, { editor: editor ? "yes" : "no" });
-    if (editor) await notify(ctx, { userId: user, kind: "editor", body: "You've got the Boilà cap! Your corrections now go live straight away." });
+    if (editor) await notify(ctx, { userId: user, kind: "editor", body: "You've got the Coilà cap! Your corrections now go live straight away." });
     // Taken back before they saw it: nothing to celebrate.
     else for (const n of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", user)).order("desc").take(200)) if (n.kind === "editor") await ctx.db.delete("notifications", n._id);
     return null;
   },
 });
 
-/** Who has the points and waits for an answer, then who has the Boilà cap. Admins aren't listed: they always have it. */
+/** Who has the points and waits for an answer, then who has the Coilà cap. Admins aren't listed: they always have it. */
 export const editors = query({
   args: {},
   returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string(), asked: v.boolean(), points: v.number() })),

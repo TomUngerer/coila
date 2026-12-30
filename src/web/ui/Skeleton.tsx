@@ -37,7 +37,7 @@ const TITLES: Record<string, string> = {
   "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
   "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
 };
-/** The check-in steps, with BOILÀ at the top as on Today. */
+/** The check-in steps, with COILÀ at the top as on Today. */
 const LOGO = ["/check-in/place", "/check-in/people", "/check-in/drink", "/invite-out"];
 
 /** Words written in every language at once: app.css shows the reader's, known before the app starts (AppPage.astro). */
@@ -77,7 +77,6 @@ export const SkBelow = ({ rows }: { rows?: boolean }) => <div className="sk-belo
 const BODY: Record<Kind, () => ReactNode> = {
   today: () => (
     <div className="page today">
-      <div className="life"><div className="life-row"><span className="life-face"><Box h={46} w={46} round /></span><div className="life-bar" /></div><p>{"\u00a0"}</p></div>
       <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
       <div className="today-go"><span className="big" data-down /></div>
     </div>
@@ -95,7 +94,7 @@ const BODY: Record<Kind, () => ReactNode> = {
       <div className="explore-bar">
         {times(3, (on) => ( // which tab is open is in the address: app.css shows that one
           <div key={on} className="segmented sk-tab" data-on={on}>
-            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Drinks" fr="Boissons" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
+            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Coffees" fr="Boissons" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
           </div>
         ))}
       </div>
@@ -162,7 +161,7 @@ const BODY: Record<Kind, () => ReactNode> = {
       <BackBar />
       <div className="dt-bare" />
       <div className="page page--wide place picker slab">
-        <header className="place-head"><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={110} /></p><p className="me-facts"><Word w={170} /></p></header>
+        <header className="place-head"><h1 className="me-name"><Word w={150} /></h1><p className="me-facts"><Word w={90} /></p></header>
         <SkBelow rows />
       </div>
     </>
@@ -215,7 +214,7 @@ export default function Skeleton({ path, part = "body", label = "Loading" }: { p
       <div className="nav" data-hidden={!withMenu} aria-hidden="true">
         <span className="nav-brand"><Wordmark height={26} /></span>
         <ul className="nav-list">
-          <Tab on={path === "/"} en="Today"><span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span></Tab>
+          <Tab on={path === "/"} en="Today"><span className="nav-glass"><Icon name="coffee-empty" size={20} /><Icon name="coffee-cup" size={20} /></span></Tab>
           <Tab on={/^\/(explore|drinks|places|@|users)/.test(path)} en="Explore"><Icon name="person-walking" size={20} /></Tab>
           <Tab on={path.startsWith("/calendar")} en="Calendar"><span className="nav-date"><span className="sk-day" /></span></Tab>
           <li><span className="nav-item nav-item--me" aria-current={/^\/(me|stats|settings|groups|invite)(\/|$)/.test(path) ? "page" : undefined}><span className="nav-icon"><span className="avatar skeleton" style={{ width: 44, height: 44 }} /></span><span className="nav-label"><Say en="Me" /></span></span></li>

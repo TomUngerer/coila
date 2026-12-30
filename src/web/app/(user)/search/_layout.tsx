@@ -20,16 +20,12 @@ export default function SearchLayout() {
 				headerShadowVisible: false,
 			}}>
 			<Stack.Screen
-				name="countries"
-				options={{ title: getString("search.countries.title") }}
-			/>
-			<Stack.Screen
 				name="drinks"
 				options={{
 					title: getString("search.drinks.title"),
 					headerRight: () => canEdit && (
 						<IconButton
-							label={t("New drink")}
+							label={t("New coffee")}
 							icon={<Icon name="plus" />}
 							onClick={() => router.replace("/drinks/new")}
 						/>
@@ -43,10 +39,6 @@ export default function SearchLayout() {
 			<Stack.Screen
 				name="drink-types"
 				options={{ title: getString("search.drink_types.title") }}
-			/>
-			<Stack.Screen
-				name="drink-subtypes"
-				options={{ title: getString("search.drink_sub_types.title") }}
 			/>
 			<Stack.Screen
 				name="places"

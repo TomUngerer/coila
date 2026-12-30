@@ -116,8 +116,8 @@ type Shared = {
   /** True inside the signed-in shell (its menu is on screen). */
   ShellContext: ReturnType<typeof createContext<boolean>>;
 };
-const g = globalThis as typeof globalThis & { __boilaRouter?: Shared };
-const store: Shared = (g.__boilaRouter ??= (() => {
+const g = globalThis as typeof globalThis & { __coilaRouter?: Shared };
+const store: Shared = (g.__coilaRouter ??= (() => {
   if (typeof window !== "undefined" && (history.state as { idx?: number } | null)?.idx === undefined) history.replaceState({ idx: 0 }, "");
   const s: Shared = {
     current: readLoc(),
@@ -142,7 +142,7 @@ const store: Shared = (g.__boilaRouter ??= (() => {
 function emitTo(s: Shared) {
   const before = s.current.pathname;
   s.current = readLoc();
-  if (s.current.pathname !== before) document.title = "Boilà"; // until the screen gives its own (RouterViews.tsx)
+  if (s.current.pathname !== before) document.title = "Coilà"; // until the screen gives its own (RouterViews.tsx)
   s.listeners.forEach((l) => l());
 }
 const emit = () => emitTo(store);

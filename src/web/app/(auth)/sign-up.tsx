@@ -50,7 +50,7 @@ export default function SignUp() {
     </AuthCard>
   );
   return (
-    <AuthCard title={getString("auth.sign_up.title")} sub={inviter ? <><strong>@{inviter}</strong> {t("invites you to Boilà.")} {getString("auth.login.welcome_sub")}</> : getString("auth.sign_up.subtitle")}>
+    <AuthCard title={getString("auth.sign_up.title")} sub={inviter ? <><strong>@{inviter}</strong> {t("invites you to Coilà.")} {getString("auth.login.welcome_sub")}</> : getString("auth.sign_up.subtitle")}>
       <GoogleButton />
       <form className="stack" onSubmit={(ev) => { ev.preventDefault(); submit(); }} noValidate>
         <ProfileFields value={p} onChange={(x) => setP((o) => ({ ...o, ...x }))} />
@@ -58,7 +58,7 @@ export default function SignUp() {
         <PasswordField label={getString("auth.sign_up.password_label")} hint={getString("auth.sign_up.password_instructions")} value={password} onChange={setPassword} autoComplete="new-password" />
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
         {/* In a new tab, so what's been typed stays. */}
-        <p className="center small muted">{t("By creating an account you accept the")} <a className="link" href="/settings/terms-and-conditions" target="_blank">{t("terms and conditions")}</a>{t(". The")} <a className="link" href="/settings/privacy-policy" target="_blank">{t("privacy policy")}</a> {t("says what Boilà does with your data.")}</p>
+        <p className="center small muted">{t("By creating an account you accept the")} <a className="link" href="/settings/terms-and-conditions" target="_blank">{t("terms and conditions")}</a>{t(". The")} <a className="link" href="/settings/privacy-policy" target="_blank">{t("privacy policy")}</a> {t("says what Coilà does with your data.")}</p>
         <Button type="submit" block loading={busy}>{getString("auth.sign_up.button")}</Button>
       </form>
       <nav className="auth-links"><Link href="/sign-in" className="link">{t("Already have an account?")} {getString("auth.sign_in_link")}</Link></nav>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useLocationHappyHours, useLocationOpeningHours } from './location_hours'
+import { useLocationOpeningHours } from './location_hours'
 
 interface TimeRange {
   open_time: string
@@ -98,61 +98,4 @@ const useLocationIsOpen = (id: number) => {
   return { isOpen, closingSoon, openingSoon, isLoading, error }
 }
 
-const useLocationIsHappy = (id: number) => {
-  const { data: happyHours, isLoading, error } = useLocationHappyHours(id)
-  const [isHappyHour, setIsHappyHour] = useState(false)
-  const [happyHourEndingSoon, setHappyHourEndingSoon] = useState(false)
-  const [happyHourStartingSoon, setHappyHourStartingSoon] = useState(false)
-
-  useEffect(() => {
-    if (happyHours) {
-      const checkHappyHourStatus = () => {
-        const { day, time } = getCurrentDayAndTime()
-        const currentHappyHour = happyHours.find(range => isTimeInRange(time, range, day))
-        
-        if (currentHappyHour) {
-          setIsHappyHour(true)
-          const closeTime = new Date(`1970-01-01T${currentHappyHour.close_time}`)
-          const currentTime = new Date(`1970-01-01T${time}`)
-          if (closeTime < currentTime) closeTime.setDate(closeTime.getDate() + 1)
-          const timeDiff = closeTime.getTime() - currentTime.getTime()
-          setHappyHourEndingSoon(timeDiff <= 30 * 60 * 1000) // 30 minutes or less
-          setHappyHourStartingSoon(false)
-        } else {
-          setIsHappyHour(false)
-          setHappyHourEndingSoon(false)
-          const { nextRange, timeDiff } = getNextTimeRange(happyHours, day, time)
-          if (nextRange) {
-            setHappyHourStartingSoon(timeDiff <= 30 * 60 * 1000) // 30 minutes or less
-          } else {
-            setHappyHourStartingSoon(false)
-          }
-        }
-      }
-
-      checkHappyHourStatus()
-      const interval = setInterval(checkHappyHourStatus, 60000) // Check every minute
-      return () => clearInterval(interval)
-    }
-  }, [happyHours])
-
-  return { isHappyHour, happyHourEndingSoon, happyHourStartingSoon, isLoading, error }
-}
-
-const useLocationStatus = (id: number) => {
-  const { isOpen, closingSoon, openingSoon, isLoading: isLoadingOpen, error: errorOpen } = useLocationIsOpen(id)
-  const { isHappyHour, happyHourEndingSoon, happyHourStartingSoon, isLoading: isLoadingHappy, error: errorHappy } = useLocationIsHappy(id)
-
-  return {
-    isOpen,
-    closingSoon,
-    openingSoon,
-    isHappyHour,
-    happyHourEndingSoon,
-    happyHourStartingSoon,
-    isLoading: isLoadingOpen || isLoadingHappy,
-    error: errorOpen || errorHappy
-  }
-}
-
-export { useLocationIsOpen, useLocationIsHappy, useLocationStatus }
+export { useLocationIsOpen }

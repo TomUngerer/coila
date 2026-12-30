@@ -11,15 +11,11 @@ import { useUserVisitLatest } from "@/api/visits";
 import { useUserVisitCount, useUserVisitStats, useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useUserFavouriteDrinksList } from "@/api/favourites/drinks";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
-import { useUserWellbeingHistory } from "@/api/wellbeing";
-import { analyzeWellbeingThresholds } from "@/helpers/wellbeingAnalysis";
-import { WELLBEING_STATES } from "@/constants/Data";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
 import Avatar from "./Avatar";
-import BeerAmount from "./drink/BeerAmount";
+import CoffeeAmount from "./drink/Cup";
 import { Dancers, Glass } from "./StepArt";
-import Face from "./Face";
 import PlaceLink from "./PlaceLink";
 import { hasPage, placeName } from "./placePage";
 import Icon from "./Icon";
@@ -28,7 +24,7 @@ import { Segmented } from "./Field";
 import VisitDetails, { type Which } from "./VisitDetails";
 import { useSlant } from "./slant";
 import { FollowButton } from "./rows";
-import { t, units, nf } from "./i18n";
+import { t } from "./i18n";
 
 /** Someone else's header: Me's slanted top and photo, moving the same way, with the button to buddy up. It holds the way back: the page has no bar. */
 export function ProfileHeader({ user, code }: { user: any; code?: string }) {
@@ -126,7 +122,7 @@ export function UserTotals({ userId }: { userId: string }) {
   return (
     <Stats items={[
       { icon: <Icon name="calendar-check" />, label: getString("user.checkins"), value: count },
-      { icon: <Icon name="beer-glass-full" />, label: getString("user.unique_drinks"), value: s?.totalUniqueDrinks ?? 0 },
+      { icon: <Icon name="coffee-cup" />, label: getString("user.unique_drinks"), value: s?.totalUniqueDrinks ?? 0 },
       { icon: <Icon name="location-dot" />, label: getString("user.unique_venues"), value: s?.totalUniqueLocations ?? 0 },
     ]} />
   );
@@ -158,17 +154,17 @@ export function PeriodStats({ userId }: { userId: string }) {
   }, [period, date, atNow, language]);
   const swipe = useSwipe({ onPrev: () => step(-1), onNext: () => step(1), canPrev: period !== "total", canNext: period !== "total" && !atNow });
   const venues = s?.totalUniqueLocations ?? 0;
-  const unitTotal = s?.totalUnits ?? 0;
+  const kinds = s?.totalUniqueDrinks ?? 0;
   const met = s?.totalAttendees ?? 0;
-  // What the two drawings show: they wait for the next period's figures, so the glass doesn't drain and refill in between.
-  const [drawn, setDrawn] = useState({ ml: 0, units: 0, met: 0, of: "" });
-  const ml = Math.round(s?.totalMl ?? 0), of = `${period}-${label}`;
+  // What the two drawings show: they wait for the next period's figures, so the cup doesn't drain and refill in between.
+  const [drawn, setDrawn] = useState({ n: 0, met: 0, of: "" });
+  const n = s?.totalDrinks ?? 0, of = `${period}-${label}`;
   const waiting = drawn.of !== of;
-  if (!loading && (drawn.ml !== ml || drawn.units !== unitTotal || drawn.met !== met || drawn.of !== of)) setDrawn({ ml, units: unitTotal, met, of });
+  if (!loading && (drawn.n !== n || drawn.met !== met || drawn.of !== of)) setDrawn({ n, met, of });
 
   // Its light stays: one period's glass is sent off along the bar, and the next one's slides in once it's known (clink.ts).
   const [open, setOpen] = useState<Which | null>(null);
-  const press = (which: Which, name: string, n: number) => ({ name: t(name), run: () => setOpen(which), off: !n });
+  const press = (which: Which, name: string, count: number) => ({ name: t(name), run: () => setOpen(which), off: !count });
   const amount = useRef<HTMLDivElement>(null), going = useRef<1 | -1 | 0>(0);
   const glasses = () => [...(amount.current?.querySelectorAll<HTMLElement>(".glass--disc") ?? [])];
   function leave(to: 1 | -1) {
@@ -183,7 +179,7 @@ export function PeriodStats({ userId }: { userId: string }) {
   }, [drawn.of]);
 
   return (
-    <section className="card stack period-card" aria-label={t("Your drinking by period")}>
+    <section className="card stack period-card" aria-label={t("Your coffees by period")}>
       <Segmented<Period>
         label={t("Period")}
         value={period}
@@ -196,36 +192,21 @@ export function PeriodStats({ userId }: { userId: string }) {
         {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Next")} onClick={() => step(1)} disabled={atNow}><Icon name="chevron-right" /></button> : <span />}
       </div>
       {/* Swiping anywhere here changes the period, but only the glass moves with the finger:
-          the place / units / mates row stays put and its numbers count to the new values. */}
+          the places / kinds / mates row stays put and its numbers count to the new values. */}
       <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
       {!drawn.of ? <div className="skeleton" style={{ height: 150 }} /> : (
         <div ref={amount} className="amount-swap" data-waiting={waiting || undefined} style={{ "--dx": `${swipe.dx}px`, "--there": there(swipe.dx) } as CSSProperties}>
-          {/* A day's glass fills by units, like Today's; longer than that, it's how much liquid. */}
-          <BeerAmount ml={drawn.ml} units={drawn.of.startsWith("day-") ? drawn.units : undefined} drunk size={70} round={drawn.of} />
+          <CoffeeAmount n={drawn.n} size={70} round={drawn.of} />
         </div>
       )}
       <Stats tight items={[
         { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} />, press: press("places", "Where you went", venues) },
-        { icon: <Glass units={drawn.units} />, label: getString(unitTotal === 1 ? "me.stat_unit" : "me.stat_units"), value: <CountUp value={unitTotal} />, press: press("drinks", "What you drank", ml) },
+        { icon: <Glass n={drawn.n} />, label: getString(kinds === 1 ? "me.stat_kind" : "me.stat_kinds"), value: <CountUp value={kinds} />, press: press("drinks", "What you drank", kinds) },
         { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} />, press: press("mates", "Who you were with", met) },
       ]} />
       </div>
       <VisitDetails which={open} onClose={() => setOpen(null)} date={date} period={period} label={label} />
     </section>
-  );
-}
-
-export function Wellbeing() {
-  const { data } = useUserWellbeingHistory();
-  const thresholds = useMemo(() => (data ? analyzeWellbeingThresholds(data) : []), [data]);
-  if (!thresholds.some(Boolean)) return null;
-  const fmt = (r: any) => (!r ? "–" : r.min === r.max ? units(r.avg) : t("%{min}–%{max} (avg %{avg})", { min: nf(r.min), max: units(r.max), avg: nf(r.avg) }));
-  return (
-    <Card title={t("How you felt the next day")} icon={<Icon name="chart-line" />}>
-      <dl className="hours">
-        {thresholds.map((r, i) => <div key={i}><dt className="felt"><Face id={WELLBEING_STATES[i].id} size={22} /> {t(WELLBEING_STATES[i].label)}</dt><dd>{fmt(r)}</dd></div>)}
-      </dl>
-    </Card>
   );
 }
 
@@ -237,8 +218,8 @@ export function Favourites({ userId }: { userId: string }) {
   return (
     <div className="grid grid--2">
       {drinks.length ? (
-        <Card title={getString("user.favourite_drinks")} icon={<Icon name="beer-glass-full" />}>
-          <ol className="found-at">{drinks.map((f: any) => f.drink ? <li key={f.drink.id}><Link href={`/drinks/${f.drink.id}`} className="bold">{f.drink.name}</Link>{f.drink.brewery && f.drink.brewery.toLowerCase() !== String(f.drink.name).toLowerCase() ? <span className="muted"> · {f.drink.brewery}</span> : null}</li> : null)}</ol>
+        <Card title={getString("user.favourite_drinks")} icon={<Icon name="coffee-cup" />}>
+          <ol className="found-at">{drinks.map((f: any) => f.drink ? <li key={f.drink.id}><Link href={`/drinks/${f.drink.id}`} className="bold">{f.drink.name}</Link></li> : null)}</ol>
         </Card>
       ) : null}
       {places.length ? (

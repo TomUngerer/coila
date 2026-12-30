@@ -44,9 +44,6 @@ async function purgeBatch(ctx: MutationCtx, userId: Id<"users">, username: strin
     for (const r of rows) await ctx.db.delete(table, r._id as any);
     if (rows.length) return false;
   }
-  const moods = await ctx.db.query("wellbeing").withIndex("by_user_date", (q) => q.eq("userId", userId)).take(BATCH);
-  for (const r of moods) await ctx.db.delete("wellbeing", r._id);
-  if (moods.length) return false;
   // Drinks before visits: a visit has no way to find its drinks once it's gone.
   const drinks = await ctx.db.query("visitDrinks").withIndex("by_user_time", (q) => q.eq("userId", userId)).take(BATCH);
   for (const r of drinks) await ctx.db.delete("visitDrinks", r._id);

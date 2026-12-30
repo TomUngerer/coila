@@ -3,9 +3,10 @@ import { useCaps, useIsEditor } from "@/api/caps";
 import { useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
 import { CAPS, COLOURS, EDITOR_POINTS, type CapColour, type CapFor } from "../../../convex/lib/caps";
-import BoilaCap from "./BoilaCap";
+import CoilaCap from "./CoilaCap";
 import Button from "./Button";
 import Cap from "./Cap";
+import Icon from "./Icon";
 import PressButton from "./PressButton";
 import Sheet from "./Sheet";
 import { useCanEdit } from "./editing";
@@ -17,9 +18,10 @@ import { toast } from "./toast";
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
 const TALL = 10;
-const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A drink added or corrected"], ["menu", "What a place serves"]];
+const ICON: Record<CapFor, string> = { place: "location-dot", drink: "coffee-cup", menu: "list-check" };
+const FOR: [CapFor, string][] = [["place", "A place added or corrected"], ["drink", "A coffee added or corrected"], ["menu", "What a place serves"]];
 
-/** In a row, newest first, as long as there's room for them all; then in stacks, one for each colour, like poker chips. */
+/** In a row, newest first, as long as there's room for them all; then in stacks, one for each roast. */
 function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
   const [room, setRoom] = useState(0);
   const watch = useCallback((el: HTMLSpanElement | null) => {
@@ -33,12 +35,12 @@ function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
   return (
     <span ref={watch} className="cap-room" aria-hidden="true">
       {!room ? null : SIZE + STEP * (caps.length - 1) <= room ? (
-        <span className="cap-row">{caps.map((c, i) => <span key={i} style={{ width: STEP, marginTop: (i * 7) % 10 }}><Cap colour={c.colour} print={c.what} size={SIZE} turn={((i * 37) % 50) - 25} /></span>)}</span>
+        <span className="cap-row">{caps.map((c, i) => <span key={i} style={{ width: STEP, marginTop: (i * 7) % 10 }}><Cap colour={c.colour} size={SIZE} turn={((i * 37) % 50) - 25} /></span>)}</span>
       ) : (
         <span className="cap-stacks">
           {stacks.map(({ colour, held }) => (
             <span key={colour} className="cap-stack">
-              <span>{held.slice(0, TALL).reverse().map((c, i) => <span key={i} style={{ translate: `${((i * 5 + colour.length) % 4) - 1.5}px 0` }}><Cap colour={colour} print={c.what} size={SIZE} turn={36} /></span>)}</span>
+              <span>{held.slice(0, TALL).reverse().map((c, i) => <span key={i} style={{ translate: `${((i * 5 + colour.length) % 4) - 1.5}px 0` }}><Cap colour={colour} size={SIZE} turn={36} /></span>)}</span>
               <b>{nf(held.length)}</b>
             </span>
           ))}
@@ -48,7 +50,7 @@ function Pile({ caps }: { caps: { colour: CapColour; what: CapFor }[] }) {
   );
 }
 
-/** Admins, on someone's profile: give them the Boilà cap, or take it back. */
+/** Admins, on someone's profile: give them the Coilà bean, or take it back. */
 function GiveCap({ userId, editor }: { userId: string; editor: boolean }) {
   const set = useSetEditor();
   const run = async () => {
@@ -59,7 +61,7 @@ function GiveCap({ userId, editor }: { userId: string; editor: boolean }) {
       toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
     }
   };
-  return <Button variant="light" loading={set.isPending} onClick={run}>{t(editor ? "Take the Boilà cap back" : "Give the Boilà cap")}</Button>;
+  return <Button variant="light" loading={set.isPending} onClick={run}>{t(editor ? "Take the Coilà bean back" : "Give the Coilà bean")}</Button>;
 }
 
 /** The pile on a profile. Someone with none has no pile; on your own, it says how to start one. */
@@ -78,24 +80,24 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
         {caps.length ? (
           <>
             <Pile caps={caps} />
-            {editor ? <BoilaCap size={SIZE} /> : null}
+            {editor ? <CoilaCap size={SIZE} /> : null}
             <span className="cap-points"><b>{nf(points)}</b> {t(points === 1 ? "point" : "points")}</span>
-            <span className="sr-only">{t(caps.length === 1 ? "%{n} bottle cap" : "%{n} bottle caps", { n: caps.length })}{editor ? `, ${t("The Boilà cap")}` : ""}</span>
+            <span className="sr-only">{t(caps.length === 1 ? "%{n} coffee bean" : "%{n} coffee beans", { n: caps.length })}{editor ? `, ${t("The Coilà bean")}` : ""}</span>
           </>
         ) : editor ? (
           <>
-            <BoilaCap size={46} />
-            <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{t(own ? "Your corrections go live straight away" : "Their corrections go live straight away")}</span></span>
+            <CoilaCap size={46} />
+            <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{t(own ? "Your corrections go live straight away" : "Their corrections go live straight away")}</span></span>
           </>
         ) : (
           <>
-            <Cap colour="gold" print="place" size={46} />
-            <span className="cap-start"><b>{t(own ? "Collect bottle caps" : "No bottle caps yet")}</b><span className="muted">{t(own ? "Add or correct places and drinks" : "Give the Boilà cap")}</span></span>
+            <Cap colour="gold" size={46} />
+            <span className="cap-start"><b>{t(own ? "Collect coffee beans" : "No coffee beans yet")}</b><span className="muted">{t(own ? "Add or correct places and coffees" : "Give the Coilà bean")}</span></span>
           </>
         )}
       </PressButton>
-      <Sheet open={open} onClose={() => setOpen(false)} title={t("Bottle caps")}>
-        <p>{t("You earn one when a place or drink you add or correct is approved. The more useful it is, the more it's worth.")}</p>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("Coffee beans")}>
+        <p>{t("You earn one when a place or coffee you add or correct is approved. The more useful it is, the more it's worth.")}</p>
         <ul className="cap-list">
           {COLOURS.map((c) => {
             const n = caps.filter((x) => x.colour === c).length;
@@ -108,12 +110,12 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
             );
           })}
         </ul>
-        <p className="cap-boila">
-          <BoilaCap size={52} />
-          <span className="cap-start"><b>{t("The Boilà cap")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
+        <p className="cap-coila">
+          <CoilaCap size={52} />
+          <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
         </p>
         {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
-        <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Cap colour="white" print={what} size={34} /> {t(words)}</li>)}</ul>
+        <ul className="cap-key">{FOR.map(([what, words]) => <li key={what}><Icon name={ICON[what]} size={22} /> {t(words)}</li>)}</ul>
       </Sheet>
     </>
   );

@@ -34,13 +34,13 @@ function scopeRules(container, root) {
 }
 
 const themePreference = () => ({
-  postcssPlugin: "boila-theme-preference",
+  postcssPlugin: "coila-theme-preference",
   Once(root) {
     root.walkAtRules("media", (media) => {
-      if (!DARK.test(media.params) || media.raws.boilaTheme) return;
+      if (!DARK.test(media.params) || media.raws.coilaTheme) return;
       const rest = media.params.replace(DARK, "").replace(/^\s*and\s+|\s+and\s*$/gi, "").replace(/\s+and\s+and\s+/gi, " and ").trim();
       const forced = media.clone();
-      forced.raws.boilaTheme = true;
+      forced.raws.coilaTheme = true;
       scopeRules(forced, FORCED);
       if (rest) {
         forced.params = rest;
@@ -49,7 +49,7 @@ const themePreference = () => ({
         media.after(forced.nodes);
       }
       scopeRules(media, SYSTEM);
-      media.raws.boilaTheme = true;
+      media.raws.coilaTheme = true;
     });
   },
 });

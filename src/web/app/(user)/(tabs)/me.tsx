@@ -5,11 +5,11 @@ import CapPile from "../../../ui/CapPile";
 import Icon from "../../../ui/Icon";
 import RecentDays from "../../../ui/RecentDays";
 import { Loading } from "../../../ui/State";
-import { Favourites, MeHeader, PeriodStats, Wellbeing } from "../../../ui/profile";
+import { Favourites, MeHeader, PeriodStats } from "../../../ui/profile";
 import { Dancers } from "../../../ui/StepArt";
 import { t } from "../../../ui/i18n";
 
-/** Me: your profile, your drinking by period, and how you felt after. */
+/** Me: your profile, your coffees by period, and what you like. */
 export default function Me() {
   const { userId } = useAuth();
   const { data: me, isPending } = useMe();
@@ -28,7 +28,6 @@ export default function Me() {
         <div className="stack">
           <PeriodStats userId={userId} />
           <CapPile userId={userId} own />
-          <Wellbeing />
           <Favourites userId={userId} />
           <RecentDays userId={userId} />
         </div>

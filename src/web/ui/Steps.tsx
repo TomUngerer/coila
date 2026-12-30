@@ -13,16 +13,14 @@ import { t } from "./i18n";
 const SIZE = [100, 70, 60];
 /** The step shown last, so the circles grow and shrink from there: each step is its own screen. */
 let last: number | null = null;
-/** How full the glass was, so it drains from there. */
-let lastMl = 500;
 
 /**
  * The check-in's three steps, the current one large and dark, the others grey. Once you're checked in you can jump between them;
  * before that the place comes first. `onConfirm`: something on this screen isn't saved yet, so a tap on another circle
  * saves it, as the button does, then goes to that step.
- * `friends` and `ml` are what's picked on this screen, not saved yet.
+ * `friends`: how many are picked on this screen, not saved yet.
  */
-export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 | 2; ml?: number; friends?: number; onConfirm?: (href: string) => void }) {
+export default function Steps({ at, friends, onConfirm }: { at: 0 | 1 | 2; friends?: number; onConfirm?: (href: string) => void }) {
   const { userId } = useAuth();
   const { data: visit } = useUserVisitCurrent(userId);
   useFriendGroupsByUser(userId); // asked for from the first step, so the People step opens complete
@@ -30,7 +28,6 @@ export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 
   const circle = useCircle<HTMLButtonElement>("step");
   const [big, setBig] = useState(last ?? at);
   const [moved] = useState(last !== null && last !== at); // from another step: the pin grows from its small self, not from nothing
-  useEffect(() => { if (at === 2) lastMl = ml; }, [at, ml]);
   useEffect(() => {
     last = at;
     const id = requestAnimationFrame(() => setBig(at));
@@ -42,7 +39,7 @@ export default function Steps({ at, ml = 500, friends, onConfirm }: { at: 0 | 1 
   const steps: { href: string; label: string; art: ReactNode; done: boolean; prepare?: () => void }[] = [
     { href: "/check-in/place", label: t("Place"), art: <PinArt />, done: !!visit, prepare: () => queryClient.setQueryData(["selected", "location"], visit?.location ?? null) },
     { href: "/check-in/people", label: t("People"), art: <PeopleArt friends={(friends ?? visit?.attendees?.length ?? 0) > 0} />, done: !!visit?.attendees?.length, prepare: () => queryClient.setQueryData(["selected", "users"], visit?.attendees ?? []) },
-    { href: "/check-in/drink", label: t("Drinks"), art: <DrinkArt ml={big !== 2 ? 0 : at === 2 ? ml : lastMl} />, done: !!visit?.drinks?.length },
+    { href: "/check-in/drink", label: t("Coffees"), art: <DrinkArt full={big === 2} />, done: !!visit?.drinks?.length },
   ];
   return (
     <nav aria-label={t("Check-in steps")}>

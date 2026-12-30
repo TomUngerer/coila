@@ -29,7 +29,7 @@ export default function Invite() {
     try {
       const a = document.createElement("a");
       a.href = await qrPng(url);
-      a.download = `boila-${me.username}.png`;
+      a.download = `coila-${me.username}.png`;
       a.click();
     } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };

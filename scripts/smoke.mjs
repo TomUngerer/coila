@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * Smoke test: drives the running app in headless Chrome through the run-boila
- * driver (.claude/skills/run-boila/driver.mjs) and fails if any screen is
+ * Smoke test: drives the running app in headless Chrome through the run-coila
+ * driver (.claude/skills/run-coila/driver.mjs) and fails if any screen is
  * blank, shows the error boundary or a not-found page, or logs a browser error.
  *
- *   npm run smoke                       # against http://localhost:4341
- *   BOILA_URL=http://localhost:4341 npm run smoke
+ *   npm run smoke                       # against http://localhost:4342
+ *   COILA_URL=http://localhost:4342 npm run smoke
  *
  * Needs the local Convex backend and the dev server running, DEV_EMAIL_INBOX=1
  * on the backend (sign-up is confirmed through the dev inbox), and the driver's
- * dependency: npm install --prefix .claude/skills/run-boila
+ * dependency: npm install --prefix .claude/skills/run-coila
  *
- * Each run signs up a new user (smoke<timestamp>@boila.test) in the local
+ * Each run signs up a new user (smoke<timestamp>@coila.test) in the local
  * database, in a fresh browser profile, so runs don't depend on each other.
- * Screenshots: $TMPDIR/boila-smoke-<timestamp>/shots.
+ * Screenshots: $TMPDIR/coila-smoke-<timestamp>/shots.
  */
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -22,13 +22,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DRIVER = join(ROOT, ".claude/skills/run-boila/driver.mjs");
-const BASE = (process.env.BOILA_URL || "http://localhost:4341").replace(/\/$/, "");
+const DRIVER = join(ROOT, ".claude/skills/run-coila/driver.mjs");
+const BASE = (process.env.COILA_URL || "http://localhost:4342").replace(/\/$/, "");
 const STAMP = Date.now();
-const OUT = join(tmpdir(), `boila-smoke-${STAMP}`);
+const OUT = join(tmpdir(), `coila-smoke-${STAMP}`);
 const USER = `smoke${STAMP}`;
 // A real bar from the Marseille import (seed:marseille), where the smoke user checks in.
-const BAR = "Coquetel Club";
+const BAR = "Bonino café";
+/** Its number in convex/seed.ts, on a backend filled by seed:all. */
+const FLAT_WHITE = 10;
 const PASSWORD = "Smoke-Test-1";
 
 function fail(msg) {
@@ -37,12 +39,12 @@ function fail(msg) {
 }
 
 // ------------------------------------------------------------- preflight
-if (!existsSync(join(ROOT, ".claude/skills/run-boila/node_modules/playwright-core"))) fail("driver not installed: npm install --prefix .claude/skills/run-boila");
+if (!existsSync(join(ROOT, ".claude/skills/run-coila/node_modules/playwright-core"))) fail("driver not installed: npm install --prefix .claude/skills/run-coila");
 try {
   const r = await fetch(BASE + "/");
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
 } catch (e) {
-  fail(`the app isn't answering at ${BASE} (${e.message}). Start it: npx astro dev --background --port 4341`);
+  fail(`the app isn't answering at ${BASE} (${e.message}). Start it: npx astro dev --background --port 4342`);
 }
 let inbox = "";
 try {
@@ -58,31 +60,39 @@ const screen = (path, name, ...expects) => [`goto ${path}`, "check", ...expects.
 /** Fails the run (driver prints ERROR) when the JS throws. */
 const assert = (js, message) => `eval (() => { if (!(${js})) throw new Error(${JSON.stringify(message)}); return "ok"; })()`;
 
-/** Change what BAR serves, as the app does. Before "add", the hidden visit must have left no trace of its 1664. */
+/** Change what BAR serves, as the app does. Before "add", the hidden visit must have left no trace of its flat white. */
 const menu = (call, args) => `eval (async () => {
   const { api, m, q } = await import("/src/shared/lib/convex.ts");
   const bar = (await q(api.places.locationList, {})).find((l) => l.name === ${JSON.stringify(BAR)}).id;
-  const had = (await q(api.menus.drinksAt, { place: bar })).some((d) => d.id === 1);
+  const had = (await q(api.menus.drinksAt, { place: bar })).some((d) => d.id === ${FLAT_WHITE});
   await m(api.menus.${call}, { place: bar, ${args} });
   if (had !== ${call === "setGone"}) throw new Error("What a bar serves: a hidden visit showed, or adding by hand didn't");
   return "ok";
 })()`.replace(/\s*\n\s*/g, " ");
 
+/** `SMOKE=log` or `SMOKE=screens`: one half only, so both can run at the same time (each has its own user). */
+const HALF = process.env.SMOKE;
+const inLog = (list) => (HALF === "screens" ? [] : list);
+const inScreens = (list) => (HALF === "log" ? [] : list);
+
 const steps = [
+  ...inScreens([
   "# signed out",
   ...screen("/sign-in", "sign-in", "Sign in"),
   ...screen("/sign-up", "sign-up", "Create account"),
   ...screen("/forgot-password", "forgot-password"),
+  ]),
 
   "# sign up, confirm through the dev inbox, land signed in",
-  `signup ${USER}@boila.test ${PASSWORD} ${USER}`,
+  `signup ${USER}@coila.test ${PASSWORD} ${USER}`,
   "verify",
 
+  ...inLog([
   "# a new account starts with the welcome screens, once",
-  ...screen("/", "welcome", "Check in and log your drinks"),
+  ...screen("/", "welcome", "Check in and log your coffees"),
   assert(`location.pathname === "/welcome"`, "A new account didn't start with the welcome screens"),
   "click Next",
-  "expect Your night, at a glance",
+  "expect Your coffees, day by day",
   "click Next",
   "expect Find your mates",
   "click Next",
@@ -91,46 +101,42 @@ const steps = [
   assert(`location.pathname === "/"`, "The welcome screens didn't end on Today"),
   ...screen("/", "today", "Ready to start?"),
   "# an empty calendar says how it works",
-  ...screen("/calendar", "calendar-new", "Your nights out, day by day"),
+  ...screen("/calendar", "calendar-new", "Your coffees, day by day"),
   "goto /",
 
   "# log a drink: check in at a place (searched, not the nearby ones, which",
-  "# depends on location), skip company, pick a drink and a size. Clicks stay in the",
+  "# depends on location), skip company, pick a coffee, which logs it. Clicks stay in the",
   "# app: a goto to a page outside the flow would drop what was picked.",
   "click .today-checkin",
   "check",
   // Hidden from others before the bar is picked: picking it checks in at once, and Today says it's private.
   "click .step .check",
-  "fill Search locations = Coquetel",
+  "fill Search locations = Bonino",
   assert(`document.querySelector(".step .check input").checked`, "Searching unticked \"Hide this visit\""),
   `click ${BAR}`,
   assert(`location.pathname === "/check-in/people"`, "Checking in didn't move on to who you're with"),
   "click Skip",
   assert(`location.pathname === "/check-in/drink"`, "Skipping company didn't move on to the drink"),
-  "click 1664",
-  "click Pint",
-  "click Submit",
+  "click Flat white",
+  "sleep 800",
   assert(`location.pathname === "/"`, "Logging the drink didn't return to Today"),
-  // 500 ml at 5.5 %: 22 g of alcohol, 2.2 French units (10 g each).
   `expect ${BAR}`,
   "expect Private visit",
-  "expect 1 pint",
-  "expect 2.2",
+  "expect 1 coffee",
   "ss logged-today",
   "click .same-again",
-  "expect 2 pints",
-  "expect 4.4",
+  "expect 2 coffees",
   "click Calendar",
   "check",
   `expect ${BAR}`,
-  "expect 4.4 units",
+  "expect 2",
   "ss logged-calendar",
 
   "# the tabs",
   // Mid-session, Explore starts with what your bar serves. A hidden visit's drinks aren't added to that; one put on the list by hand is.
-  menu("add", "drinks:[1]"),
-  ...screen("/explore?tab=drinks", "explore-drinks", `Poured at ${BAR}`),
-  menu("setGone", "drink:1,gone:true"),
+  menu("add", `drinks:[${FLAT_WHITE}]`),
+  ...screen("/explore?tab=drinks", "explore-drinks", `Served at ${BAR}`),
+  menu("setGone", `drink:${FLAT_WHITE},gone:true`),
   "click Places",
   "check",
   "sleep 1500",
@@ -150,28 +156,31 @@ const steps = [
   "ss person",
   ...screen("/calendar", "calendar", "Add a visit"),
   ...screen("/me", "me", `@${USER}`),
-  "# no bottle caps yet: how to earn them",
+  "# no coffee beans yet: how to earn them",
   "click .cap-pile",
   "expect A place added or corrected",
   "ss caps",
 
   "# a drink, and its edit form (opens prefilled)",
   ...screen("/explore?tab=drinks", "explore-again"),
-  "click 1664",
+  "click Flat white",
   "check",
-  "expect Kronenbourg",
+  "expect With milk",
   "ss drink",
-  "goto /drinks/1/edit",
+  `goto /drinks/${FLAT_WHITE}/edit`,
   "check",
   "sleep 1000",
-  assert(`document.querySelector("input")?.value === "1664"`, "Edit drink didn't prefill the name"),
+  assert(`document.querySelector("input")?.value === "Flat white"`, "Edit drink didn't prefill the name"),
 
+  ...screen("/stats/drinks", "stats-drinks", "Flat white"),
+  ...screen("/stats/places", "stats-places", BAR),
+  ]),
+
+  ...inScreens([
   "# everything else a signed-in user can open",
   ...screen("/drinks/new", "drink-new", "Select type"),
   ...screen("/places/new", "place-new"),
   ...screen("/stats", "stats"),
-  ...screen("/stats/drinks", "stats-drinks", "1664"),
-  ...screen("/stats/places", "stats-places", BAR),
   ...screen("/stats/favourite-drinks", "stats-fav-drinks"),
   ...screen("/stats/favourite-places", "stats-fav-places"),
   ...screen("/stats/disliked-drinks", "stats-disliked-drinks"),
@@ -194,12 +203,11 @@ const steps = [
   ...screen("/invite-out", "invite-out"),
   ...screen("/visits/new", "visit-new"),
   ...screen("/me/relationships", "relationships"),
-  ...screen("/drinks/new-subtype", "subtype-new"),
   ...screen("/places/new-type", "place-type-new"),
   ...screen("/places/edit-hours", "place-hours"),
   ...screen("/search/people", "search-people"),
   ...screen("/search/drink-types", "search-drink-types"),
-  ...screen("/search/menu?place=417", "search-menu"),
+  ...screen("/search/menu?place=1", "search-menu"),
 
   "# desktop layout (labelled sidebar from 1100px)",
   "viewport 1280 800",
@@ -208,6 +216,7 @@ const steps = [
   ...screen("/calendar", "desktop-calendar"),
   ...screen("/me", "desktop-me"),
   "viewport 390 844",
+  ]),
 
   "# sign out",
   "signout",
@@ -219,7 +228,7 @@ const steps = [
 
 // ------------------------------------------------------------------- run
 console.log(`smoke: ${BASE}, user ${USER}, screenshots in ${join(OUT, "shots")}`);
-const driver = spawn(process.execPath, [DRIVER], { cwd: ROOT, env: { ...process.env, BOILA_URL: BASE, BOILA_OUT: OUT }, stdio: ["pipe", "pipe", "inherit"] });
+const driver = spawn(process.execPath, [DRIVER], { cwd: ROOT, env: { ...process.env, COILA_URL: BASE, COILA_OUT: OUT }, stdio: ["pipe", "pipe", "inherit"] });
 driver.stdin.end(steps.join("\n") + "\n");
 
 let out = "";

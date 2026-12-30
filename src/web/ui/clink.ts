@@ -2,8 +2,8 @@ import type { MouseEvent, PointerEvent } from "react";
 import { haptic, knocks } from "./haptics";
 import { reducedMotion } from "./motionPrefs";
 
-/** Said to the beer behind Today (BeerBackdrop), so it rocks too. */
-export const CLINK = "boila-clink";
+/** Said to the coffee behind Today (CoffeeBackdrop), so it rocks too. */
+export const CLINK = "coila-clink";
 /** Tipped this far at most, in degrees; further along, the finger moves it less and less. */
 const TIP = 26;
 /** A finger that moved less than this was tapping. */
@@ -28,10 +28,10 @@ const HERE = ".glass-in:not(.glass-gone)";
 /** The glass without its shadow, which stays on the ground. */
 const rock = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE} .glass-rock`);
 
-/** What's in it, unless it's empty or full to the foam. */
-const beer = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE} [data-level]`);
+/** What's in it, unless it's empty. */
+const coffee = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE} [data-level]`);
 
-/** It stands on the corner it leans over: the right one when it leans right. `data-foot`: how far they are from its middle, in % of its box (BeerAmount.tsx). */
+/** It stands on the corner it leans over: the right one when it leans right. `data-foot`: how far they are from its middle, in % of its box (Cup.tsx). */
 const corner = (glass: HTMLElement, lean: number) => `${50 + Math.sign(lean) * Number(rock(glass)?.dataset.foot ?? 22)}% 100%`;
 
 /** Rocks from corner to corner until it stands still. `leans`: the furthest point of each swing, in degrees. */
@@ -54,9 +54,9 @@ function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration:
       frames.push({ ...o, rotate: "0deg", offset: i === leans.length - 1 ? 1 : at });
       if (!n) beats.push({ at: at * duration, ms: LANDS[i] ?? 5 });
     });
-    // The beer turns the other way by as much: level.
+    // The coffee turns the other way by as much: level.
     const level = frames.map(({ rotate, offset, easing }) => ({ rotate: `${-parseFloat(String(rotate))}deg`, offset, ...(easing ? { easing } : {}) }));
-    return [rock(glass)?.animate(frames, { duration }), beer(glass)?.animate(level as Keyframe[], { duration })];
+    return [rock(glass)?.animate(frames, { duration }), coffee(glass)?.animate(level as Keyframe[], { duration })];
   }));
   knocks(beats);
 }
@@ -137,7 +137,7 @@ function nudge(e: MouseEvent<HTMLElement>) {
   settle(e.currentTarget, [9, -5.5, 3, -1.2, 0.4].map((d) => d * to), 745);
 }
 
-/** A total's glasses and keg (BeerAmount.tsx), just for fun too. A swipe across them is for changing the period, not a tap. */
+/** A total's cup (Cup.tsx), just for fun too. A swipe across them is for changing the period, not a tap. */
 let pressed = 0;
 export const tappable = {
   onPointerDown(e: PointerEvent<HTMLElement>) { pressed = e.clientX; },
@@ -150,7 +150,7 @@ export function rocking(onTap: () => boolean) {
     if (!hold || hold.id !== e.pointerId || !hold.tipping) return;
     const { lean } = hold, el = rock(e.currentTarget);
     el?.style.removeProperty("rotate");
-    beer(e.currentTarget)?.style.removeProperty("rotate");
+    coffee(e.currentTarget)?.style.removeProperty("rotate");
     settle(e.currentTarget, [1, -0.55, 0.3, -0.14, 0.05].map((k) => k * lean), 925, true);
   };
   return {
@@ -169,7 +169,7 @@ export function rocking(onTap: () => boolean) {
       const el = rock(e.currentTarget);
       el?.style.setProperty("transform-origin", corner(e.currentTarget, hold.lean));
       el?.style.setProperty("rotate", `${hold.lean}deg`);
-      beer(e.currentTarget)?.style.setProperty("rotate", `${-hold.lean}deg`);
+      coffee(e.currentTarget)?.style.setProperty("rotate", `${-hold.lean}deg`);
     },
     onPointerUp: end,
     onPointerCancel: end,

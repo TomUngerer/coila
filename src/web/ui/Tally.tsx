@@ -20,7 +20,7 @@ export function Tally({ href, icon, label, n, of }: Props) {
   );
 }
 
-/** The wide one: out of everything in Boilà, with a bar that fills. `percent`: said too, on the right. */
+/** The wide one: out of everything in Coilà, with a bar that fills. `percent`: said too, on the right. */
 export function TallyOf({ href, icon, label, n, total, of, percent }: Props & { total?: number; percent?: boolean }) {
   const part = n && total ? Math.min(100, (n / total) * 100) : 0;
   return (

@@ -12,7 +12,7 @@ import { MenuSwitch } from "../../../ui/Menu";
 import { AlertsRow } from "../../../ui/PhoneAlerts";
 import { PeopleArt } from "../../../ui/StepArt";
 import { useSwipe } from "../../../ui/swipe";
-import { LifeDemo, PintDemo } from "../../../ui/WelcomeArt";
+import { CupDemo } from "../../../ui/WelcomeArt";
 import { setWelcomed } from "../../../ui/welcomed";
 
 function Mates() {
@@ -29,17 +29,17 @@ function Mates() {
   );
 }
 
-/** What Boilà does, in four screens: once for a new account (the layout sends it here), and from Settings after that. */
+/** What Coilà does, in four screens: once for a new account (the layout sends it here), and from Settings after that. */
 export default function Welcome() {
   const { data: me } = useMe();
   const update = useUpdateMe();
   const [at, setAt] = useState(0);
 
   const pages: { title: string; art: ReactNode; text: string; more?: ReactNode }[] = [
-    { title: t("Check in and log your drinks"), art: <PintDemo label={t("Pour it again")} />, text: t("Choose where you are, then what you're drinking. Your glass fills up as the night goes on.") },
-    { title: t("Your night, at a glance"), art: <LifeDemo label={t("Play it again")} />, text: t("Every drink adds to your total. Tell us how you feel the next morning, and Boilà learns how your nights tend to affect you.") },
-    { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your mates are out, and let them see you. Want a night to yourself? Go ninja."), more: <Mates /> },
-    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your mates are out, and keep Boilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
+    { title: t("Check in and log your coffees"), art: <CupDemo label={t("Pour it again")} />, text: t("Choose where you are, then your coffee. One tap and it's counted.") },
+    { title: t("Your coffees, day by day"), art: <Icon name="calendar-check" size={84} />, text: t("The Calendar keeps every café and every coffee. Forgot one? Add it to the day it was.") },
+    { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your mates are out, and let them see you. Want a coffee in peace? Go ninja."), more: <Mates /> },
+    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your mates are out, and keep Coilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
   ];
   const last = at === pages.length - 1;
   const go = (n: number) => { setAt(Math.max(0, Math.min(pages.length - 1, n))); scrollTo(0, 0); };
@@ -57,7 +57,7 @@ export default function Welcome() {
   return (
     <>
     {/* `page` and `out`: the bar only notices a new arrow when something else changes with it. */}
-    <Screen options={{ headerLeft, page: at, out: !!me && !me.welcome, pageTitle: "How Boilà works" }} />
+    <Screen options={{ headerLeft, page: at, out: !!me && !me.welcome, pageTitle: "How Coilà works" }} />
     <div className="page flow step welcome" {...swipe.handlers}>
       <div className="welcome-page" key={at} style={swipe.dx ? { transform: `translateX(${swipe.dx}px)` } : undefined}>
         <h1 className="step-title" aria-live="polite">{page.title}</h1>

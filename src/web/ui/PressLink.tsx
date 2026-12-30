@@ -1,7 +1,7 @@
 import { useRef, type ComponentProps } from "react";
 import { usePress } from "./usePress";
 
-/** A link out of Boilà (maps, a website, a phone number) drawn as a button: it finishes its press before leaving. */
+/** A link out of Coilà (maps, a website, a phone number) drawn as a button: it finishes its press before leaving. */
 export default function PressLink({ href, ...rest }: Omit<ComponentProps<"a">, "ref" | "onClick" | "onPointerDown">) {
   const ref = useRef<HTMLAnchorElement>(null);
   const going = useRef(false);

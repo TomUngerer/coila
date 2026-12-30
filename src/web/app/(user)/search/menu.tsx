@@ -53,7 +53,7 @@ export default function SearchMenu() {
     try {
       await add.mutateAsync({ place, drinks: picked.map((d) => d.id) });
       set([]);
-      toast(picked.length === 1 ? t("%{name} added", { name: picked[0].name }) : t("%{n} drinks added", { n: picked.length }));
+      toast(picked.length === 1 ? t("%{name} added", { name: picked[0].name }) : t("%{n} coffees added", { n: picked.length }));
       router.back();
     } catch (e) {
       toast(friendlyError(e, t("Couldn't save. Try again.")), "error");
@@ -63,7 +63,7 @@ export default function SearchMenu() {
   const found = searchResults.filter((d) => !chosen.has(String(d.id)));
   return (
     <div className="page flow picker">
-      <SearchInput value={query} onChange={setQuery} placeholder={t("Beer, brewery, style…")} label={t("Search drinks")} />
+      <SearchInput value={query} onChange={setQuery} placeholder={t("Flat white, iced, decaf…")} label={t("Search coffees")} />
       {picked.length ? (
         <Section title={t("Ready to add")}>
           <ul className="list list--cards list--picked">
@@ -85,7 +85,7 @@ export default function SearchMenu() {
       ) : others.length ? <Section title={getString("search.drinks.suggested_drinks")}>{list(others)}</Section> : null}
       {picked.length ? (
         <div className="flow-foot step-foot">
-          <BigButton loading={add.isPending} onClick={save}>{picked.length === 1 ? t("Add to the list") : t("Add %{n} drinks", { n: picked.length })}</BigButton>
+          <BigButton loading={add.isPending} onClick={save}>{picked.length === 1 ? t("Add to the list") : t("Add %{n} coffees", { n: picked.length })}</BigButton>
         </div>
       ) : null}
     </div>

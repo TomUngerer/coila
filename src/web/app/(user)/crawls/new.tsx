@@ -12,13 +12,13 @@ export default function NewCrawl() {
     <CrawlForm
       draft={draft}
       set={set}
-      submitLabel={t("Create pub crawl")}
+      submitLabel={t("Create coffee crawl")}
       busy={insert.isPending}
       onCancel={() => { clear(); router.back(); }}
       onSubmit={async (data) => {
         const res: any = await insert.mutateAsync(data);
         clear();
-        toast(t("Pub crawl created"));
+        toast(t("Coffee crawl created"));
         const id = res?.id ?? res;
         typeof id === "number" ? router.replace(`/crawls/${id}`) : router.back();
       }}

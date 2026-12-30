@@ -10,8 +10,7 @@ import { AlertsSetting } from "../../../../ui/PhoneAlerts";
 import { Loading } from "../../../../ui/State";
 import { toast } from "../../../../ui/toast";
 import { t } from "../../../../ui/i18n";
-import { beerOn, isPhone, saveBeer } from "../../../../ui/beerTest";
-import { saveGlass } from "../../../../ui/drink/glasses";
+import { backdropOn, isPhone, saveBackdrop } from "../../../../ui/backdropOn";
 import { useTilt } from "../../../../ui/useTilt";
 import { getTheme, setTheme, type Theme } from "../../../../ui/theme";
 
@@ -21,7 +20,7 @@ export default function Preferences() {
   const { data: me } = useMe();
   const update = useUpdateMe();
   const [theme, setThemeState] = useState<Theme>(getTheme);
-  const [beer, setBeer] = useState(beerOn);
+  const [backdrop, setBackdrop] = useState(backdropOn);
   const tilts = useTilt();
   if (!me) return <Loading />;
   const m = me as any;
@@ -40,14 +39,14 @@ export default function Preferences() {
           />
         } />
         {/* Only where there can be any: a phone that says how it's held. */}
-        {isPhone() && tilts ? <MenuSwitch icon="beer-glass-full" label={t("Beer behind Today")} sub={t("It moves when you tilt your phone")} checked={beer} onChange={(on) => { setBeer(on); saveBeer(on); }} /> : null}
+        {isPhone() && tilts ? <MenuSwitch icon="coffee-cup" label={t("Coffee behind Today")} sub={t("It moves when you tilt your phone")} checked={backdrop} onChange={(on) => { setBackdrop(on); saveBackdrop(on); }} /> : null}
       </MenuGroup>
       <MenuGroup title={t("Language")}>
-        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => { if (language === "mrs" && m.language !== "mrs") saveGlass("pastis"); save({ language }); }} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l.value} /> {l.label}</> }))} />
+        <MenuSelect icon="language" label={t("Preferred language")} value={m.language || "en"} onChange={(language) => save({ language })} options={ACCOUNT_LANGUAGES.map((l) => ({ value: l.value, label: <><Flag of={l.value} /> {l.label}</> }))} />
       </MenuGroup>
       <AlertsSetting />
-      <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a drink within 1.5 km. Your location is used while the app is open.")}>
-        <MenuSwitch icon="location-dot" label={t("Mates drinking near me")} checked={m.nearbyAlerts !== false} onChange={(on) => save({ nearby_alerts: on })} />
+      <MenuGroup title={t("Notifications")} note={t("Get a notification when a mate logs a coffee within 1.5 km. Your location is used while the app is open.")}>
+        <MenuSwitch icon="location-dot" label={t("Mates having a coffee near me")} checked={m.nearbyAlerts !== false} onChange={(on) => save({ nearby_alerts: on })} />
       </MenuGroup>
     </div>
   );

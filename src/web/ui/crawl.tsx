@@ -13,7 +13,7 @@ export function CrawlCard({ crawl, size = "small" }: { crawl: any; size?: "large
   return (
     <Link href={`/crawls/${crawl.id}`} className={`crawl-card crawl-card--${size}`}>
       <img src={crawl.image || DEFAULT} alt="" loading="lazy" />
-      <span className="crawl-stops" aria-label={`${stops} stops`}>{stops} <Icon name="beer-glass-full" size={size === "large" ? 22 : 18} /></span>
+      <span className="crawl-stops" aria-label={`${stops} stops`}>{stops} <Icon name="coffee-cup" size={size === "large" ? 22 : 18} /></span>
       <span className="crawl-card-text">
         <span className="crawl-card-title">{crawl.title}</span>
         {size === "large" && crawl.excerpt ? <span className="crawl-card-excerpt">{crawl.excerpt}</span> : null}
@@ -56,7 +56,7 @@ export function Shelf({ title, href, children, empty }: { title: string; href?: 
 export function CrawlPages({ query, empty }: { query: any; empty: ReactNode }) {
   const { data, status, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
   if (status === "pending") return <div className="page"><div className="skeleton" style={{ height: 120 }} /></div>;
-  if (status === "error") return <div className="page"><p className="notice notice--error">{t("Couldn't load pub crawls. Try again.")}</p></div>;
+  if (status === "error") return <div className="page"><p className="notice notice--error">{t("Couldn't load coffee crawls. Try again.")}</p></div>;
   const crawls = data?.pages.flatMap((p: any) => p.crawls) ?? [];
   return (
     <div className="page page--wide stack">

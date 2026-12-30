@@ -1,10 +1,3 @@
-/** One glyph per kind of drink: beer glass, wine glass, cider bottle, cocktail glass, spirits tumbler. */
-export function drinkIcon(drink: any) {
-  const type = String(drink?.type?.name ?? "").toLowerCase();
-  const sub = String(drink?.subtype?.name ?? "").toLowerCase();
-  if (type === "cocktail") return "cocktail";
-  if (/wine|vin|rosé|rose|champagne/.test(type + " " + sub)) return "wine-glass-full";
-  if (/cider|cidre/.test(type)) return "bottle-full";
-  if (/spirit|spiritueux|pastis|whisk|rhum|rum|gin|vodka/.test(type + " " + sub)) return "glass-full";
-  return "beer-glass-full";
-}
+/** One glyph per kind of coffee, by its number: the names change with the language, the seed always makes them in this order. */
+const ICONS: Record<number, string> = { 3: "filter", 4: "snowflake", 5: "cookie-bite" };
+export const drinkIcon = (drink: any) => ICONS[Number(drink?.type?.id)] ?? "coffee-cup";

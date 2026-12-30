@@ -1,5 +1,5 @@
 /*
- * Boilà: the Android app's look (the logo's lettering, #222 ink on #ecf0f1, one orange), as web CSS.
+ * Coilà: the Android app's look (the logo's lettering, #222 ink on #f5f0e9, one coffee brown), as web CSS.
  * Phones get the APK layout; from 700px the bottom menu becomes a side rail,
  * from 1100px a labelled sidebar, and pages use the width they're given.
  */
@@ -20,17 +20,17 @@
 :root {
 	--font: "liquor-store", "Squada One", sans-serif;
 	--ink: #222222;
-	--bg: #ecf0f1;
+	--bg: #f5f0e9;
 	--white: #ffffff; /* real white: text and marks on dark fills */
 	--surface: #ffffff; /* cards, sheets, inputs */
 	--solid: #222222; /* dark fills: primary buttons, pressed chips, the Calendar bar */
 	--key: #3a3a3a; /* the black buttons' face: light enough for their black edge to show */
-	--tint: #f5ac56;
-	--tint-edge: #b8742a; /* the lip under it */
-	--tint-ink: var(--ink); /* text and icons on light orange */
-	--line: #dfe5e7; /* the APK's lgray, in the background's blue-grey */
-	--muted: #5e5e5e; /* the APK's gray, darkened to pass AA on white, #ecf0f1 and the #dfe5e7 tabs */
-	--card: #e6ebec;
+	--tint: #c89b72;
+	--tint-edge: #8d653f; /* the lip under it */
+	--tint-ink: var(--ink); /* text and icons on light brown */
+	--line: #e8dfd3; /* the APK's lgray, in the background's cream */
+	--muted: #5e5e5e; /* the APK's gray, darkened to pass AA on white, #f5f0e9 and the #e8dfd3 tabs */
+	--card: #ede5da;
 	--red: #eb4664;
 	--red-ink: #c4233f;
 	--green: #5db55d;
@@ -85,7 +85,7 @@
 		--line: #2f3136;
 		--muted: #f3e3c8; /* cream, not gray */
 		--card: #24262a;
-		--tint-ink: #fdbb63;
+		--tint-ink: #e3b78e;
 		--red-ink: #ff7a90;
 		--shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
 		--fill: #2a2c30; /* the light greys (tabs, pressed rows, chips) */
@@ -124,7 +124,6 @@ button,
 .nav-item,
 .chip,
 .action,
-.size,
 .day,
 .hero-bar a,
 .icon-btn {
@@ -143,11 +142,10 @@ button,
 .vf-pick,
 .picker-btn,
 .shelf,
-.size,
 .today-place {
 	transition: transform 120ms var(--ease), background-color 120ms, opacity 120ms;
 }
-.item:is(:active, [data-down]), .chip:active, .slot:is(:active, [data-down]), .vf-place:is(:active, [data-down]), .vf-pick:active, .picker-btn:active, .shelf:active, .size:active {
+.item:is(:active, [data-down]), .chip:active, .slot:is(:active, [data-down]), .vf-place:is(:active, [data-down]), .vf-pick:active, .picker-btn:active, .shelf:active {
 	transform: scale(0.97);
 }
 .icon-btn,
@@ -262,7 +260,7 @@ button {
 	min-height: 100dvh;
 }
 /* The menu and the column stand on the left; the rest is darker than the page. */
-.shell { background: #cdd4d6; }
+.shell { background: #d9cdbd; }
 @media (prefers-color-scheme: dark) { .shell { background: #060707; } }
 .shell-main {
 	background: var(--bg);
@@ -346,17 +344,17 @@ button {
 }
 /* Today: an empty glass that fills up when you pick the tab (the full one is uncovered from the bottom). */
 .nav-glass { display: grid; }
-.nav-glass > .ico { grid-area: 1 / 1; }
-.nav-glass > .ico + .ico {
+.nav-glass > * { grid-area: 1 / 1; }
+.nav-glass > * + * {
 	clip-path: inset(88% 0 0 0);
 	transition: clip-path 0.2s ease-in;
 }
-.nav-item[aria-current] .nav-glass > .ico + .ico {
+.nav-item[aria-current] .nav-glass > * + * {
 	clip-path: inset(0);
 	transition: clip-path 0.6s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-	.nav-item .nav-glass > .ico + .ico { transition: none !important; }
+	.nav-item .nav-glass > * + * { transition: none !important; }
 }
 .nav-date {
 	min-width: 18px;
@@ -380,7 +378,7 @@ button {
 }
 /* The tabs you're not on: icons in the same grey as the photo's ring (their names stay darker, to be readable). */
 /* The 1px edge of the bottom bar, and of Me's slant and round buttons. */
-:root { --hairline: #b9c1c4; }
+:root { --hairline: #c5b8a7; }
 @media (prefers-color-scheme: dark) { :root { --hairline: #4a4d55; } }
 .nav { --nav-off: #8e8e8f; }
 .nav-item:not([aria-current]) .nav-icon {
@@ -421,7 +419,7 @@ button {
 		-webkit-tap-highlight-color: transparent;
 	}
 	.nav-item .nav-icon > .ico,
-	.nav-item .nav-glass > .ico {
+	.nav-item .nav-glass > * {
 		font-size: 24px !important;
 	}
 	.nav-date {
@@ -461,7 +459,7 @@ button {
 /* The scrollbar's strip is kept on every page, or the ones that scroll would sit a little to the left; it's the sides' colour. */
 @media (min-width: 700px) {
 	html { scrollbar-gutter: stable; }
-	html:has(.shell) { background: #cdd4d6; }
+	html:has(.shell) { background: #d9cdbd; }
 }
 @media (min-width: 700px) and (prefers-color-scheme: dark) { html:has(.shell) { background: #060707; } }
 @media (min-width: 700px) {
@@ -990,7 +988,7 @@ a.chip:hover {
 	min-height: 72px;
 	padding: var(--s2) var(--s4) var(--s2) var(--s2);
 	border-radius: var(--r);
-	border: 1px solid var(--edge, #c3ccd0);
+	border: 1px solid var(--edge, #cfc2b1);
 	border-bottom-width: 3px;
 	background: var(--fill, #ffffff);
 	text-align: left;
@@ -1318,54 +1316,11 @@ button.item:hover {
 .toast[data-kind="error"] .toast-timer {
 	background: var(--red);
 }
-/* A logged drink: the little glass fills, then the foam lands. Same proportions as the big BeerGlass. */
-.toast-glass {
-	--s: 29px;
-	position: relative;
-	width: calc(var(--s) * 1.3);
-	height: calc(var(--s) * 1.3);
-	display: inline-flex;
-	align-items: flex-end;
-	justify-content: center;
-}
-.toast-glass img {
-	position: relative;
-	height: var(--s);
-	width: auto;
-	margin-left: calc(var(--s) * 0.14);
-}
-/* Sized to the inside of glass.svg: its bottom sits 10.1% up, its inside is 82.1% tall. */
-.toast-liquid {
-	position: absolute;
-	bottom: calc(var(--s) * 0.101);
-	left: 50%;
-	width: calc(var(--s) * 0.46);
-	height: 0;
-	transform: translateX(-50%);
-	background: var(--tint);
-}
-.toast[data-show="true"] .toast-liquid {
-	animation: toast-fill 0.6s var(--ease) 0.25s forwards;
-}
-@keyframes toast-fill {
-	to { height: calc(var(--s) * 0.821); }
-}
-.toast-glass .toast-foam {
-	position: absolute;
-	height: calc(var(--s) * 0.71); /* same proportion as the big glass */
-	bottom: calc(var(--s) * 0.6);
-	width: auto;
-	margin-left: 0;
-	transform: scale(0.3) translateY(40%);
-	transform-origin: 50% 100%;
-	opacity: 0;
-}
-.toast[data-show="true"] .toast-foam {
-	animation: toast-foam 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) 0.8s forwards;
-}
-@keyframes toast-foam {
-	to { transform: none; opacity: 1; }
-}
+/* A logged coffee: the little cup fills. */
+.toast-cup { display: block; width: 26px; height: 20px; color: #1f1f1f; }
+.toast-liquid { fill: #c89b72; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.toast[data-show="true"] .toast-liquid { animation: toast-fill 0.6s var(--ease) 0.25s forwards; }
+@keyframes toast-fill { to { transform: scaleY(0.85); } }
 
 @media (min-width: 700px) {
 	.toast {
@@ -1447,8 +1402,7 @@ button.item:hover {
 .count[data-pop],
 	.amount-swap,
 	.period-label > span,
-	.action[data-tapped],
-	.size[aria-pressed="true"] .size-icon {
+	.action[data-tapped] {
 		animation: reduced-fade 0.15s ease-out !important;
 	}
 	.segmented-thumb { transition: none !important; }
@@ -1520,23 +1474,7 @@ button.item:hover {
 	position: relative;
 	width: auto;
 }
-.glass-inside { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); overflow: hidden; }
-.glass-liquid[data-level] { border-top: 3px solid #fff; } /* what's left of the foam */
 /* Wider and deeper than the glass, so it still fills the corners when it turns about the middle of its surface. */
-.glass-liquid[data-level]::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 200px; background: inherit; }
-.glass-liquid {
-	position: absolute;
-	bottom: 0;
-	left: -100%;
-	width: 300%;
-	transform-origin: 50% 0;
-	background: var(--tint);
-	transition: height 0.6s var(--ease);
-}
-.glass > .glass-foam {
-	position: absolute;
-	width: auto;
-}
 .amount {
 	display: flex;
 	align-items: center;
@@ -1554,19 +1492,8 @@ button.item:hover {
 	font-size: 16px;
 	font-weight: 700;
 }
-/* Between the words: "1 keg + 18 pints", with the same space either side of each +. The words set the widths, and
-   each drawing is centered over its own, taking no room of its own. */
-.amount-plus {
-	align-self: flex-end;
-	font-size: 16px;
-	font-weight: 700;
-	margin: 0 var(--around, 20px);
-}
 /* Two or three: the circles are evenly spaced, whatever the words under them, with each + between two of them, level with their middles (a circle is 1.3 × the
    drawing, --around 0.28 ×). */
-.amount:has(.amount-plus) { flex-wrap: nowrap; }
-.amount:has(.amount-plus) > .row { position: relative; flex: 0 1 108px; min-width: 0; justify-content: center; }
-.amount:has(.amount-plus) .amount-plus { position: absolute; left: 0; margin: 0; translate: -50% -50%; color: var(--muted); font-size: 20px; line-height: 1; }
 .amount-part > .glass { margin-inline: -80px; }
 .amount-part figcaption { white-space: nowrap; }
 .amount-part .tabular { font-variant-numeric: normal; }
@@ -1637,50 +1564,6 @@ a.today-place:hover {
 }
 .suggest i {
 	color: var(--tint-ink);
-}
-.sizes legend {
-	padding: 0;
-}
-.sizes {
-	border: 0;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: var(--s2);
-}
-.sizes-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--s2);
-}
-.size {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--s1);
-	padding: var(--s2) 0;
-	border: 0;
-	border-radius: var(--r);
-	background: none;
-}
-@media (hover: hover) and (pointer: fine) {
-.size:hover .size-icon {
-	background: rgba(34, 34, 34, 0.16);
-}
-}
-.size-icon {
-	width: 56px;
-	height: 56px;
-	border-radius: 50%;
-	background: rgba(34, 34, 34, 0.1);
-	display: grid;
-	place-items: center;
-	transition: background-color 0.15s;
-}
-.size[aria-pressed="true"] .size-icon {
-	background: color-mix(in srgb, var(--tint) 60%, transparent);
-	box-shadow: 0 0 0 2px var(--tint);
 }
 .item-media--round {
 	border-radius: 50%;
@@ -1761,7 +1644,7 @@ button.item[aria-pressed="true"],
 	min-height: 56px;
 	padding: var(--s2) var(--s4);
 	border-radius: var(--r);
-	border: 1px solid var(--edge, #c3ccd0);
+	border: 1px solid var(--edge, #cfc2b1);
 	border-bottom-width: 2px;
 	background: var(--line);
 	text-align: left;
@@ -1769,7 +1652,7 @@ button.item[aria-pressed="true"],
 }
 @media (hover: hover) and (pointer: fine) {
 .tile:hover {
-	background: var(--fill, #d5dcdf);
+	background: var(--fill, #e0d6c8);
 }
 }
 .tile i {
@@ -1865,7 +1748,7 @@ button.item[aria-pressed="true"],
 }
 /* "Been here": a light grey tick. */
 .icon-btn--dark[data-tone="tick"] {
-	color: #cdd4d6;
+	color: #d9cdbd;
 }
 .detail {
 	margin-top: -40px;
@@ -1895,10 +1778,6 @@ button.item[aria-pressed="true"],
 	gap: var(--s2);
 	font-size: 17px;
 	font-weight: 700;
-}
-.units-out {
-	font-size: 18px;
-	font-weight: 800;
 }
 
 .stats {
@@ -2181,8 +2060,8 @@ button.item[aria-pressed="true"],
 	right: 0;
 	top: calc(var(--safe-t) + 56px);
 	height: 34px;
-	background: var(--fill, #d5dcdf);
-	border-bottom: 1px solid var(--edge, #c3ccd0);
+	background: var(--fill, #e0d6c8);
+	border-bottom: 1px solid var(--edge, #cfc2b1);
 	pointer-events: none;
 }
 .wheel {
@@ -2265,7 +2144,7 @@ button.item[aria-pressed="true"],
 .day[aria-current] {
 	cursor: default;
 	color: var(--ink);
-	background: var(--edge, #c3ccd0);
+	background: var(--edge, #cfc2b1);
 }
 .day[aria-current]:focus:not(:focus-visible) {
 	outline: none;
@@ -2278,10 +2157,10 @@ button.item[aria-pressed="true"],
 	background: color-mix(in srgb, var(--tint) 30%, var(--bg));
 }
 .day[data-today]:not([aria-current]) .day-name {
-	background: color-mix(in srgb, var(--tint) 55%, var(--fill, #d5dcdf));
+	background: color-mix(in srgb, var(--tint) 55%, var(--fill, #e0d6c8));
 	color: #5a3305;
 }
-/* Today, when it's the chosen day: the orange tab, not the grey one. */
+/* Today, when it's the chosen day: the brown tab, not the grey one. */
 .day[aria-current][data-today] {
 	background: color-mix(in srgb, var(--tint) 45%, var(--bg));
 }
@@ -2389,11 +2268,11 @@ button.item[aria-pressed="true"],
 	color: var(--ink);
 }
 }
-/* Totals: an orange "today" box and a black "this week" box. */
+/* Totals: an brown "today" box and a black "this week" box. */
 .total {
 	border: 1px solid var(--ink);
 	overflow: hidden;
-	background: var(--fill, #d5dcdf);
+	background: var(--fill, #e0d6c8);
 }
 .total > h2 {
 	background: var(--solid);
@@ -2411,7 +2290,7 @@ button.item[aria-pressed="true"],
 }
 .total--day > h2 {
 	background: var(--tint);
-	color: var(--ink); /* white on the orange is 1.95:1 */
+	color: var(--ink); /* white on the brown is 1.95:1 */
 }
 /* Number over label, like the Me stats ("0 / units"), side by side. */
 .total dl {
@@ -2440,60 +2319,11 @@ button.item[aria-pressed="true"],
 }
 
 /* How you felt: dashed emoji circles. */
-.feel-box {
-	align-items: center;
-	text-align: center;
-}
-.feel-title {
-	margin: 0;
-	font-size: 15px;
-	font-weight: 700;
-}
 .feel {
 	display: flex;
 	justify-content: center;
 	flex-wrap: wrap;
 	gap: var(--s2);
-}
-/* Each mood: a dashed circle with its word under it, so nobody has to guess. */
-.feel-btn {
-	display: grid;
-	justify-items: center;
-	gap: 4px;
-	width: 62px;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: var(--muted);
-	font-size: 13px;
-	font-weight: 700;
-	line-height: 1.2;
-}
-.feel-emoji {
-	width: 48px;
-	height: 48px;
-	display: grid;
-	place-items: center;
-	border: 1.5px dashed #aaa;
-	border-radius: 50%;
-	font-size: 24px;
-	transition: transform 0.15s var(--ease), background-color 0.15s;
-}
-@media (hover: hover) and (pointer: fine) {
-.feel-btn:hover:not(:disabled) .feel-emoji {
-	background: rgba(0, 0, 0, 0.05);
-}
-}
-.feel-btn:active:not(:disabled) .feel-emoji {
-	transform: scale(0.92);
-}
-.feel-btn[aria-checked="true"] {
-	color: var(--ink);
-}
-.feel-btn[aria-checked="true"] .feel-emoji {
-	border-style: solid;
-	border-color: var(--tint);
-	background: color-mix(in srgb, var(--tint) 35%, transparent);
 }
 .slot { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s4); }
 .plain { border: 0; background: none; padding: 0; }
@@ -2578,7 +2408,7 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .auth-card { background: var(--surface); padding: 28px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
 .auth-hero { align-self: center; margin: 8px 0 6px; }
 .auth-hero .glass--disc { background: var(--bg); } /* a circle in the light too; in the dark it's the spotlight, at the end of this file */
-.auth-hero .glass-in { transform: translateY(-3%) scale(0.8125); } /* as in the spotlight: the pint and its foam fit in it */
+.auth-hero .glass-in { transform: translateY(-3%) scale(0.8125); } /* as in the spotlight: the whole cup fits in it */
 .auth-title { text-align: center; }
 .auth-sub { text-align: center; color: var(--muted); margin-top: -8px; }
 .auth-sub strong { color: var(--ink); }
@@ -2593,39 +2423,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
   .auth-card { padding: 36px 32px 28px; }
 }
 
-/* Foam: when the glass reaches a pint it drops in, squashes, wobbles and settles;
-   when it goes below it sinks back into the glass. */
-/* Leaving: blown off the glass, drifting up and away to the left as it fades. */
-.glass > .glass-foam {
-	transform: translateX(-90%);
-	transform-origin: 30% 100%;
-	opacity: 0;
-	filter: blur(2px);
-	transition:
-		transform 0.3s cubic-bezier(0.4, 0, 0.7, 0.4),
-		opacity 0.25s ease-in 0.05s,
-		filter 0.25s ease-in 0.05s;
-}
-.glass > .glass-foam[data-on] {
-	transform: none;
-	opacity: 1;
-	filter: none;
-	transform-origin: 50% 100%;
-	transition: none;
-	animation: foam-in 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) 0.4s backwards;
-}
-.glass > .glass-foam[data-on]:is([data-still], .glass-gone *) { animation: none; }
-@keyframes foam-in {
-	0% { transform: translateY(-40%) scale(0.5); opacity: 0; }
-	35% { transform: translateY(4%) scale(1.12, 0.82); opacity: 1; }
-	55% { transform: translateY(-3%) scale(0.94, 1.08) rotate(-3deg); }
-	75% { transform: scale(1.03, 0.97) rotate(2deg); }
-	100% { transform: none; opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.glass > .glass-foam[data-on] { animation: none; }
-	.glass > .glass-foam { transition: opacity 0.2s; transform: none; filter: none; }
-}
 
 /* ---------- period stats motion ---------- */
 .tabular { font-variant-numeric: tabular-nums; }
@@ -2637,7 +2434,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 @keyframes period-in { from { opacity: 0; transform: translateX(var(--from, 0)); } }
 .amount-swap .amount-part { animation: part-in 0.4s var(--ease) both; }
 @keyframes part-in { from { opacity: 0; } }
-.amount-swap .amount-plus { animation: part-in 0.4s var(--ease) 60ms both; }
 
 /* ---------- swipe between periods ---------- */
 /* The period card keeps its swipe inside: the glass sliding past the edge would make the
@@ -2677,7 +2473,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .stat:has(> dd > .stat-press) { position: relative; }
 .stat-press { position: absolute; inset: 0; padding: 0; border: 0; background: none; border-radius: 5px; cursor: pointer; }
 .stat-press:disabled { cursor: default; }
-.stat:has(.stat-press) .stat-icon { --lip: 4px; --face: #ecf0f1; --edge-c: #cdd4d6; width: 48px; height: 48px; margin-bottom: 6px; background: var(--face); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.stat:has(.stat-press) .stat-icon { --lip: 4px; --face: #f5f0e9; --edge-c: #d9cdbd; width: 48px; height: 48px; margin-bottom: 6px; background: var(--face); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .stat:has(.stat-press:is(:active, [data-down])) .stat-icon { transform: translateY(var(--lip)); box-shadow: inset 0 0 0 1px var(--edge-c), 0 0 0 var(--edge-c); }
 .stat:has(.stat-press:disabled) .stat-icon { transform: translateY(var(--lip)); box-shadow: none; opacity: 0.5; } /* nothing to open */
 @media (prefers-color-scheme: dark) { .stat:has(.stat-press) .stat-icon { --face: #34363b; --edge-c: #111214; } }
@@ -2700,7 +2496,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	animation: action-release 0.18s var(--ease);
 }
 @keyframes action-release {
-	0% { transform: translateY(2px) scale(0.98); background-color: var(--fill, #dfe5e7); }
+	0% { transform: translateY(2px) scale(0.98); background-color: var(--fill, #e8dfd3); }
 	55% { transform: translateY(-1px) scale(1.01); }
 	100% { transform: none; }
 }
@@ -2722,16 +2518,10 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 }
 
 /* A size being picked: its circle pops. */
-.size[aria-pressed="true"] .size-icon {
-	animation: size-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
 @keyframes size-pop {
 	0% { transform: scale(0.88); }
 	60% { transform: scale(1.1); }
 	100% { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.size[aria-pressed="true"] .size-icon { animation: none; }
 }
 
 /* The two totals boxes always sit side by side, as in the original. */
@@ -2757,7 +2547,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	align-items: center;
 	justify-content: center;
 	gap: var(--s3);
-	border-bottom: 1px solid var(--edge, #cbd3d6);
+	border-bottom: 1px solid var(--edge, #d6cabb);
 }
 .vf-place-row {
 	justify-content: space-between;
@@ -2803,7 +2593,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	cursor: pointer;
 	font-size: 16px;
 }
-/* No box around it: the arrow turns orange, as the search box's edge does (date fields count as keyboard focus even when tapped). */
+/* No box around it: the arrow turns brown, as the search box's edge does (date fields count as keyboard focus even when tapped). */
 .vf-drinks {
 	display: flex;
 	flex-direction: column;
@@ -2900,12 +2690,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 }
 
 /* "What's a unit?", a quiet link under the units calculator. */
-.units-info { display: block; min-height: 44px; margin: 4px auto -12px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sheet .units-sheet { gap: var(--s4); }
-.units-sheet p { margin: 0; }
 /* The note reads as an aside to the two facts; the button stands apart from all three. */
-.units-sheet .small { margin-top: calc(-1 * var(--s2)); }
-.units-sheet > .btn { margin-top: var(--s2); }
 
 /* On the place you're checked in at: say so, and offer a drink in place of a second check-in. */
 .here-now {
@@ -2928,7 +2713,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	min-height: 44px;
 }
 
-/* On the bell, while something is unread: the same orange dot as in the list. */
+/* On the bell, while something is unread: the same brown dot as in the list. */
 .bell-dot {
 	content: "";
 	position: absolute;
@@ -2979,14 +2764,6 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .cal-today-pill { display: inline-block; margin-top: 2px; background: rgba(255, 255, 255, 0.16); color: #fff; }
 
 /* Today, the morning after: how did it go? */
-.morning-card {
-	width: 100%;
-	max-width: 520px;
-	margin: 0 auto var(--s4);
-	padding: var(--s4) var(--s3);
-	border-radius: 5px;
-	background: var(--surface);
-}
 /* A list of one isn't a ranking */
 
 
@@ -2995,12 +2772,9 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	.cal-bar { background: #000; }
 	/* The APK's drawings are black line art: turn them light, keep their colours. */
 	img[src*="quickadd-"],
-	img[src*="wine-glass"],
-	img[src*="wine-bottle"],
-	img[src*="beer-glass-icon"] { filter: invert(1) hue-rotate(180deg); }
 	.vf-row { border-bottom-color: var(--line); }
 	::placeholder { color: #8d8f94; }
-	/* On orange, text stays the APK's dark ink (white on the orange fails contrast). */
+	/* On brown, text stays the APK's dark ink (white on the brown fails contrast). */
 	.btn--primary, .badge--tint, .crawl-stops, .day[aria-current][data-today] .day-name, .total--day > h2 { color: #222222; }
 	/* The logo's dark outline needs light behind it. */
 	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
@@ -3156,7 +2930,7 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .amenities .chip { white-space: nowrap; }
 /* Blocks to press, like the other buttons. (The list scrolls sideways, which would cut the edge off without the padding.) */
 .amenities.row-wrap { padding-bottom: 4px; }
-.amenities .chip { --edge-c: #cdd4d6; box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.amenities .chip { --edge-c: #d9cdbd; box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .amenities .chip.chip:is(:active, [aria-expanded="true"]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .amenities .chip { --edge-c: #1f2023; background: #34363b; } }
 /* Grid and flex columns must not grow to fit a sliding row; the row scrolls inside them. */
@@ -3361,7 +3135,7 @@ label.menu-row:is(:active, [data-down]) {
 	font: 400 17px/1.2 var(--font);
 	color: var(--ink);
 	background: var(--surface);
-	box-shadow: 0 4px 0 #cdd4d6;
+	box-shadow: 0 4px 0 #d9cdbd;
 	animation: new-version 0.3s var(--ease);
 }
 .new-version button { min-height: 40px; padding: 0 16px; border-radius: 5px; background: var(--tint); box-shadow: 0 4px 0 var(--tint-edge); color: #222222; font: inherit; }
@@ -3393,9 +3167,7 @@ label.menu-row:is(:active, [data-down]) {
 html[lang="en"] .say::before { content: attr(data-en); }
 html[data-mrs] .say::before { content: attr(data-mrs); }
 .sk-day::before { content: var(--day, ""); }
-.sk-word { display: inline-block; vertical-align: top; }
-.life-face .sk { background: #cdd4d6; } /* solid: the bar runs under it */
-@media (prefers-color-scheme: dark) { .life-face .sk { background: #4a4d55; } }
+.sk-word { display: inline-block; vertical-align: top; } /* solid: the bar runs under it */
 .sk-tab { display: none; }
 html:not([data-tab]) .sk-tab[data-on="0"], html[data-tab="drinks"] .sk-tab[data-on="1"], html[data-tab="people"] .sk-tab[data-on="2"] { display: flex; }
 .skel :is(.big, .link-tile, .search-go, .me-round, .icon-btn), .skel .segmented button { cursor: default; pointer-events: none; }
@@ -3420,7 +3192,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 /* Starts level with the check-in steps' title (.step-title), so nothing jumps between the two. */
 .today { flex: 1; align-items: center; justify-content: flex-start; gap: 24px; padding-top: calc(var(--s2) + max(4px, 10vh - 56px)); padding-bottom: 0; }
 .glass-shadow { position: absolute; border-radius: 50%; background: rgba(34, 34, 34, 0.2); }
-.today-hi, .today-where p, .today-place, .today-amount, .today-near, .step-title, .step-note, .step-cancel, .step .check, .pour-other, .big { font: 400 20px/1.1 var(--font); }
+.today-hi, .today-where p, .today-place, .today-amount, .today-near, .step-title, .step-note, .step-cancel, .step .check, .big { font: 400 20px/1.1 var(--font); }
 .today-glass { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
 .today-glass { text-align: center; text-wrap: balance; }
 .today-where { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 12px; }
@@ -3447,10 +3219,10 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .big b { font-weight: 400; color: var(--tint); }
 .big[data-small] { flex: 0 0 72px; padding: 6px; }
 .big[data-tone="grey"] { --face: #737577; --edge-c: #4a4c4e; }
-.big[data-tone="grey"] small { color: #eceff0; }
+.big[data-tone="grey"] small { color: #f2ece3; }
 .big[data-tone="tint"] { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
 .big[data-tone="tint"] small { color: #222222; }
-.big[data-tone="paper"] { --face: #ffffff; --edge-c: #cdd4d6; color: #222222; }
+.big[data-tone="paper"] { --face: #ffffff; --edge-c: #d9cdbd; color: #222222; }
 .big[data-tone="paper"] small { color: #5e5e5e; }
 .big[data-tone="paper"][aria-pressed="true"] { --face: var(--tint); transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); color: #222222; }
 .big[aria-pressed="true"] small { color: #222222 !important; }
@@ -3466,8 +3238,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 	.big[data-tone="grey"] { --face: #34363b; --edge-c: #1f2023; }
 	.big[data-tone="paper"]:not([aria-pressed="true"]) { --face: #34363b; --edge-c: #1f2023; color: #ececee; }
 	.big[data-tone="paper"]:not([aria-pressed="true"]) small { color: #b4b6b8; }
-	.big.pour:not([aria-pressed="true"]) img { filter: invert(1); }
-	:is(.big.pour, .size)[aria-pressed="true"] img[src] { filter: none; } /* black on the orange */
 	.step { --step-off: #8e8e8f; --step-circle: var(--line); }
 }
 
@@ -3483,7 +3253,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .steps-item[data-on] { color: var(--ink); }
 .steps-item:active:not(:disabled):not([aria-current]) { filter: brightness(0.94); }
 .steps-art { position: relative; display: grid; place-items: center; width: 100px; height: 100px; flex: none; margin: -50px; transition: transform 0.35s var(--ease); }
-.step-liquid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
+.step-liquid { fill: #c89b72; transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.5s var(--ease); }
 .step-body { display: flex; flex-direction: column; gap: 20px; width: 270px; max-width: 100%; padding-bottom: 20px; }
 .step .step-body .big { flex: none; }
 .step-note { font-size: 15px; text-align: center; text-wrap: balance; color: var(--muted); }
@@ -3511,8 +3281,6 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .pours { display: flex; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .step .pours .big, .vf-size .pours .big { flex: 1 1 0; padding: 8px 2px; gap: 4px; font-size: 14px; }
 .pours .big small { font-size: 13px; }
-.pour-other { display: flex; align-items: center; justify-content: center; gap: var(--s2); font-size: 15px; color: var(--muted); }
-.pour-other .input { width: 84px; min-height: 44px; text-align: center; border-color: transparent; border-radius: 5px; }
 /* The small glass on Me: it fills a touch too far and settles, in step with the number under it. Draining, it just goes down. */
 .stat-liquid:not([data-empty]) { transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.64, 1); }
 @media (prefers-reduced-motion: reduce) { .steps-item, .steps-art, .step-art, .step-liquid.step-liquid { transition: none; animation: none; } }
@@ -3559,12 +3327,12 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .picker .section-title { font-size: 15px; }
 .picker .list--cards { gap: 14px; }
 .picker .list--cards:last-child { padding-bottom: 6px; }
-.picker .item, .picker .tile { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.picker .item, .picker .tile { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .picker button.item:active, .picker .tile:active, .picker .item[data-down], .picker .tile[data-down] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); transition-duration: 0.04s; }
 /* Home and Away: the grey of .big[data-tone="grey"], so they stand apart from the white places below. */
 .picker .tile { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; }
 .picker .tile i { color: inherit; }
-.picker .tile .small { display: block; color: #d5dcdf; }
+.picker .tile .small { display: block; color: #e0d6c8; }
 .picker .item-sub, .picker .tile .small { font: 400 13px/1.35 var(--font); }
 .picker .item-media--tile { border-radius: 50%; background: var(--tile, rgba(34, 34, 34, 0.06)); }
 .picker .item-meta { padding: 0; background: none; box-shadow: none; font-size: 15px; color: var(--muted); }
@@ -3587,7 +3355,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .slab .segmented button, .explore .map-chip, .slab .btn, .slab .section-link, .explore .map-card-text { font: 400 16px/1.15 var(--font); letter-spacing: 0; }
 .explore .map-card-text b { font-weight: 400; }
 /* Same depth as the rows; the chosen one stays sunk. */
-.slab .segmented button, .explore .map-chip, .explore .map-card, .slab .btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.slab .segmented button, .explore .map-chip, .explore .map-card, .slab .btn { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; border: 0; border-radius: 5px; background: var(--face); color: var(--ink); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .slab .segmented button:active, .slab .segmented button[aria-pressed="true"], .explore .map-chip:is(:active, [data-down]), .explore .map-chip[aria-pressed="true"], .explore .map-card:is(:active, [data-down]), .slab .btn:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 /* On a white card (Me, a profile): light grey, so the buttons stand out from it. */
 .slab .period-card .segmented button { --face: var(--bg); }
@@ -3618,7 +3386,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
    On phones it's at the bottom, above the tab bar (or the keyboard: useAboveKeyboard). */
 /* The one search box, everywhere: a button turned inside out. A slot sunk into the page, its far wall in shadow along
    the top; the search button stands on its floor, with room around it, and sticks out. */
-.search { --lip: 2px; --floor: #dce2e4; --wall: #b3bcbf; --rim: #ffffff; display: flex; align-items: center; gap: 6px; height: 56px; padding: var(--lip) 0 0 16px; border-radius: 5px; background: var(--floor); box-shadow: inset 0 var(--lip) 0 var(--wall), 0 1px 0 var(--rim); }
+.search { --lip: 2px; --floor: #e6dccf; --wall: #bfb1a0; --rim: #ffffff; display: flex; align-items: center; gap: 6px; height: 56px; padding: var(--lip) 0 0 16px; border-radius: 5px; background: var(--floor); box-shadow: inset 0 var(--lip) 0 var(--wall), 0 1px 0 var(--rim); }
 .search:focus-within { --wall: var(--tint); }
 .search input { flex: 1; min-width: 0; height: 46px; padding-top: 0; padding-bottom: 0; border: 0; background: none; font: 400 18px/1.15 var(--font); }
 .search input::placeholder { color: #5a5a5a; }
@@ -3660,7 +3428,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 
 /* ------------------------------------------------ Calendar and profiles, in the same look */
 /* .slab: any page whose tabs, buttons and cards take the logo's lettering, square corners and depth. */
-.slab .btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
+.slab .btn--light { --face: var(--surface); --edge-c: #d9cdbd; color: var(--ink); }
 .slab .btn--danger { --face: #b3203c; --edge-c: #7a1127; color: #ffffff; }
 .slab .btn--grey { --face: #737577; --edge-c: #4a4c4e; color: #ffffff; } /* dark: at the end */
 .slab .btn .icon, .slab .btn i { font-size: 14px; }
@@ -3674,7 +3442,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .profile-counts .count-link { margin: -10px 0; }
 .profile-counts { padding-bottom: 10px; }
 
-.cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total > h2, .cal .total dt, .cal .total dd, .cal .feel-title, .cal .feel-label, .morning-card .feel-title, .morning-card .feel-label { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
+.cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total > h2, .cal .total dt, .cal .total dd { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
 .cal-month h1 { font-size: 23px; text-transform: none; }
 /* Month and pill together fit the bar's 44px, so the day band below stays in line. */
 .cal-month:not(:disabled) h1 { font-size: 20px; line-height: 1; }
@@ -3695,17 +3463,10 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .cal .total--day > h2 { background: var(--tint); }
 .cal .total dd { font-size: 26px; line-height: 1.1; }
 .cal .total dt { font-size: 15px; color: var(--muted); }
-:is(.cal, .morning-card) .feel-title { font-size: 18px; }
-:is(.cal, .morning-card) .feel-label { font-size: 14px; }
-:is(.cal, .morning-card) .feel { flex-wrap: nowrap; width: 100%; }
-:is(.cal, .morning-card) .feel-btn { flex: 0 1 62px; grid-template-columns: 100%; min-width: 0; align-content: start; }
 .face { display: block; flex: none; }
 .face-skin { fill: var(--skin, none); }
 .face-teeth { fill: var(--teeth, none); }
-:is(.cal, .morning-card) .feel-emoji { width: min(54px, 100%); height: auto; aspect-ratio: 1; padding: 8px; border: 0; background: var(--line); color: var(--ink); }
-:is(.cal, .morning-card) .feel-btn[aria-checked="true"] .feel-emoji { background: var(--tint); }
-/* The faces drain from orange (great) to grey (awful). */
-:is(.feel-emoji, .felt, .limit-face, .toast-icon) .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
+.toast-icon .face { --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
 .face--1 { --cheer: 100%; }
 .face--2 { --cheer: 75%; }
 .face--3 { --cheer: 50%; }
@@ -3725,7 +3486,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .me-head::before, .me-head::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--safe-t) + 214px + var(--drop) * var(--p, 0)); background: var(--surface); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 82px - var(--tilt)), 0 calc(100% - 82px + var(--tilt))); }
 /* Its lip: the same shape behind, 4px lower than the white on top. Cut at an angle that follows the tilt (--cut): from 1px
    on the left to 7px on the right, even when flat, then a touch thicker on the left. */
-.me-head::before { --cut: calc(var(--tilt) * 0.136); top: 3px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 82px - var(--tilt) + var(--cut)), 0 calc(100% - 82px + var(--tilt) - var(--cut))); }
+.me-head::before { --cut: calc(var(--tilt) * 0.136); top: 3px; background: #d9cdbd; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 82px - var(--tilt) + var(--cut)), 0 calc(100% - 82px + var(--tilt) - var(--cut))); }
 @media (prefers-color-scheme: dark) { .me-head::before { background: #34363b; } }
 .me-head::after { top: -1px; }
 .me-top { display: flex; justify-content: space-between; gap: var(--s4); width: 100%; min-height: 42px; }
@@ -3737,7 +3498,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .me-round { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); text-decoration: none; }
 .me-round:is(:active, [data-down]) { transform: scale(0.94); }
 /* Round, but buttons like the others: a face on a lip, that sinks. */
-.me-corners .me-round { --lip: 4px; --face: #ecf0f1; --edge-c: #cdd4d6; width: 48px; height: 48px; background: var(--face); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.me-corners .me-round { --lip: 4px; --face: #f5f0e9; --edge-c: #d9cdbd; width: 48px; height: 48px; background: var(--face); box-shadow: inset 0 0 0 1px var(--edge-c), 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 .me-corners .me-round:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: inset 0 0 0 1px var(--edge-c), 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .me-corners .me-round { --face: #34363b; --edge-c: #1f2023; } }
 @media (prefers-reduced-motion: reduce) { .me-corners .me-round { transition: none; } }
@@ -3776,7 +3537,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* The slant turns as Me's does (.me-head), with the same lip, thin on the left. Its middle is 22px above the bottom; the box goes 24px further for its low end. */
 .dt-hero { --tilt: calc(22px - 30px * var(--q, 0)); --cut: calc(var(--tilt) * 0.136); }
 .dt-hero::before, .dt-media { content: ""; position: absolute; inset: 0 0 -24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt)), 0 calc(100% - 46px + var(--tilt))); }
-.dt-hero::before { top: 3px; bottom: -27px; background: #cdd4d6; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt) + var(--cut)), 0 calc(100% - 46px + var(--tilt) - var(--cut))); }
+.dt-hero::before { top: 3px; bottom: -27px; background: #d9cdbd; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px - var(--tilt) + var(--cut)), 0 calc(100% - 46px + var(--tilt) - var(--cut))); }
 .dt-media { background: #e7d9bf; } /* the map's own paper, before it draws */
 @media (prefers-color-scheme: dark) { .dt-media { background: #1b1a18; } }
 /* The map itself keeps its size, so the pin stays put; drifting down, it covers the low end. */
@@ -3787,7 +3548,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .dt-bare { flex: none; height: calc(var(--safe-t) + 68px); }
 /* The credit stays readable: above the slant. */
 .icon-btn.hero-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-width: 44px; padding: 0 14px 0 12px; border-radius: 999px; font: 400 15px/1 var(--font); }
-.hero-pill span { display: inline-block; color: #c9cdd2; font-size: 13px; max-width: 9em; overflow: hidden; white-space: nowrap; line-height: 1.3; transition: max-width 0.2s ease, opacity 0.15s ease; }
+.hero-pill span { display: inline-block; color: #d3c9bc; font-size: 13px; max-width: 9em; overflow: hidden; white-space: nowrap; line-height: 1.3; transition: max-width 0.2s ease, opacity 0.15s ease; }
 /* Scrolled, or once chosen, the pills fold to their icon; the words come back at the top of the page. */
 .hero-bar[data-scrolled] .icon-btn.hero-pill, .icon-btn.hero-pill[aria-pressed="true"] { gap: 0; padding: 0; }
 .hero-bar[data-scrolled] .hero-pill span, .hero-pill[aria-pressed="true"] span { max-width: 0; opacity: 0; }
@@ -3840,7 +3601,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-top .place-go { flex: 0 1 270px; min-width: 0; margin-bottom: 0; }
 .place-top .link-tile { flex: none; width: 60px; height: auto; margin-bottom: 0; }
 .place-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 12px; }
-.link-tile { --face: var(--surface); --edge-c: #cdd4d6; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.link-tile { --face: var(--surface); --edge-c: #d9cdbd; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .link-tile:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .place-top .link-tile { box-shadow: 0 6px 0 var(--edge-c); } /* as deep as the big button beside it */
 .place-top .link-tile:is(:active, [data-down]) { transform: translateY(6px); box-shadow: 0 0 0 var(--edge-c); }
@@ -3853,8 +3614,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place .hours dd { font-weight: 400; }
 .place .hours div:not([data-today]) :is(dt, dd) { color: var(--muted); }
 .place .chip { border-radius: 5px; border-color: transparent; font: 400 15px/1.15 var(--font); }
-.place .units-out, .place .size .bold, .place .amount { font-family: var(--font); font-weight: 400; }
-.place .size[aria-pressed="true"] .size-icon { background: var(--tint); box-shadow: none; }
+.place .amount { font-family: var(--font); font-weight: 400; }
 @media (prefers-color-scheme: dark) { .place { --open: #7fd07c; } }
 
 /* ------------------------------------------------ Drink and place rows on Explore and the detail pages */
@@ -3874,14 +3634,14 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (prefers-color-scheme: dark) {
 	:is(.explore, .place, .stat-list) .item:has(.item-media--tile), .explore .map-card { --line: #50535c; }
 }
-/* Who's there (green dot), or who was there last (orange). */
+/* Who's there (green dot), or who was there last (brown). */
 .map-card-who { display: block; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font: 400 12px/1.25 var(--font); }
 .map-card-who::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--tint); }
 .map-card-who[data-here]::before { background: #2e9d4f; }
 
 /* ------------------------------------------------ A visit's drinks on the Calendar: time | drink | pencil */
 .visit-drinks { align-self: stretch; gap: 4px; }
-.visit-row { --edge-c: #cdd4d6; --face: var(--surface); display: flex; align-items: center; min-height: 68px; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); font: 400 16px/1.25 var(--font); text-align: left; }
+.visit-row { --edge-c: #d9cdbd; --face: var(--surface); display: flex; align-items: center; min-height: 68px; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); font: 400 16px/1.25 var(--font); text-align: left; }
 .visit-row-time { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 68px; height: 44px; border-right: 1px solid var(--line); color: var(--muted); }
 .visit-row-body { display: flex; flex-direction: column; justify-content: center; flex: 1; min-width: 0; min-height: 68px; padding: 8px 12px 8px 16px; color: var(--ink); text-decoration: none; }
 .visit-row-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 1.2; }
@@ -3925,7 +3685,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (prefers-color-scheme: dark) { .leaflet-control-attribution a { color: #ffffff; text-shadow: 0 0 3px #000000, 0 0 3px #000000, 0 0 3px #000000; } }
 /* Rows joined into one block: a line between them, round corners and the depth only at its ends. A pressed row sinks into
    its place: the hollow's edge shows above it, and its foot goes under the next row. */
-.list--stack { --hollow: #b3bcbf; gap: 0; padding-bottom: 4px; }
+.list--stack { --hollow: #bfb1a0; gap: 0; padding-bottom: 4px; }
 .list--stack > li { position: relative; background: var(--hollow); }
 .list--stack > li:first-child { background: none; } /* nothing above it: its top just drops */
 .list--stack > li:not(:last-child) { overflow: clip; }
@@ -3950,14 +3710,14 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* ------------------------------------------------ Empty slots: "New group", "Add a visit", a drink or people to add */
 /* A missing block, the size and corners of the one that would fill it: a dashed outline sunk into the page, its far wall in shadow along the top (as in .search, only fainter: it's empty).
    Pressed, it sinks a little more. */
-.slot, .photo-pick:has(.photo-empty) { --floor: #e5eaec; --wall: #cdd4d6; border: 1px dashed #b3bcbf; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); transition: box-shadow 0.12s ease-out; }
+.slot, .photo-pick:has(.photo-empty) { --floor: #ece4d9; --wall: #d9cdbd; border: 1px dashed #bfb1a0; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); transition: box-shadow 0.12s ease-out; }
 .slot { border-radius: 5px; font: 400 18px/1.15 var(--font); }
 .slot, .photo-pick .photo-empty { color: #737577; }
 .slot { width: 100%; min-height: 64px; padding-top: 4px; }
 .slot--card { min-height: 140px; }
 .row > .slot { flex: 1; width: auto; min-height: 48px; } /* its floor goes under the plus */
 .slot:is(:active, [data-down]) { transform: none; box-shadow: inset 0 7px 0 var(--wall); }
-@media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #dfe5e7; background: var(--floor); } .slot:hover { color: #737577; } }
+@media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #e8dfd3; background: var(--floor); } .slot:hover { color: #737577; } }
 @media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
 .slot, .photo-pick .photo-empty { color: #8e9095; }
 .slot:hover { --floor: #1d1e21; color: #8e9095; }
@@ -3986,7 +3746,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 	.vf-list .visit-row-sub { font-size: 14px; }
 }
 /* The bar: a block with depth, like its drinks. Pressed, it sinks. */
-.vf-place { --face: var(--surface); --edge-c: #cdd4d6; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.vf-place { --face: var(--surface); --edge-c: #d9cdbd; margin-bottom: 4px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .vf-place:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 @media (prefers-color-scheme: dark) { .vf-place { --face: #34363b; --edge-c: #1f2023; --line: #50535c; } }
 @media (prefers-reduced-motion: reduce) { .vf-place { transition: none; } }
@@ -4013,7 +3773,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* A group's name: a field sunk into the page, like .search. */
 .vf-name { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 20px 20px; }
 .vf-name label { flex: none; }
-.vf-name input { --floor: #dce2e4; --wall: #b3bcbf; --rim: #ffffff; width: 100%; height: 52px; padding: 2px 16px 0; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); color: var(--ink); font: 400 20px/1.15 var(--font); text-align: center; }
+.vf-name input { --floor: #e6dccf; --wall: #bfb1a0; --rim: #ffffff; width: 100%; height: 52px; padding: 2px 16px 0; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); color: var(--ink); font: 400 20px/1.15 var(--font); text-align: center; }
 .vf-name input::placeholder { color: #5a5a5a; opacity: 1; }
 .vf-name input:focus { --wall: var(--tint); outline: none; }
 @media (prefers-color-scheme: dark) { .vf-name input { --floor: #1d1e21; --wall: #000000; --rim: #34363b; } .vf-name input:focus { --wall: var(--tint); } .vf-name input::placeholder { color: #9a9ca0; } }
@@ -4036,7 +3796,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* Invite: the code on a block, white in the dark too (phones scan dark on light). */
 .invite { flex: 1; align-items: center; padding-bottom: 0; font-family: var(--font); text-align: center; }
 .invite > p { max-width: 300px; margin: 0; text-wrap: balance; }
-.qr-card { --edge-c: #cdd4d6; display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; max-width: 320px; margin-bottom: 2px; padding: 14px 14px 16px; border-radius: 5px; background: #ffffff; box-shadow: 0 2px 0 var(--edge-c); color: #222222; }
+.qr-card { --edge-c: #d9cdbd; display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; max-width: 320px; margin-bottom: 2px; padding: 14px 14px 16px; border-radius: 5px; background: #ffffff; box-shadow: 0 2px 0 var(--edge-c); color: #222222; }
 .qr { display: block; width: 100%; aspect-ratio: 1; line-height: 0; }
 .invite-name { margin: 0; font: 400 26px/1.15 var(--font); overflow-wrap: anywhere; }
 .invite-more { display: flex; gap: 12px; width: 100%; max-width: 320px; margin: 4px 0 var(--s5); }
@@ -4048,7 +3808,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .tallies { gap: var(--s6) var(--s5); font-family: var(--font); }
 .tallies section { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 14px 12px; }
 .tallies h2 { grid-column: 1 / -1; margin: 0 0 -4px; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
-.tally { --face: var(--surface); --edge-c: #cdd4d6; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 84px; margin-bottom: 4px; padding: 12px 16px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.tally { --face: var(--surface); --edge-c: #d9cdbd; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 84px; margin-bottom: 4px; padding: 12px 16px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
 a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .tally--wide { grid-column: 1 / -1; min-height: 104px; padding-bottom: 16px; }
 .tallies h2 .sk { margin-inline: auto; }
@@ -4056,7 +3816,7 @@ a.tally:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0
 .tally-n { display: flex; align-items: center; gap: 10px; font-size: 30px; line-height: 1; }
 .tally-n i, .tally-n .ico { color: var(--muted); }
 .tally-n small { align-self: flex-end; color: var(--muted); font-size: 15px; line-height: 1.35; }
-.tally-bar { height: 10px; overflow: hidden; border-radius: 3px; background: #dce2e4; box-shadow: inset 0 2px 0 #b3bcbf; }
+.tally-bar { height: 10px; overflow: hidden; border-radius: 3px; background: #e6dccf; box-shadow: inset 0 2px 0 #bfb1a0; }
 .tally-bar > span { display: block; height: 100%; border-radius: 3px 0 0 3px; background: var(--tint); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-color-scheme: dark) { .tally { --face: #34363b; --edge-c: #1f2023; } .tally-bar { background: #1d1e21; box-shadow: inset 0 2px 0 #000000; } }
 @media (prefers-reduced-motion: reduce) { .tally, .tally-bar > span { transition: none; } }
@@ -4090,7 +3850,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .recent h2 { margin: 0 0 14px; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
 /* Joined into one block, like the lists on a place (.list--stack): a pressed row sinks into its place, under the next. */
 .recent ul, .notes { margin: 0; padding: 0 0 4px; list-style: none; }
-:is(.recent, .notes) li { --edge-c: #cdd4d6; background: #b3bcbf; }
+:is(.recent, .notes) li { --edge-c: #d9cdbd; background: #bfb1a0; }
 :is(.recent, .notes) li + li { border-top: 1px solid var(--line); }
 :is(.recent, .notes) li:not(:last-child) { overflow: clip; }
 :is(.recent, .notes) .visit-row { margin: 0; border-radius: 0; box-shadow: none; }
@@ -4119,7 +3879,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .btn--small { font-size: 16px; }
 .btn--block { min-height: 54px; font-size: 20px; }
 .btn--primary { --face: var(--tint); --edge-c: var(--tint-edge); color: #222222; }
-.btn--light { --face: var(--surface); --edge-c: #cdd4d6; color: var(--ink); }
+.btn--light { --face: var(--surface); --edge-c: #d9cdbd; color: var(--ink); }
 .btn--danger { --face: #b3203c; --edge-c: #7a1127; }
 :is(.auth-card, .sheet-panel) .btn--light { --face: var(--bg); } /* white on white wouldn't show */
 .btn:is(:active, [data-down]) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
@@ -4127,7 +3887,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .field-label { color: var(--muted); font: 400 16px/1.15 var(--font); }
 .field-hint, .field-error { font: 400 14px/1.35 var(--font); }
 /* Typed into: sunk, like the search box. */
-.input, .textarea { --floor: #dce2e4; --wall: #b3bcbf; --rim: #ffffff; min-height: 52px; padding-top: 2px; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); color: var(--ink); font: 400 18px/1.15 var(--font); }
+.input, .textarea { --floor: #e6dccf; --wall: #bfb1a0; --rim: #ffffff; min-height: 52px; padding-top: 2px; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); color: var(--ink); font: 400 18px/1.15 var(--font); }
 .input::placeholder, .textarea::placeholder { color: #5a5a5a; opacity: 1; }
 .input:focus, .textarea:focus { --wall: var(--tint); box-shadow: inset 0 2px 0 var(--wall), 0 1px 0 var(--rim); }
 .input[aria-invalid="true"] { --wall: var(--red-ink); }
@@ -4135,7 +3895,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .input::-webkit-date-and-time-value { text-align: left; }
 .input-suffix, .field-action { font: 400 16px/1.15 var(--font); }
 /* Picked from a list: blocks, with the arrow after a thin line. */
-.select, .picker-btn { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; min-height: 52px; margin-bottom: 4px; border: 0; border-radius: 5px; background-color: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: var(--ink); font: 400 18px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.select, .picker-btn { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; min-height: 52px; margin-bottom: 4px; border: 0; border-radius: 5px; background-color: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: var(--ink); font: 400 18px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .select:focus-visible { box-shadow: 0 var(--lip) 0 var(--tint); }
 :is(.auth-card, .sheet-panel) .select { --face: var(--bg); }
 .picker-btn { padding-right: 0; }
@@ -4158,7 +3918,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 :is(.form, .auth-card) .grid { gap: inherit; }
 .form legend { padding: 0; margin-bottom: 8px; }
 .form legend .link { font: 400 15px/1.15 var(--font); }
-.form .chip { --lip: 4px; --face: var(--surface); --edge-c: #cdd4d6; min-height: 44px; padding: 0 14px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: var(--ink); font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.form .chip { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; min-height: 44px; padding: 0 14px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); color: var(--ink); font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .form .chip:active, .form .chip[aria-pressed="true"] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
 .form .chip[aria-pressed="true"] { --face: var(--tint); color: #222222; }
 .form .row-wrap { gap: 12px 8px; padding-bottom: 4px; }
@@ -4178,15 +3938,15 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .page.form > .vf-foot { margin-inline: calc(-1 * var(--s5)); }
 @media (prefers-color-scheme: dark) { .form .chip:not([aria-pressed="true"]) { --face: #34363b; --edge-c: #1f2023; } }
 
-/* Signed out: one white block on the orange. */
-.auth-card { margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 #cdd4d6; font-family: var(--font); }
+/* Signed out: one white block on the brown. */
+.auth-card { margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 #d9cdbd; font-family: var(--font); }
 .auth-title { font: 400 28px/1.15 var(--font); }
 .auth-sub { font: 400 17px/1.35 var(--font); }
 .auth-sub strong { font-weight: 400; }
 .auth-card .link { font: 400 17px/1.3 var(--font); }
 .auth-card .btn + .btn { margin-top: 4px; }
 .lang-switch { gap: 8px; padding: 0 0 4px; border-radius: 0; background: none; }
-.lang-switch button { --face: #ffffff; --edge-c: #cdd4d6; min-height: 40px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: #222222; font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.lang-switch button { --face: #ffffff; --edge-c: #d9cdbd; min-height: 40px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: #222222; font: 400 16px/1.15 var(--font); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .lang-switch button:active, .lang-switch button[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .lang-switch button[aria-pressed="true"] { --face: #3a3a3a; background: var(--face); color: #ffffff; }
 @media (prefers-color-scheme: dark) {
@@ -4199,9 +3959,9 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 .menu-page { font-family: var(--font); }
 .menu-group { gap: 12px; }
 .menu-group-title.menu-group-title { padding: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); letter-spacing: 0; text-transform: none; }
-.menu { --face: var(--surface); --edge-c: #cdd4d6; margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 var(--edge-c); }
+.menu { --face: var(--surface); --edge-c: #d9cdbd; margin-bottom: 4px; border-radius: 5px; box-shadow: 0 4px 0 var(--edge-c); }
 .menu > li + li { border-top: 1px solid var(--line); }
-.menu > li { overflow: clip; background: #b3bcbf; }
+.menu > li { overflow: clip; background: #bfb1a0; }
 .menu > li:first-child { background: var(--bg); }
 .menu .menu-row.menu-row { min-height: 60px; padding: 8px 16px 8px 0; gap: 0; background-color: var(--face); background-image: none; box-shadow: none; transition: transform 0.12s ease-out; }
 .menu .menu-row:not(:has(.menu-icon)) { padding-left: 16px; }
@@ -4220,7 +3980,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 @media (prefers-color-scheme: dark) { .menu { --face: #34363b; --edge-c: #1f2023; --line: #50535c; } .menu > li { background: #000000; } .menu .segmented button:not([aria-pressed="true"]) { --face: #4a4d55; --edge-c: #232529; } }
 @media (prefers-reduced-motion: reduce) { .menu .menu-row.menu-row { transition: none; } }
 
-/* Notifications: one joined block, an orange dot on the new ones. */
+/* Notifications: one joined block, an brown dot on the new ones. */
 .notes .visit-row-body { gap: 4px; padding-block: 12px; font-size: 17px; line-height: 1.3; }
 .notes .visit-row-body b { font-weight: 400; }
 .notes .visit-row-body .muted { font-size: 14px; }
@@ -4236,7 +3996,7 @@ body:has(.people-search) .toast:not([data-kind="drink"]) { top: auto; bottom: ca
 
 /* Text to read: a block, not a button, so a smaller lip. */
 .prose { gap: 14px; }
-.prose-block { display: grid; gap: 14px; margin-bottom: 2px; padding: 20px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #cdd4d6; font: 400 18px/1.45 var(--font); }
+.prose-block { display: grid; gap: 14px; margin-bottom: 2px; padding: 20px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #d9cdbd; font: 400 18px/1.45 var(--font); }
 .prose-block p { margin: 0; }
 p.small .link { font-size: inherit; }
 .prose-block h2 { margin: 0; font: 400 22px/1.2 var(--font); }
@@ -4272,7 +4032,7 @@ p.small .link { font-size: inherit; }
 /* The app's own drop-downs (ui/Picks.tsx): a joined list, and wheels sunk in the sheet with a block in the middle. */
 .sheet-panel:has(> .opts, > .wheels) { font-family: var(--font); }
 .sheet-panel:has(> .opts, > .wheels) .sheet-title { font: 400 20px/1.15 var(--font); }
-.opts { --face: var(--bg); --edge-c: #cdd4d6; margin: 0 0 4px; padding: 0; list-style: none; border-radius: 5px; box-shadow: 0 4px 0 var(--edge-c); }
+.opts { --face: var(--bg); --edge-c: #d9cdbd; margin: 0 0 4px; padding: 0; list-style: none; border-radius: 5px; box-shadow: 0 4px 0 var(--edge-c); }
 .opts > li { overflow: clip; background: var(--edge-c); }
 .opts > li:first-child { border-radius: 5px 5px 0 0; }
 .opts > li:last-child { border-radius: 0 0 5px 5px; }
@@ -4280,7 +4040,7 @@ p.small .link { font-size: inherit; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: var(--face); color: var(--ink); font: 400 18px/1.15 var(--font); text-align: left; transition: transform 0.12s ease-out; }
 .opt:is(:active, [data-down]) { transform: translateY(4px); }
 .opt[aria-pressed="true"] { background: var(--tint); color: #222222; }
-.wheels { --floor: #dce2e4; --wall: #b3bcbf; --face: var(--surface); --edge-c: #b9c2c5; position: relative; display: grid; height: 224px; padding: 4px 12px 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); font: 400 20px/1.1 var(--font); }
+.wheels { --floor: #e6dccf; --wall: #bfb1a0; --face: var(--surface); --edge-c: #c5b8a7; position: relative; display: grid; height: 224px; padding: 4px 12px 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); font: 400 20px/1.1 var(--font); }
 .wheels--time { grid-template-columns: 72px auto 72px; justify-content: center; align-items: center; }
 .wheels--date { grid-template-columns: 1fr 2fr 1.3fr; }
 .wheels::before { content: ""; position: absolute; left: 8px; right: 8px; top: calc(50% + 2px - 22px); height: 40px; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); }
@@ -4297,76 +4057,45 @@ p.small .link { font-size: inherit; }
 }
 @media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
 
-/* The warning from your past mornings: orange once the next drink would take you there, a quiet line before. */
-.limit { display: flex; align-items: center; gap: 12px; width: 270px; max-width: 100%; margin: 14px auto 0; padding: 10px 14px; border-radius: 5px; background: var(--tint); box-shadow: 0 2px 0 var(--tint-edge); color: #222; text-align: left; }
 .today-glass { max-width: 100%; }
-.limit p { margin: 0; font: 400 16px/1.15 var(--font); }
-.limit b { display: block; font-weight: 400; }
-.limit small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.2; color: #222; }
-.limit-face { flex: none; }
-.limit-face .face { --cheer: 15%; } /* greyer than in the Calendar: its tan gets lost on the orange */
-.limit-hint { max-width: 270px; margin: 10px auto 0; font: 400 14px/1.2 var(--font); text-align: center; text-wrap: balance; color: var(--muted); }
 .today .out-now { width: 100%; padding-bottom: var(--s3); }
 
-/* Your life tonight, at the top of Today: a drink breaks a piece off its end (crumble.ts). */
 .page.today { padding-top: 12px; } /* right under the top bar; the air that was there goes below it */
-.life { position: relative; z-index: 1; width: 100%; margin-bottom: max(0px, 10vh - 68px); text-align: center; }
-.life-row { display: flex; align-items: center; }
-.life-face { position: relative; z-index: 1; flex: none; width: 46px; height: 46px; } /* over the end of the bar */
-.life-face .face { display: block; --skin: color-mix(in srgb, var(--tint) var(--cheer), #a3a7a9); --teeth: #fff; color: #1f1f1f; }
-.life-bar { position: relative; flex: 1; height: 30px; margin-left: -14px; border: 3px solid var(--ink); background: #696d70; }
-@media (prefers-color-scheme: dark) { .life-bar { background: #34363b; } }
-/* The scale starts where the face stops; the last of the life runs on behind it. */
-.life-room { position: absolute; inset: 0 0 0 10px; }
-.life-bar[data-left]::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 11px; background: #a3a7a9; }
-.life-fill { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--life)) 0 0); }
-.life-fill[data-broken] { clip-path: polygon(0 0, calc(var(--life) + 1px) 0, calc(var(--life) - 4px) 24%, calc(var(--life) + 2px) 47%, calc(var(--life) - 3px) 71%, calc(var(--life) - 1px) 100%, 0 100%); }
-.life-bits { position: absolute; top: 0; left: 0; width: 100%; height: 190px; pointer-events: none; }
-.life p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 0 50px; font: 400 15px/1.15 var(--font); color: var(--muted); text-align: left; }
-.life p b { flex: none; font-weight: 400; font-size: 18px; line-height: 17px; color: var(--ink); }
 /* Tapped and tipped (clink.ts): no zoom, nothing selected, and a swipe across it is the glass's own. */
 .today-glass .glass img, .amount .glass img { pointer-events: none; }
 .amount .glass--disc { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .today-glass .glass { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-/* The glass on its circle. With beer behind it, the circle is a shadow of the beer's own colour. */
+/* The glass on its circle. With coffee behind it, the circle is a shadow of the coffee's own colour. */
 .glass--disc { background: var(--line); }
 .glass--bare { background: none; } /* in a day's or a drink's total: a circle and a shadow in the dark, or when there are several */
 .glass--bare .glass-shadow { display: none; }
 .auth-hero .glass-shadow { display: block; } /* it stands on its circle, as in the logo */
-.today:has(> .beer-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
+.today:has(> .coffee-backdrop) .glass--disc { background: rgba(0, 0, 0, 0.08); }
 /* In the dark the circle is light, so the glass keeps its black drawing, and all of it stands inside: black on black
-   wouldn't show. Empty, it's in the middle; it comes down with the first drink, leaving room for the foam. */
+   wouldn't show. Empty, it's in the middle; it comes down with the first drink, to stand on it. */
 .glass-in { transition: transform 0.45s var(--ease); }
 @media (prefers-color-scheme: dark) {
-	.glass--disc, .today:has(> .beer-backdrop) .glass--disc { background: rgba(236, 240, 241, 0.75); }
+	.glass--disc, .today:has(> .coffee-backdrop) .glass--disc { background: rgba(245, 240, 233, 0.75); }
 	.amount-part { gap: 8px; }
 	.glass--bare .glass-shadow { display: block; }
 	.glass-in { transform: translateY(-10%) scale(0.8125); transform-origin: 50% 100%; }
 	.glass--disc[data-empty] > .glass-in { transform: translateY(-18.75%) scale(0.8125); }
 }
 /* Two or three in a row: smaller, with room for the +, and each glass is only seen in its own circle, sliding too. */
-.amount:has(.amount-plus) { --there: 1; }
-.amount:has(.amount-plus) .glass--disc { zoom: 0.8; clip-path: circle(50%); background: var(--bg); }
-.amount:has(.amount-plus) .amount-plus { top: calc(var(--around) * 2.32 * 0.8); }
-.amount:has(.amount-plus) .amount-part { gap: 8px; }
-.amount:has(.amount-plus) .glass-in { transform: translateY(-12%) scale(0.8125); transform-origin: 50% 100%; }
-.amount:has(.amount-plus) .glass-shadow { display: block; }
 @media (prefers-reduced-motion: reduce) { .glass-in { transition: none; } }
-/* The beer behind Today, being tried out. Under everything, over the page's own background. */
-.today:has(> .beer-backdrop) { --muted: #3f2a0c; isolation: isolate; } /* its greys are for a grey page */
-.beer-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --beer-dark: 0; }
-@media (prefers-color-scheme: dark) { .beer-backdrop { --beer-dark: 1; } .today:has(> .beer-backdrop) { --muted: #f3e3c8; } }
+/* The coffee behind Today. Under everything, over the page's own background. */
+.today:has(> .coffee-backdrop) { --muted: #3d2a1b; isolation: isolate; } /* its greys are for a grey page */
+.coffee-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --backdrop-dark: 0; }
+@media (prefers-color-scheme: dark) { .coffee-backdrop { --backdrop-dark: 1; } .today:has(> .coffee-backdrop) { --muted: #f3e3c8; } }
 
 /* A logged drink's message comes down from the top, off Today's buttons (and any message there). */
 .toast[data-kind="drink"], body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
-/* Over the top bar: under it is the life bar, losing a piece just then, and the bar you're at. */
-body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .toast[data-kind="drink"]:not([data-show="true"]), body:has(.today) .toast:not([data-show="true"]) { transform: translate(-50%, -24px) scale(0.92); }
 
 /* Suggested changes: the note on the page, and the admins' list. */
 .edit-waiting { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--muted); font: 400 14px/1.2 var(--font); }
 .reviews { gap: 18px; }
-.review { padding: 16px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #cdd4d6; font: 400 16px/1.25 var(--font); }
+.review { padding: 16px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #d9cdbd; font: 400 16px/1.25 var(--font); }
 .review h2 { margin: 0; font: 400 20px/1.15 var(--font); }
 .review header p { margin: 4px 0 0; font-size: 14px; }
 .review dl { margin: 14px 0 0; border-top: 1px solid var(--line); }
@@ -4398,7 +4127,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .out-now-join { --face: var(--key); --edge-c: #000000; flex: none; min-height: 34px; margin: 0 10px 4px 6px; padding: 0 10px; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 3px 0 var(--edge-c); color: #ffffff; font: 400 14px/1.1 var(--font); cursor: pointer; }
 .out-now-join:is(:active, [data-down]) { transform: translateY(3px); box-shadow: 0 0 0 var(--edge-c); }
 .out-now-join[data-on] { display: inline-flex; align-items: center; background: none; box-shadow: none; color: var(--muted); cursor: default; }
-.outing { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; padding: 18px 16px 8px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #cdd4d6; font: 400 16px/1.2 var(--font); text-align: center; }
+.outing { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 420px; padding: 18px 16px 8px; border-radius: 5px; background: var(--surface); box-shadow: 0 2px 0 #d9cdbd; font: 400 16px/1.2 var(--font); text-align: center; }
 .outing p { margin: 0; color: var(--muted); }
 .outing-place { display: block; margin-top: 4px; color: var(--ink); font-size: 22px; line-height: 1.15; text-decoration: none; }
 .outing small { display: block; margin-top: 4px; font-size: 14px; }
@@ -4407,14 +4136,11 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .outing-map { display: grid; place-items: center; flex: none; width: 62px; border-radius: 5px; background: var(--key); box-shadow: 0 6px 0 #000000; color: #ffffff; }
 .outing-map:is(:active, [data-down]) { transform: translateY(6px); box-shadow: none; }
 .coming { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font: 400 15px/1.2 var(--font); }
-.get-home, .invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
+.invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
 /* Once your own past mornings say so, the way home stands out. */
-.today:not(:has(.life[data-over])) .today-glass > .get-home, .today:has(.life[data-over]) > .get-home { display: none; }
-.today-glass > .get-home { min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 5px; background: var(--surface); box-shadow: 0 4px 0 #cdd4d6; color: var(--ink); }
-.today-glass > .get-home:active { transform: translateY(4px); box-shadow: none; }
 .step-title + .step-body { margin-top: 14px; }
 .invite-place { flex: none; width: 270px; max-width: 100%; align-self: center; margin: 0 auto 6px; }
-@media (prefers-color-scheme: dark) { .outing { box-shadow: 0 2px 0 #1f2023; } .today-glass > .get-home { background: #34363b; box-shadow: 0 4px 0 #1f2023; } }
+@media (prefers-color-scheme: dark) { .outing { box-shadow: 0 2px 0 #1f2023; } }
 .out-now .visit-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alerts-offer { margin: 0 auto 18px; padding-bottom: 18px; }
 .alerts-offer .big { width: 270px; max-width: 100%; }
@@ -4444,7 +4170,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* "Continue with Google", then a line with "or" in it. */
 .google { margin-bottom: var(--s4); }
 .or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); }
-.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line, #cdd4d6); }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line, #d9cdbd); }
 
 /* The welcome screens: one drawing, one sentence, and the button in the same place on all four. */
 .welcome { overflow-x: clip; touch-action: pan-y; }
@@ -4453,26 +4179,23 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .welcome-art { display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 200px; margin: 12px 0; }
 .welcome-art .step-art { width: 190px; height: 190px; transform: none; }
 .welcome-demo { display: grid; place-items: center; }
-.welcome-demo.life { display: block; width: min(300px, 100%); margin: 0; justify-self: center; }
-.welcome-demo .life-row { width: 100%; }
-.welcome-demo .life-face, .welcome-demo .life-fill { display: block; }
-.welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
+.welcome-demo.welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .welcome .menu:empty { display: none; }
 .welcome-dots { display: flex; }
 .welcome-dots button { display: grid; place-items: center; width: 28px; height: 32px; }
 .welcome-dots button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); opacity: 0.2; transition: opacity 0.2s; }
 .welcome-dots button[aria-current]::before { opacity: 1; }
 .step-cancel[data-off] { visibility: hidden; }
-/* Short phones: smaller drawings, so the third screen's buttons still fit. The life bar is already low. */
+/* Short phones: smaller drawings, so the third screen's buttons still fit. */
 @media (max-height: 720px) {
 	.welcome .step-title { margin-top: 12px; }
 	.welcome-art { height: 112px; margin: 4px 0; }
-	.welcome-art > :not(.life) { transform: scale(0.6); }
+	.welcome-art > * { transform: scale(0.6); }
 }
 @media (max-height: 600px) { .welcome-dots { display: none; } }
 
 /* In the dark, a light button on a person's card was the card's own color: one step lighter. */
-.item .btn--light.btn--small { --face: var(--bg); --edge-c: #cdd4d6; color: var(--ink); } /* on a white row, white wouldn't show */
+.item .btn--light.btn--small { --face: var(--bg); --edge-c: #d9cdbd; color: var(--ink); } /* on a white row, white wouldn't show */
 @media (prefers-color-scheme: dark) { .item .btn--light.btn--small { --face: #4a4d55; --edge-c: #232529; } }
 
 /* Cheers, beside a buddy's button. Once sent, the glasses clink. */
@@ -4496,7 +4219,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 @media (prefers-color-scheme: dark) { .cal-intro li > span { background: #34363b; } }
 
 /* A visit is a card a little darker than the page, and slides like its drinks do. */
-.cal .visit { --bg: #dde2e3; padding: 14px 12px 4px; border-radius: 5px; background: var(--bg); }
+.cal .visit { --bg: #e6ddd1; padding: 14px 12px 4px; border-radius: 5px; background: var(--bg); }
 .cal .cal-day > .swipe-row > .swipe-action { box-shadow: inset 0 4px 0 var(--wall); }
 @media (prefers-color-scheme: dark) { .cal .visit { --bg: #1d1e21; } }
 
@@ -4504,7 +4227,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .page:has(.notes) .section-title { font: 400 17px/1.15 var(--font); letter-spacing: 0; text-transform: none; }
 /* Read: greyed out, with the smaller lip. */
 .notes[data-read] { --ink: var(--muted); }
-.notes[data-read] .visit-row { --face: #f5f7f8; }
+.notes[data-read] .visit-row { --face: #faf7f3; }
 .notes[data-read] .visit-row-time { opacity: 0.6; }
 .notes[data-read] li:last-child .visit-row.visit-row:not(:active, [data-down]) { box-shadow: 0 2px 0 var(--edge-c); }
 .notes[data-read] a.visit-row:is(:active, [data-down]) { transform: translateY(2px); }
@@ -4514,12 +4237,14 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .shell-rest { display: none; }
 @media (min-width: 1260px) {
 	.shell-main { flex: none; width: var(--page); }
-	.shell-rest { min-width: 0; position: sticky; top: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; height: 92dvh; padding: 0 24px; color: #9ba1a3; user-select: none; -webkit-user-select: none; }
+	.shell-rest { min-width: 0; position: sticky; top: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; height: 92dvh; padding: 0 24px; color: #a89e92; user-select: none; -webkit-user-select: none; }
 	.shell-rest p { max-width: 11em; margin: 0; font: 400 38px/1.4 var(--font); text-align: center; text-transform: uppercase; text-wrap: balance; }
 }
 @media (min-width: 1260px) and (prefers-color-scheme: dark) { .shell-rest { color: #3b3e44; } }
-.beer-backdrop { animation: beer-in 0.5s ease-out; }
-@keyframes beer-in { from { opacity: 0; } }
+/* On Today, over the top bar: under it is the café you're at. */
+body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
+.coffee-backdrop { animation: coffee-in 0.5s ease-out; }
+@keyframes coffee-in { from { opacity: 0; } }
 
 /* A place's drinks and a drink's places: the button under the list. */
 .section > .menu-add { justify-self: start; align-self: flex-start; margin: 0 0 12px; }
@@ -4528,9 +4253,8 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* Bottle caps, for improving places and drinks: on their own, in a pile on a profile, and to pick when approving. */
 .cap { position: relative; display: inline-block; flex: none; }
 .cap img, .cap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cap--boila img { inset: -3.13% auto auto -3%; width: 106%; height: 106.26%; max-width: none; } /* its orange line is outside the cap */
 .cap text { fill: #ffffff; }
-.cap[data-colour="white"] text, .cap[data-colour="gold"] text { fill: #222222; }
+.cap[data-colour="green"] text, .cap[data-colour="blonde"] text, .cap[data-colour="gold"] text { fill: #222222; }
 .cap-pile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; border: 0; color: var(--ink); font: 400 16px/1.25 var(--font); text-align: left; cursor: pointer; }
 .cap-room { flex: 1; min-width: 0; }
 .cap-row { display: flex; align-items: flex-start; }
@@ -4545,7 +4269,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .editor-acts { display: flex; gap: 8px; }
 .capped { position: relative; flex: none; display: block; line-height: 0; }
 .capped > .cap { position: absolute; left: -5px; top: -7px; }
-.cap-boila { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
+.cap-coila { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
 .cap-stacks { display: flex; align-items: flex-end; gap: 6px; }
 @media (max-width: 400px) { .cap-stacks { zoom: 0.82; } } /* five stacks and a long total, on a narrow phone */
 .cap-stack { display: grid; justify-items: center; gap: 6px; }
@@ -4556,7 +4280,7 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cap-points { flex: none; color: var(--muted); text-align: center; }
 .cap-points b { display: block; color: var(--ink); font: 400 26px/1 var(--font); }
 .cap-start { display: grid; gap: 2px; }
-.cap-boila .muted { font-size: 14px; }
+.cap-coila .muted { font-size: 14px; }
 .cap-start b { font: 400 18px/1.2 var(--font); }
 .cap-list, .cap-key { margin: 0; padding: 0; list-style: none; }
 .cap-list { display: flex; justify-content: space-between; margin: 18px 0; }
@@ -4571,16 +4295,16 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 .cap-pick p { flex-basis: 100%; margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .cap-pick button { transition: none; } }
 /* The black one would sink into the dark. */
-@media (prefers-color-scheme: dark) { .cap[data-colour="black"] img { filter: brightness(1.45); } }
+@media (prefers-color-scheme: dark) { .cap[data-colour="dark"] svg { filter: brightness(1.45); } }
 .review-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
 .review-acts .btn { min-width: 0; padding-inline: 6px; }
 .review { scroll-margin-top: 90px; }
 /* A notification you can answer: its button sits under its text, on the row. */
 .notes .swipe-front:has(.note-act) .visit-row-body { padding-bottom: 62px; }
 .note-act.btn { position: absolute; left: 72px; bottom: 16px; }
-.slab .note-join.btn.btn { --face: #e4e9ea; --edge-c: #b9c2c5; color: #222222; }
-@media (prefers-color-scheme: dark) { .slab .note-join.btn.btn { --face: #cfd3d6; --edge-c: #8d9397; color: #222222; } }
-.note-cheers { color: #e07800; } /* the orange, a little deeper: it has to be read on white */
+.slab .note-join.btn.btn { --face: #ebe3d8; --edge-c: #c5b8a7; color: #222222; }
+@media (prefers-color-scheme: dark) { .slab .note-join.btn.btn { --face: #d9cfc2; --edge-c: #8d9397; color: #222222; } }
+.note-cheers { color: #8d653f; } /* the brown, a little deeper: it has to be read on white */
 @media (prefers-color-scheme: dark) { .note-cheers { color: var(--tint); } }
 /* A line of text you can tap: more room for the thumb than it looks. */
 .outing-mates { margin: -10px 0; padding: 10px 0; font: inherit; color: var(--ink); }
@@ -4588,30 +4312,21 @@ body:has(.today .life) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); 
 /* Another glass for Today: arrows either side, in the circle's own colour (in the dark, the side lights'), with more room for the thumb than they show. */
 .glass-bar { display: flex; align-items: center; justify-content: center; }
 .glass-bar > .glass { position: relative; z-index: 1; }
-.glass-arrow { display: grid; place-items: center; flex: none; width: 56px; height: 64px; margin: 0 24px; padding: 0; border: 0; background: none; color: var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.glass-arrow svg { transition: scale 0.12s ease; }
-.today:has(> .beer-backdrop) .glass-arrow { color: #000000; }
-.today:has(> .beer-backdrop) .glass-arrow svg { opacity: 0.08; }
-.glass-arrow:active svg { scale: 0.8; }
 .glass-gone { position: absolute; inset: 0; pointer-events: none; }
-.glass-drink { transform-box: fill-box; transform-origin: 50% 0; transition: translate 0.6s var(--ease); }
-@media (prefers-color-scheme: dark) { .glass-arrow, .today:has(> .beer-backdrop) .glass-arrow { color: #f3e3c8; } .glass-arrow svg, .today:has(> .beer-backdrop) .glass-arrow svg { opacity: 0.28; } } /* the side lights' */
-@media (prefers-reduced-motion: reduce) { .glass-drink, .glass-arrow svg { transition: none; } }
+.glass-drink { transform-box: fill-box; transform-origin: 50% 0; transition: translate 0.6s var(--ease); } /* the side lights' */
+@media (prefers-reduced-motion: reduce) { .glass-drink { transition: none; } }
 /* In the dark, Today's glass and the totals' (.amount) stand in the spotlight: a cream one, with a smaller, fainter one either
    side. They throw its shadow on the wall both ways, down to the floor. */
 @media (prefers-color-scheme: dark) {
-	.glass--disc.glass--lit, .today:has(> .beer-backdrop) .glass--disc.glass--lit { background: rgba(243, 227, 200, 0.8); }
-	.glass-bar > .glass--lit { zoom: 1.15; }
-	.glass-bar .glass-arrow { margin: 6px 34px 0; } /* level with the middle of the glass */
+	.glass--disc.glass--lit, .today:has(> .coffee-backdrop) .glass--disc.glass--lit { background: rgba(240, 225, 205, 0.8); }
+	.glass-bar > .glass--lit { zoom: 1.15; } /* level with the middle of the glass */
 	.glass--lit { z-index: 0; } /* the side lights stay over the card */
-	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(243, 227, 200, 0.28); translate: -43%; }
-	.glass--lit::after { translate: 43%; }
-	.amount:has(.amount-plus) .glass--lit::before, .amount:has(.amount-plus) .glass--lit::after { content: none; } /* side by side, one light each */
-	.glass--disc.glass--lit > .glass-in { transform: translateY(-12%) scale(0.8125); } /* all at one level, with room for a pint's foam */
+	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(240, 225, 205, 0.28); translate: -43%; }
+	.glass--lit::after { translate: 43%; } /* side by side, one light each */
+	.glass--disc.glass--lit > .glass-in { transform: translateY(-12%) scale(0.8125); } /* all at one level */
 	.glass--lit .glass-in { filter: drop-shadow(9px 7px 0 rgba(70, 45, 10, 0.22)) drop-shadow(-9px 7px 0 rgba(70, 45, 10, 0.22)); clip-path: inset(-60px -60px 0); }
-	.glass--lit .glass-shadow, .glass--lit .glass-shade { display: none; }
-	.glass--lit .glass-inside { background: #e2d4bb; } /* the glass is clear, but the shadow behind doesn't show through it */
-	.glass--lit .glass-pane { fill: #e2d4bb; }
+	.glass--lit .glass-shadow, .glass--lit .glass-shade { display: none; } /* the glass is clear, but the shadow behind doesn't show through it */
+	.glass--lit .glass-pane { fill: #e4d3bd; }
 }
 
 /* In the dark, a sheet stands out from the cards behind it: lighter than they are, with a thin edge, and they go darker. */
@@ -4640,7 +4355,7 @@ html:has(.sheet[open]) { overflow: hidden; }
 /* The languages' flags. The hairline shows a white edge on a white row. */
 .flag { display: inline-block; width: 0.9em; height: 0.6em; margin: 0 0.22em 0 0.05em; border-radius: 1px; vertical-align: 0.06em; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15); }
 
-/* Marseillais: the blue of Marseille's flag instead of orange. The life bar's own stripes: ui/lifeSteps.ts. */
+/* Marseillais: the blue of Marseille's flag instead of coffee brown. */
 html[data-mrs] { --tint: #39a6d8; --tint-edge: #22749b; }
 @media (prefers-color-scheme: dark) { html[data-mrs] { --tint-ink: #7cc6ea; } }
-html[data-mrs] :is(.glass, .life-face, .feel-emoji, .felt, .limit-face, .toast-icon) { --tint: #f5ac56; } /* but beer stays beer, and faces orange */
+html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays coffee */

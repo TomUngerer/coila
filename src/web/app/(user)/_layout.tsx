@@ -1,5 +1,5 @@
 import { thisDay } from "@/helpers/night";
-import BoilaCapWon from "../../ui/BoilaCapWon";
+import CoilaCapWon from "../../ui/CoilaCapWon";
 import CarriedToast from "../../ui/CarriedToast";
 import { useAuth } from "@/providers/AuthProvider";
 import { useReadNotification, useUnreadCount } from "@/api/notifications";
@@ -53,8 +53,8 @@ function Alerts() {
     opened(location.href);
     if (!("serviceWorker" in navigator)) return;
     const heard = ({ data }: MessageEvent) => {
-      if (data?.boila === "open" && typeof data.url === "string" && data.url.startsWith("/")) { router.push(data.url); opened(data.url); }
-      if (data?.boila) for (const k of ["notifications", "outings"]) queryClient.invalidateQueries({ queryKey: [k] });
+      if (data?.coila === "open" && typeof data.url === "string" && data.url.startsWith("/")) { router.push(data.url); opened(data.url); }
+      if (data?.coila) for (const k of ["notifications", "outings"]) queryClient.invalidateQueries({ queryKey: [k] });
     };
     navigator.serviceWorker.addEventListener("message", heard);
     return () => navigator.serviceWorker.removeEventListener("message", heard);
@@ -87,7 +87,7 @@ export default function UserLayout() {
   if (!userId) return <SignedOut />;
   // A switched-off feature's addresses lead back to Today.
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
-  // A new account starts with what Boilà does; one that came by an invite link sees who invited them first.
+  // A new account starts with what Coilà does; one that came by an invite link sees who invited them first.
   if (me?.welcome && !welcomed() && path === "/" && !invitedBy()) return <Redirect href="/welcome" />;
   const withMenu = menuOn(path);
   return (
@@ -96,7 +96,7 @@ export default function UserLayout() {
       <PendingSync userId={userId} />
       <Alerts />
       <Invited />
-      {path === "/welcome" ? null : <BoilaCapWon />}
+      {path === "/welcome" ? null : <CoilaCapWon />}
       <CarriedToast />
       <AppNav path={path} hiddenOnPhone={!withMenu} userId={userId} />
       <main className={`shell-main ${withMenu ? "has-bottombar" : ""}`} id="main">
@@ -120,13 +120,13 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const inExplore = path.startsWith("/@") || is("/drinks") || is("/places");
   const inMe = ["/stats", "/settings", "/groups", "/invite"].some(is);
   const items = [
-    { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="beer-glass" size={20} /><Icon name="beer-glass-full" size={20} /></span> },
+    { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="coffee-empty" size={20} /><Icon name="coffee-cup" size={20} /></span> },
     { href: "/explore", label: t("Explore"), icon: <Icon name={man.icon} size={20} style={man.mirrored ? { transform: "scaleX(-1)" } : undefined} /> },
     { href: "/calendar", label: t("Calendar"), icon: <span className="nav-date"><span>{day}</span></span> },
   ];
   return (
     <nav className="nav" aria-label={t("Main")} data-hidden={hiddenOnPhone}>
-      <Link href="/" className="nav-brand" aria-label={t("Boilà, Today")}>
+      <Link href="/" className="nav-brand" aria-label={t("Coilà, Today")}>
         <Wordmark height={26} />
       </Link>
       <ul className="nav-list">
@@ -141,7 +141,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
         {FEATURES.crawls ? <li className="nav-wide-only">
           <Link href="/crawls" replace className="nav-item" aria-current={is("/crawls") ? "page" : undefined}>
             <span className="nav-icon"><Icon name="person-crawling" size={22} /></span>
-            <span className="nav-label">{t("Pub crawls")}</span>
+            <span className="nav-label">{t("Coffee crawls")}</span>
           </Link>
         </li> : null}
         <li>

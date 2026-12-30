@@ -8,9 +8,9 @@ import { api, m } from "@/lib/convex"
  */
 function report(pos: GeolocationPosition) {
 	try {
-		const last = Number(sessionStorage.getItem("boila-pos-at") || 0)
+		const last = Number(sessionStorage.getItem("coila-pos-at") || 0)
 		if (Date.now() - last < 5 * 60_000) return
-		sessionStorage.setItem("boila-pos-at", String(Date.now()))
+		sessionStorage.setItem("coila-pos-at", String(Date.now()))
 	} catch {
 		// No sessionStorage: report anyway.
 	}

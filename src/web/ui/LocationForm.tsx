@@ -1,4 +1,4 @@
-/** Add or correct a place: details, then opening hours and happy hours. */
+/** Add or correct a place: details, then opening hours. */
 import { EXACT, instagramHandle } from "./exact";
 import { useEditorsOnly } from "./editing";
 import { useEffect, useRef, useState } from "react";
@@ -8,8 +8,8 @@ import { useInsertLocation, useLocation } from "@/api/locations";
 import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { useMyEdit, useSubmitEdit } from "@/api/edits";
 import { useEditsLive } from "@/api/caps";
-import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
-import { useSelectedHappyHoursQuery, useSelectedLocationTypeQuery, useSelectedOpeningHoursQuery } from "@/api/selected";
+import { useLocationOpeningHours } from "@/api/locations/location_hours";
+import { useSelectedLocationTypeQuery, useSelectedOpeningHoursQuery } from "@/api/selected";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import useStrings from "@/constants/strings";
 import { isValidInstagram, isValidPostcode, isValidWebsite } from "@/helpers/formValidations";
@@ -45,10 +45,8 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   const { data: mine } = useMyEdit("place", locationId);
   const loc: any = live ? { ...live, ...mine } : live;
   const { data: oh } = useLocationOpeningHours(locationId as any);
-  const { data: hh } = useLocationHappyHours(locationId as any);
   const { data: type } = useSelectedLocationTypeQuery();
   const { data: opening = [] } = useSelectedOpeningHoursQuery();
-  const { data: happy = [] } = useSelectedHappyHoursQuery();
   const { data: amenities = [] } = usePlaceAttributes();
   const insert = useInsertLocation();
   const send = useSubmitEdit("place", locationId);
@@ -63,27 +61,25 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       init.current = true;
       set({ ...EMPTY, loaded: true });
       queryClient.setQueryData(["selected", "opening", "hours"], []);
-      queryClient.setQueryData(["selected", "happy", "hours"], []);
       queryClient.setQueryData(["selected", "location_type"], null);
-    } else if (loc && oh && hh && mine !== undefined) {
+    } else if (loc && oh && mine !== undefined) {
       init.current = true;
       const l: any = loc;
       set({ name: l.name ?? "", address: l.address ?? "", postcode: l.postcode ?? "", city: l.city ?? "", wifi: l.wifi ?? "", website: l.website ?? "", instagram: l.instagram ?? "", amenities: l.attributes ?? [], loaded: true });
       queryClient.setQueryData(["selected", "opening", "hours"], mine?.opening ?? oh);
-      queryClient.setQueryData(["selected", "happy", "hours"], mine?.happy ?? hh);
       queryClient.setQueryData(["selected", "location_type"], l.type ?? null);
     }
-  }, [live, oh, hh, mine]);
+  }, [live, oh, mine]);
 
   if (!isNew && (isPending || mine === undefined)) return <Loading />;
   const ty: any = type;
   const f = (k: keyof Info) => (e: { target: { value: string } }) => { set({ [k]: e.target.value } as any); setError(""); };
   const finish = () => {
     clear();
-    for (const k of [["opening", "hours"], ["happy", "hours"]]) queryClient.setQueryData(["selected", ...k], []);
+    queryClient.setQueryData(["selected", "opening", "hours"], []);
     queryClient.setQueryData(["selected", "location_type"], null);
   };
-  const removeHour = (kind: "opening" | "happy", h: any) => queryClient.setQueryData(["selected", kind, "hours"], (kind === "opening" ? opening : happy).filter((x: any) => x !== h));
+  const removeHour = (h: any) => queryClient.setQueryData(["selected", "opening", "hours"], opening.filter((x: any) => x !== h));
 
   const submit = async () => {
     if (!d.name.trim()) return setError(t("Enter the place's name."));
@@ -107,8 +103,8 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
       const data: any = { name: d.name.trim(), type: ty.id, address: d.address.trim(), postcode: d.postcode.trim(), city: d.city.trim(), wifi: d.wifi.trim(), website: d.website.trim(), instagram: d.instagram.trim().replace(/^@/, ""), attributes: d.amenities, ...(coords.latitude != null && coords.longitude != null ? coords : {}) };
       const hours = (xs: any[]) => xs.map((x) => ({ open_time: x.open_time, close_time: x.close_time, days: x.days }));
       let id = locationId;
-      if (isNew) id = ((await insert.mutateAsync({ data, opening: hours(opening as any[]), happy: hours(happy as any[]) })) as any)?.id;
-      else editSent(await send.mutateAsync({ ...data, opening: hours(opening as any[]), happy: hours(happy as any[]) }), t("Place updated"));
+      if (isNew) id = ((await insert.mutateAsync({ data, opening: hours(opening as any[]) })) as any)?.id;
+      else editSent(await send.mutateAsync({ ...data, opening: hours(opening as any[]) }), t("Place updated"));
       if (!id) throw new Error(t("Couldn't save the place."));
       finish();
       if (isNew) toast(t("Place added"));
@@ -124,7 +120,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
     }
   };
 
-  const Hours = ({ kind, title, rows }: { kind: "opening" | "happy"; title: string; rows: any[] }) => {
+  const Hours = ({ title, rows }: { title: string; rows: any[] }) => {
     const taken = rows.flatMap((r) => r.days).length;
     return (
       <section className="field">
@@ -134,12 +130,12 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
             {rows.map((h, i) => (
               <li key={i} className="visit-row">
                 <span className="visit-row-body"><span className="visit-row-name">{formatOpeningDays(h.days, getString)}</span><span className="visit-row-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
-                <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name: formatOpeningDays(h.days, getString) })} onClick={() => removeHour(kind, h)}><Icon name="trash" size={14} /></button>
+                <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name: formatOpeningDays(h.days, getString) })} onClick={() => removeHour(h)}><Icon name="trash" size={14} /></button>
               </li>
             ))}
           </ul>
         ) : null}
-        {taken < 7 ? <PressButton className="slot" onClick={() => router.push(kind === "opening" ? "/places/edit-hours" : "/places/edit-happy-hours")}><Icon name="plus" /> {t("Add times")}</PressButton> : null}
+        {taken < 7 ? <PressButton className="slot" onClick={() => router.push("/places/edit-hours")}><Icon name="plus" /> {t("Add times")}</PressButton> : null}
       </section>
     );
   };
@@ -175,8 +171,7 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
               </div>
             </fieldset>
           ) : null}
-          <Hours kind="opening" title={t("Opening hours")} rows={opening as any[]} />
-          <Hours kind="happy" title={t("Happy hours")} rows={happy as any[]} />
+          <Hours title={t("Opening hours")} rows={opening as any[]} />
         </div>
       </div>
       <FormFoot error={error} label={isNew ? t("Add place") : t(editsLive ? "Save changes" : "Suggest this change")} busy={busy} onCancel={() => { finish(); router.back(); }} />
@@ -186,14 +181,14 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/** Pick days and a time range; appends to ["selected", kind, "hours"]. */
-export function HoursEditor({ kind }: { kind: "opening" | "happy" }) {
+/** Pick days and a time range; appends to ["selected", "opening", "hours"]. */
+export function HoursEditor() {
   const queryClient = useQueryClient();
-  const qk = ["selected", kind, "hours"];
+  const qk = ["selected", "opening", "hours"];
   const rows = (queryClient.getQueryData<any[]>(qk) ?? []) as any[];
   const taken = new Set(rows.flatMap((r) => r.days));
-  const [open, setOpen] = useState(kind === "opening" ? "18:00" : "17:00");
-  const [close, setClose] = useState(kind === "opening" ? "00:00" : "20:00");
+  const [open, setOpen] = useState("08:00");
+  const [close, setClose] = useState("18:00");
   const [days, setDays] = useState<number[]>([]);
   const [error, setError] = useState("");
   const toggle = (n: number) => setDays((xs) => (xs.includes(n) ? xs.filter((x) => x !== n) : [...xs, n]));
@@ -206,8 +201,8 @@ export function HoursEditor({ kind }: { kind: "opening" | "happy" }) {
   return (
     <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="grid grid--2">
-        <TimeField label={kind === "opening" ? t("Opens") : t("Starts")} value={open} onChange={setOpen} />
-        <TimeField label={kind === "opening" ? t("Closes") : t("Ends")} value={close} onChange={setClose} />
+        <TimeField label={t("Opens")} value={open} onChange={setOpen} />
+        <TimeField label={t("Closes")} value={close} onChange={setClose} />
       </div>
       <fieldset className="field">
         <legend className="field-label">{t("On these days")}</legend>

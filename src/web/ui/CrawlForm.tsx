@@ -56,7 +56,7 @@ export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onC
       }
       await onSubmit({ title: draft.title.trim(), excerpt: draft.excerpt.trim(), description: draft.description.trim(), image, is_featured: draft.is_featured, location_ids: draft.stops.map((s) => s.id) });
     } catch (e: any) {
-      setError(e?.message ?? t("Couldn't save the pub crawl. Try again."));
+      setError(e?.message ?? t("Couldn't save the coffee crawl. Try again."));
     } finally {
       setUploading(false);
     }
@@ -70,8 +70,8 @@ export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onC
             {draft.preview ? <img src={draft.preview} alt={t("Crawl photo")} /> : <span className="photo-empty"><Icon name="camera" size={40} /><span>{t("Add a photo")}</span></span>}
             <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickPhoto(e.target.files?.[0])} />
           </label>
-          <TextField label={t("Name")} value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder={t("Name your pub crawl")} autoComplete="off" required />
-          <TextField label={t("Short description")} value={draft.excerpt} onChange={(e) => set({ excerpt: e.target.value })} placeholder={t("Describe your pub crawl in one line")} autoComplete="off" />
+          <TextField label={t("Name")} value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder={t("Name your coffee crawl")} autoComplete="off" required />
+          <TextField label={t("Short description")} value={draft.excerpt} onChange={(e) => set({ excerpt: e.target.value })} placeholder={t("Describe your coffee crawl in one line")} autoComplete="off" />
           <TextArea label={t("Description")} value={draft.description} onChange={(e) => set({ description: e.target.value })} placeholder={t("What makes this route worth trying?")} rows={5} />
           {isAdmin ? <Checkbox label={t("Featured")} checked={draft.is_featured} onChange={(v) => set({ is_featured: v })} /> : null}
         </div>

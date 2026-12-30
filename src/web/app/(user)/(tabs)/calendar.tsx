@@ -3,9 +3,8 @@ import { useEffect, useState, useMemo, type PointerEvent } from "react";
 import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDeleteUserVisit, useUserVisitCurrent, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
+import { useDeleteUserVisit, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
-import { useDeleteWellbeing } from "@/api/wellbeing";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router, Screen, useLocalSearchParams } from "../../../router";
@@ -20,17 +19,16 @@ import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
-import Mood from "../../../ui/Mood";
 import PlaceLink from "../../../ui/PlaceLink";
 import { placeName } from "../../../ui/placePage";
 import PlaceMark from "../../../ui/PlaceMark";
 import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
-import { t, units, ml, nf, currentLang } from "../../../ui/i18n";
+import { t, coffees, coffeeWord, nf, currentLang } from "../../../ui/i18n";
 
 
-/** Calendar: one day at a time, with its visits, totals and how you felt. */
+/** Calendar: one day at a time, with its visits and totals. */
 export default function History() {
   const { userId } = useAuth();
   const { language, getString } = useStrings();
@@ -68,13 +66,8 @@ export default function History() {
   const [deleting, setDeleting] = useState<any>(null);
   // A visit and a drink have their own swipe (edit, delete).
   const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".swipe-row")) swipe.handlers.onPointerDown(e); };
-  // "How did you feel after?" makes sense once the night is over: at the top for past days,
-  // at the bottom for today once nothing is open, and not at all mid-visit.
-  const { data: open } = useUserVisitCurrent(userId);
   // An empty day reads differently before your very first visit.
   const waiting = isPending || (visits.length === 0 && coming(newest));
-  const askFirst = visits.length > 0 && !isSameDay(date, thisDay());
-  const askLater = visits.length > 0 && isSameDay(date, thisDay()) && !open?.id;
 
   // Arrow keys move a day, like flipping pages.
   useEffect(() => {
@@ -120,7 +113,6 @@ export default function History() {
           <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
           <div className="stack cal-day" key={date.toDateString()} data-dir={dir}>
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
-            {askFirst ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
             {waiting ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add your visit below.")}</Empty>
             ) : visits.map((v) => <Visit key={v.id} visit={v} onDelete={() => setDeleting(v)} />)}
@@ -134,24 +126,21 @@ export default function History() {
                 <Totals userId={userId} date={date} type="week" />
               </div>
             ) : null}
-            {askLater ? <Mood date={date} title={getString("history.how_did_you_feel_after")} /> : null}
           </aside>
         </div>
       </div>
-      <DeleteVisit visit={deleting} only={visits.length === 1} onClose={() => setDeleting(null)} />
+      <DeleteVisit visit={deleting} onClose={() => setDeleting(null)} />
     </>
   );
 }
 
-/** Asks before a visit goes, as its edit screen does. `only`: it's the day's only one, so that day's mood goes too. */
-function DeleteVisit({ visit, only, onClose }: { visit: any; only: boolean; onClose: () => void }) {
+/** Asks before a visit goes, as its edit screen does. */
+function DeleteVisit({ visit, onClose }: { visit: any; onClose: () => void }) {
   const { getString } = useStrings();
   const remove = useDeleteUserVisit();
-  const deleteWellbeing = useDeleteWellbeing();
   const destroy = async () => {
     try {
       await remove.mutateAsync(visit.id);
-      if (only) deleteWellbeing.mutate({ date: new Date(visit.timestamp) });
       toast(t("Visit deleted"));
     } catch (e) {
       toast(friendlyError(e as Error, t("Couldn't delete the visit.")), "error");
@@ -160,7 +149,7 @@ function DeleteVisit({ visit, only, onClose }: { visit: any; only: boolean; onCl
   };
   return (
     <Sheet open={!!visit} onClose={onClose} title={getString("edit_visit.delete.title")}>
-      <p>{getString("edit_visit.delete.subtitle")} {t("Its drinks will be deleted too.")}{only ? ` ${t("It's your only visit that day, so deleting it will also delete that day's morning-after check-in.")}` : ""}</p>
+      <p>{getString("edit_visit.delete.subtitle")} {t("Its coffees will be deleted too.")}</p>
       <div className="btn-row">
         <Button variant="light" press={onClose}>{getString("edit_visit.delete.cancel")}</Button>
         <Button variant="danger" loading={remove.isPending} onClick={destroy}>{getString("edit_visit.delete.delete")}</Button>
@@ -178,17 +167,17 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
     queryClient.setQueryData(["selected", "location"], visit.location);
     queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
     queryClient.setQueryData(["selected", "users"], visit.attendees || []);
-    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, amount: d.ml })));
+    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp })));
     router.push(`/visits/${visit.id}/edit`);
     if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
   };
   const remove = useRemoveDrinks();
   const name = visit.location ? placeName(visit.location) : t("Somewhere");
-  // The same drink and size in a row is one row: "Guinness, 500 ml x4". Its arrow opens the run into single drinks.
+  // The same coffee several times in a row is one row: "Espresso x4". Its arrow opens the run into single drinks.
   const [expanded, setExpanded] = useState(false);
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
-    if (prev && prev[0].drink_id === d.drink_id && prev[0].ml === d.ml) prev.push(d);
+    if (prev && prev[0].drink_id === d.drink_id) prev.push(d);
     else acc.push([d]);
     return acc;
   }, []);
@@ -223,7 +212,7 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
                     <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
                     <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
                       <span className="visit-row-name">{d.name}</span>
-                      <span className="visit-row-sub">{ml(d.ml)}{run.length > 1 ? <b> x{run.length}</b> : null} • {units(run.reduce((n: number, x: any) => n + (x.units ?? 0), 0))}</span>
+                      <span className="visit-row-sub">{several ? coffees(run.length) : d.type?.name}</span>
                     </Link>
                     {several ? <button type="button" className="visit-row-edit" onClick={() => setExpanded(true)} aria-label={t("Show each %{drink}, to edit one", { drink: d.name })}><Icon name="chevron-down" size={17} /></button> : null}
                   </div>
@@ -233,11 +222,11 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
           </ul>
           {runs.length < drinks.length ? (
             <button type="button" className="link small visit-expand" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-              {expanded ? t("Hide") : t("Show each drink")} ({drinks.length})
+              {expanded ? t("Hide") : t("Show each coffee")} ({drinks.length})
             </button>
           ) : null}
         </>
-      ) : <p className="muted small">{t("No drinks logged.")}</p>}
+      ) : <p className="muted small">{t("No coffees logged.")}</p>}
       <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
     </article>
     </SwipeRow>
@@ -251,8 +240,8 @@ function AddVisit({ date }: { date: Date }) {
     queryClient.setQueryData(["selected", "users"], []);
     queryClient.setQueryData(["selected", "drink"], null);
     queryClient.setQueryData(["selected", "visit_drinks"], []);
-    // A likely start, not midnight: now for today, 20:00 for a past day.
-    const start = isSameDay(date, thisDay()) ? new Date() : setMinutes(setHours(startOfDay(date), 20), 0);
+    // A likely start, not midnight: now for today, 10:00 for a past day.
+    const start = isSameDay(date, thisDay()) ? new Date() : setMinutes(setHours(startOfDay(date), 10), 0);
     queryClient.setQueryData(["selected", "date"], start.toString());
     router.push("/visits/new");
   };
@@ -270,13 +259,12 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
         ? getString("history.this_week")
         : t("Week of %{d}", { d: format(startOfWeek(date, { weekStartsOn: 1 }), "d MMM", { locale }) });
   const { data, isPending } = useUserVisitStatsByPeriod(userId, date, type);
-  const litres = Math.round(((data?.totalMl ?? 0) / 1000) * 10) / 10;
   return (
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{getString("history.units").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : nf(data?.totalUnits ?? 0)}</dd></div>
-        <div><dt>{getString("history.amount").replace(/\s*:\s*$/, "")}</dt><dd>{isPending ? "–" : `${nf(litres, 2)}\u00a0L`}</dd></div>
+        <div><dt>{coffeeWord(data?.totalDrinks ?? 0)}</dt><dd>{isPending ? "–" : nf(data?.totalDrinks ?? 0)}</dd></div>
+        <div><dt>{t((data?.totalUniqueLocations ?? 0) === 1 ? "place" : "places")}</dt><dd>{isPending ? "–" : nf(data?.totalUniqueLocations ?? 0)}</dd></div>
       </dl>
     </section>
   );

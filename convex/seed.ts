@@ -1,556 +1,130 @@
 /**
- * Data for an empty deployment: reference tables and a few drinks. Then load the
- * real places and the drinks catalogue. Safe to run twice (it stops if drink types
- * already exist).
+ * Data for an empty deployment: the kinds of coffee and place, the coffees, then the cafés. Each can be run again.
  *
  *   npx convex run seed:all
- *   npx convex run seed:marseille    # bars, pubs and cavistes (OpenStreetMap)
- *   npx convex run seed:drinks       # the drinks catalogue
+ *   npx convex run seed:cafes        # Marseille's cafés (OpenStreetMap)
  */
-import { onMenu, serve, unserve } from "./lib/menu";
+import { serve, unserve } from "./lib/menu";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { COUNTRIES } from "./lib/countries";
 import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
-import marseilleData from "./data/marseille-bars.json";
-import corrections from "./data/place-corrections.json";
-import details from "./data/place-details.json";
-import boards from "./data/menu-boards.json";
+import cafesData from "./data/marseille-cafes.json";
 import { notify } from "./lib/notify";
 import { EDITOR_POINTS } from "./lib/caps";
-import drinksData from "./data/drinks.json";
 
-const FR: Record<string, string> = {
-  Beer: "Bière", Wine: "Vin", Cider: "Cidre", Spirits: "Spiritueux", Cocktail: "Cocktail", Soft: "Sans alcool",
-  Lager: "Blonde (lager)", "Pale ale": "Pale ale", IPA: "IPA", Stout: "Stout", Wheat: "Blanche", Sour: "Sour",
-  Red: "Rouge", White: "Blanc", "Rosé": "Rosé", Sparkling: "Pétillant", Dry: "Brut", Sweet: "Doux",
-  Pastis: "Pastis", Whisky: "Whisky", Gin: "Gin", Rum: "Rhum",
-  Bar: "Bar", Pub: "Pub", "Irish pub": "Pub irlandais", "Music venue": "Salle de concert", "Craft beer bar": "Bar à bières", "Wine bar": "Bar à vin", Brewery: "Brasserie artisanale",
-  Amber: "Ambrée", Brown: "Brune", Triple: "Triple", "Fruit beer": "Bière fruitée", Shandy: "Panachée", "Alcohol-free": "Sans alcool",
-  Fortified: "Vin doux", Vodka: "Vodka", Tequila: "Tequila et mezcal", Brandy: "Eau-de-vie", Liqueur: "Liqueur", Aperitif: "Apéritif",
-  "Long drink": "Long drink", "Short drink": "Short drink",
-  Restaurant: "Restaurant", Club: "Boîte de nuit", Café: "Café", "Wine shop": "Cave",
+/** English, French. */
+const DRINK_TYPES: [name: string, nameFr: string][] = [["Black", "Noir"], ["With milk", "Au lait"], ["Filter", "Filtre"], ["Iced", "Glacé"], ["Sweet", "Gourmand"]];
+const LOCATION_TYPES: [name: string, nameFr: string][] = [["Café", "Café"], ["Coffee shop", "Coffee shop"], ["Roastery", "Torréfacteur"], ["Tea room", "Salon de thé"]];
+
+/** Every coffee, as you'd order it in Marseille: one name for both languages. The English words people search by are in src/shared/helpers/coffeeWords.ts. */
+const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> = {
+  Black: ["Espresso", "Ristretto", "Double espresso", "Allongé", "Americano", ["Déca", "Decaf"], "Café turc"],
+  "With milk": ["Noisette", "Cortado", "Flat white", "Cappuccino", "Latte", "Latte macchiato", "Café crème", "Café au lait"],
+  Filter: ["Café filtre", "V60", "Café piston"],
+  Iced: [["Cold brew", "No milk"], ["Latte glacé"], ["Americano glacé", "No milk"], ["Espresso tonic", "No milk"], "Frappé", "Café vietnamien"],
+  Sweet: [["Mocha", "Chocolate"], "Café viennois", "Affogato", "Café gourmand"],
 };
 
-const DRINK_TYPES: Record<string, string[]> = {
-  Beer: ["Lager", "Pale ale", "IPA", "Stout", "Wheat", "Sour", "Amber", "Brown", "Triple", "Fruit beer", "Shandy", "Alcohol-free"],
-  Wine: ["Red", "White", "Rosé", "Sparkling", "Fortified"],
-  Cider: ["Dry", "Sweet"],
-  Spirits: ["Pastis", "Whisky", "Gin", "Rum", "Vodka", "Tequila", "Brandy", "Liqueur", "Aperitif"],
-  Cocktail: ["Long drink", "Short drink"],
-};
-
-const LOCATION_TYPES = ["Bar", "Pub", "Irish pub", "Craft beer bar", "Wine bar", "Brewery", "Restaurant", "Club", "Music venue", "Café", "Wine shop"];
-
-/** Font Awesome 5 names, as the app's attribute icons. */
+/** Font Awesome names, as the app's attribute icons. */
 const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; description: string }[] = [
+  { type: "location", name: "Specialty coffee", icon: "star", description: "Beans chosen with care, and it shows." },
+  { type: "location", name: "Roasts its own", icon: "fire", description: "The beans are roasted here." },
+  { type: "location", name: "Beans to take home", icon: "bag-shopping", description: "Sells coffee by the bag." },
+  { type: "location", name: "Plant milk", icon: "seedling", description: "Oat, soy or almond milk." },
+  { type: "location", name: "Takeaway", icon: "mug-hot", description: "Coffee to go." },
+  { type: "location", name: "Pastries", icon: "cookie-bite", description: "Something sweet with your coffee." },
+  { type: "location", name: "Food", icon: "utensils", description: "Serves food." },
   { type: "location", name: "Terrace", icon: "umbrella-beach", description: "Seats outside." },
   { type: "location", name: "Wi-Fi", icon: "wifi", description: "Free Wi-Fi for customers." },
-  { type: "location", name: "Food", icon: "utensils", description: "Serves food." },
-  { type: "location", name: "Live music", icon: "music", description: "Bands or DJs on some nights." },
-  { type: "location", name: "Sports on TV", icon: "tv", description: "Shows the match." },
+  { type: "location", name: "Laptop friendly", icon: "laptop", description: "You can settle in and work." },
+  { type: "location", name: "Power sockets", icon: "plug", description: "Somewhere to charge your phone." },
+  { type: "location", name: "Air conditioning", icon: "snowflake", description: "Cool inside in summer." },
   { type: "location", name: "Dog friendly", icon: "dog", description: "Dogs welcome." },
+  { type: "location", name: "Board games", icon: "dice", description: "Games to borrow." },
   { type: "location", name: "Cash only", icon: "money-bill-wave", description: "Doesn't take cards." },
   { type: "location", name: "Wheelchair access", icon: "wheelchair", description: "Step-free entrance." },
-  { type: "location", name: "Board games", icon: "dice", description: "Games to borrow." },
-  { type: "location", name: "Smoking area", icon: "smoking", description: "Somewhere to smoke." },
-  { type: "location", name: "Heated terrace", icon: "fire", description: "Heaters outside in winter." },
-  { type: "location", name: "Air conditioning", icon: "snowflake", description: "Cool inside in summer." },
-  { type: "location", name: "Power sockets", icon: "plug", description: "Somewhere to charge your phone." },
-  { type: "location", name: "Toilet seats", icon: "toilet", description: "You can actually sit down." },
   { type: "location", name: "Accessible toilet", icon: "restroom", description: "Room for a wheelchair." },
-  { type: "location", name: "Unisex toilets", icon: "venus-mars", description: "The same toilets for everyone." },
-  { type: "location", name: "Karaoke", icon: "microphone", description: "Your turn to sing." },
-  { type: "location", name: "Pub games", icon: "bullseye", description: "Pool, darts or table football." },
-  { type: "location", name: "Late-night food", icon: "burger", description: "The kitchen's still open after 11 pm." },
-  { type: "drink", name: "Rice beer", icon: "bowl-rice", description: "Brewed with rice as well as malt." },
-  { type: "drink", name: "Organic", icon: "leaf", description: "Certified organic." },
-  { type: "drink", name: "Gluten free", icon: "bread-slice", description: "Says gluten free on the label." },
-  { type: "drink", name: "Unfiltered", icon: "filter-circle-xmark", description: "Left cloudy, not filtered clear." },
-  { type: "drink", name: "Barrel aged", icon: "database", description: "Spent time in a wooden barrel." },
-  { type: "drink", name: "Natural wine", icon: "seedling", description: "Made with next to nothing added." },
-  { type: "drink", name: "Local", icon: "map-marker-alt", description: "Brewed or made in Provence." },
+  { type: "drink", name: "Decaf", icon: "moon", description: "Hardly any caffeine." },
+  { type: "drink", name: "No milk", icon: "droplet", description: "Made without milk." },
+  { type: "drink", name: "Chocolate", icon: "cookie", description: "With chocolate in it." },
 ];
 
-const DRINKS: { name: string; brewery?: string; country: string; subtype: string; abv: number }[] = [
-  { name: "1664", brewery: "Kronenbourg", country: "France", subtype: "Lager", abv: 5.5 },
-  { name: "Heineken", brewery: "Heineken", country: "Netherlands", subtype: "Lager", abv: 5 },
-  { name: "Leffe Blonde", brewery: "Leffe", country: "Belgium", subtype: "Pale ale", abv: 6.6 },
-  { name: "Hoegaarden", brewery: "Hoegaarden", country: "Belgium", subtype: "Wheat", abv: 4.9 },
-  { name: "Guinness Draught", brewery: "Guinness", country: "Ireland", subtype: "Stout", abv: 4.2 },
-];
-
-
+/** The kinds, the labels, Home and Away, and the coffees. Only adds what's missing: corrections made in the app stay. */
 export const all = internalMutation({
   args: {},
   handler: async (ctx) => {
-    if ((await ctx.db.query("drinkTypes").first()) !== null) return "Already seeded.";
+    let added = 0;
+    const fill = async (table: "drinkTypes" | "locationTypes", rows: [string, string][]) => {
+      const had = new Set((await ctx.db.query(table).take(100)).map((t) => t.name));
+      for (const [name, nameFr] of rows) if (!had.has(name)) { await ctx.db.insert(table, { num: await nextNum(ctx, table), name, nameFr }); added++; }
+    };
+    await fill("drinkTypes", DRINK_TYPES);
+    await fill("locationTypes", LOCATION_TYPES);
+    const labels = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
+    for (const a of ATTRIBUTES) if (!labels.has(a.name)) { await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a }); added++; }
 
-    const countries = new Map<string, Id<"countries">>();
-    for (const [, name] of COUNTRIES) {
-      countries.set(name, await ctx.db.insert("countries", { num: await nextNum(ctx, "countries"), name }));
+    // The two special places every visit can use: always 1 and 2 (src/shared/constants/Data.ts).
+    for (const [special, name] of [["home", "Home / Shop"], ["away", "Away"]] as const) {
+      if (await ctx.db.query("locations").withIndex("by_special", (q) => q.eq("special", special)).first()) continue;
+      await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), name, special, attributeIds: [], favouriteCount: 0 });
+      added++;
     }
 
-    const subtypes = new Map<string, { id: Id<"drinkSubtypes">; typeId: Id<"drinkTypes"> }>();
-    for (const [type, subs] of Object.entries(DRINK_TYPES)) {
-      const typeId = await ctx.db.insert("drinkTypes", { num: await nextNum(ctx, "drinkTypes"), name: type, nameFr: FR[type] });
-      for (const s of subs) {
-        const id = await ctx.db.insert("drinkSubtypes", { num: await nextNum(ctx, "drinkSubtypes"), typeId, name: s, nameFr: FR[s] });
-        subtypes.set(s, { id, typeId });
-      }
-    }
-
-    const locationTypes = new Map<string, Id<"locationTypes">>();
-    for (const t of LOCATION_TYPES) {
-      locationTypes.set(t, await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name: t, nameFr: FR[t] }));
-    }
-
-    const attributes = new Map<string, Id<"attributes">>();
-    for (const a of ATTRIBUTES) attributes.set(a.name, await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a }));
-
-    // The two special places every visit can use.
-    await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), name: "Home / Shop", special: "home", attributeIds: [], favouriteCount: 0 });
-    await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), name: "Away", special: "away", attributeIds: [], favouriteCount: 0 });
-
-    for (const d of DRINKS) {
-      const sub = subtypes.get(d.subtype)!;
-      await ctx.db.insert("drinks", {
-        num: await nextNum(ctx, "drinks"),
-        name: d.name,
-        brewery: d.brewery,
-        countryId: countries.get(d.country),
-        subtypeId: sub.id,
-        typeId: sub.typeId,
-        abv: d.abv,
-        attributeIds: [],
-        favouriteCount: 0,
-      });
-    }
-
-    return "Seeded.";
-  },
-});
-
-/** A place type, added to databases seeded before it existed. */
-async function placeType(ctx: MutationCtx, name: "Irish pub" | "Music venue") {
-  const old = (await ctx.db.query("locationTypes").take(100)).find((ty) => ty.name === name);
-  return old?._id ?? await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name, nameFr: FR[name] });
-}
-
-/** Gives the bars of one type in the data file that type, and touches nothing else about them (seed:marseille would rewrite every bar). */
-async function retype(ctx: MutationCtx, name: "Irish pub" | "Music venue") {
-  const typeId = await placeType(ctx, name);
-  const done: string[] = [];
-  for (const b of marseilleData.bars) {
-    if (b.type !== name) continue;
-    const place = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
-    if (!place) continue;
-    await ctx.db.patch("locations", place._id, { typeId });
-    done.push(place.name);
-  }
-  return `${name}: ${done.join(", ") || "none found"}.`;
-}
-
-/** `npx convex run seed:irishPubs` */
-export const irishPubs = internalMutation({ args: {}, handler: (ctx) => retype(ctx, "Irish pub") });
-/** `npx convex run seed:musicVenues` */
-export const musicVenues = internalMutation({ args: {}, handler: (ctx) => retype(ctx, "Music venue") });
-
-/**
- * Real bars and pubs in Marseille (© OpenStreetMap contributors, ODbL), from
- * convex/data/marseille-bars.json (refresh it with `node scripts/osm-marseille.mjs`).
- * Adds new places and updates the ones it added before (matched on osmId); opening
- * hours are replaced. Run after seed:all, which creates the place types and amenities.
- *
- *   npx convex run seed:marseille
- */
-export const marseille = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    // Older seeds called the cavistes' type "Shop": rename it in place.
-    for (const ty of await ctx.db.query("locationTypes").take(100)) {
-      if (ty.name === "Shop") await ctx.db.patch("locationTypes", ty._id, { name: "Wine shop", nameFr: "Cave" });
-    }
-    const types = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
-    const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
-    if (!types.size) throw new Error("No place types yet: run seed:all first.");
-    types.set("Irish pub", await placeType(ctx, "Irish pub"));
-    types.set("Music venue", await placeType(ctx, "Music venue"));
-    let added = 0, updated = 0, hours = 0;
-    for (const b of marseilleData.bars) {
-      const fields = {
-        name: b.name,
-        address: b.address,
-        city: "Marseille",
-        postcode: b.postcode,
-        latitude: b.lat,
-        longitude: b.lng,
-        typeId: types.get(b.type) ?? types.get("Bar"),
-        website: b.website,
-        phone: b.phone,
-        instagram: b.instagram,
-        attributeIds: b.attrs.map((a) => amenities.get(a)).filter((id): id is Id<"attributes"> => id !== undefined),
-        osmId: b.osmId,
-      };
-      const existing = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
-      let locationId: Id<"locations">;
-      if (existing) {
-        await ctx.db.patch("locations", existing._id, fields);
-        locationId = existing._id;
-        updated++;
-        for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", locationId)).take(50)) {
-          await ctx.db.delete("openingHours", h._id);
-        }
-      } else {
-        locationId = await ctx.db.insert("locations", { num: await nextNum(ctx, "locations"), favouriteCount: 0, ...fields });
-        added++;
-      }
-      for (const h of b.hours) {
-        await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId, days: h.days, openTime: h.open, closeTime: h.close });
-        hours++;
-      }
-    }
-    return `Marseille: ${added} added, ${updated} updated, ${hours} opening-hour rows.`;
-  },
-});
-
-/**
- * The drinks you'd order in Marseille. ABV is the usual figure (it can vary by vintage
- * or market). Adds missing drinks and updates known ones, matched on name.
- *
- *   npx convex run seed:drinks
- */
-const CATALOGUE: { name: string; brewery?: string; country: string; subtype: string; abv: number }[] = [
-  // Beer
-  { name: "1664", brewery: "Kronenbourg", country: "France", subtype: "Lager", abv: 5.5 },
-  { name: "1664 Blanc", brewery: "Kronenbourg", country: "France", subtype: "Wheat", abv: 5 },
-  { name: "Kronenbourg", brewery: "Kronenbourg", country: "France", subtype: "Lager", abv: 4.2 },
-  { name: "Pelforth Blonde", brewery: "Pelforth", country: "France", subtype: "Lager", abv: 5.8 },
-  { name: "Heineken", brewery: "Heineken", country: "Netherlands", subtype: "Lager", abv: 5 },
-  { name: "Desperados", brewery: "Heineken", country: "Netherlands", subtype: "Lager", abv: 5.9 },
-  { name: "Carlsberg", brewery: "Carlsberg", country: "Denmark", subtype: "Lager", abv: 5 },
-  { name: "Corona Extra", brewery: "Grupo Modelo", country: "Mexico", subtype: "Lager", abv: 4.5 },
-  { name: "Leffe Blonde", brewery: "Leffe", country: "Belgium", subtype: "Pale ale", abv: 6.6 },
-  { name: "Affligem Blonde", brewery: "Affligem", country: "Belgium", subtype: "Pale ale", abv: 6.7 },
-  { name: "Grimbergen Blonde", brewery: "Grimbergen", country: "Belgium", subtype: "Pale ale", abv: 6.7 },
-  { name: "La Chouffe", brewery: "Brasserie d'Achouffe", country: "Belgium", subtype: "Pale ale", abv: 8 },
-  { name: "Duvel", brewery: "Duvel Moortgat", country: "Belgium", subtype: "Pale ale", abv: 8.5 },
-  { name: "Hoegaarden", brewery: "Hoegaarden", country: "Belgium", subtype: "Wheat", abv: 4.9 },
-  { name: "Paulaner Hefe-Weissbier", brewery: "Paulaner", country: "Germany", subtype: "Wheat", abv: 5.5 },
-  { name: "Punk IPA", brewery: "BrewDog", country: "United Kingdom", subtype: "IPA", abv: 5.4 },
-  { name: "Goose IPA", brewery: "Goose Island", country: "United States", subtype: "IPA", abv: 5.9 },
-  { name: "Guinness Draught", brewery: "Guinness", country: "Ireland", subtype: "Stout", abv: 4.2 },
-  { name: "Mort Subite Kriek", brewery: "Mort Subite", country: "Belgium", subtype: "Sour", abv: 4 },
-  // Wine (by appellation)
-  { name: "Côtes de Provence rosé", country: "France", subtype: "Rosé", abv: 13 },
-  { name: "Bandol rosé", country: "France", subtype: "Rosé", abv: 13.5 },
-  { name: "Bandol rouge", country: "France", subtype: "Red", abv: 14 },
-  { name: "Cassis blanc", country: "France", subtype: "White", abv: 13 },
-  { name: "Côtes du Rhône rouge", country: "France", subtype: "Red", abv: 13.5 },
-  { name: "Bordeaux rouge", country: "France", subtype: "Red", abv: 13 },
-  { name: "Picpoul de Pinet", country: "France", subtype: "White", abv: 12.5 },
-  { name: "Sancerre blanc", country: "France", subtype: "White", abv: 12.5 },
-  { name: "Champagne brut", country: "France", subtype: "Sparkling", abv: 12 },
-  { name: "Crémant de Bourgogne", country: "France", subtype: "Sparkling", abv: 12 },
-  { name: "Prosecco", country: "Italy", subtype: "Sparkling", abv: 11 },
-  // Cider
-  { name: "Loïc Raison Brut", brewery: "Loïc Raison", country: "France", subtype: "Dry", abv: 5.5 },
-  // Pastis and spirits
-  { name: "Ricard", brewery: "Pernod Ricard", country: "France", subtype: "Pastis", abv: 45 },
-  { name: "Pastis 51", brewery: "Pernod Ricard", country: "France", subtype: "Pastis", abv: 45 },
-  { name: "Pastis Henri Bardouin", brewery: "Distilleries et Domaines de Provence", country: "France", subtype: "Pastis", abv: 45 },
-  { name: "Jameson", brewery: "Jameson", country: "Ireland", subtype: "Whisky", abv: 40 },
-  { name: "Jack Daniel's Old No. 7", brewery: "Jack Daniel's", country: "United States", subtype: "Whisky", abv: 40 },
-  { name: "Bombay Sapphire", brewery: "Bombay Spirits", country: "United Kingdom", subtype: "Gin", abv: 40 },
-  { name: "Havana Club 3 Años", brewery: "Havana Club", country: "Cuba", subtype: "Rum", abv: 40 },
-];
-
-export const drinks = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const subtypes = new Map((await ctx.db.query("drinkSubtypes").take(200)).map((st) => [st.name, st]));
-    const countries = new Map((await ctx.db.query("countries").take(400)).map((c) => [c.name, c._id]));
-    if (!subtypes.size) throw new Error("No drink types yet: run seed:all first.");
-    const existing = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name.toLowerCase(), d]));
-    let added = 0, updated = 0;
-    for (const d of CATALOGUE) {
-      const sub = subtypes.get(d.subtype);
-      if (!sub) throw new Error(`Unknown subtype ${d.subtype}`);
-      const fields = { name: d.name, brewery: d.brewery, countryId: countries.get(d.country), subtypeId: sub._id, typeId: sub.typeId, abv: d.abv };
-      const known = existing.get(d.name.toLowerCase());
-      if (known) {
-        await ctx.db.patch("drinks", known._id, fields);
-        updated++;
-      } else {
-        await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), attributeIds: [], favouriteCount: 0, ...fields });
-        added++;
-      }
-    }
-    return `Drinks: ${added} added, ${updated} updated.`;
-  },
-});
-
-/**
- * Adds the drinks of convex/data/drinks.json that aren't here yet, with the kinds they need, and marks the Provence and
- * organic ones. Safe on the live database: a drink already there only gains what it's missing, so corrections made in the
- * app stay. Can be run again.
- *
- *   npx convex run seed:fillDrinks
- */
-export const fillDrinks = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const types = new Map((await ctx.db.query("drinkTypes").take(100)).map((ty) => [ty.name, ty._id]));
-    if (!types.size) throw new Error("No drink types yet: run seed:all first.");
-    const subtypes = new Map((await ctx.db.query("drinkSubtypes").take(300)).map((st) => [st.name, { _id: st._id, typeId: st.typeId }]));
-    for (const [type, subs] of Object.entries(DRINK_TYPES)) {
-      const typeId = types.get(type) ?? await ctx.db.insert("drinkTypes", { num: await nextNum(ctx, "drinkTypes"), name: type, nameFr: FR[type] });
-      for (const s of subs) {
-        if (!subtypes.has(s)) subtypes.set(s, { _id: await ctx.db.insert("drinkSubtypes", { num: await nextNum(ctx, "drinkSubtypes"), typeId, name: s, nameFr: FR[s] }), typeId });
-      }
-    }
-    const countries = new Map((await ctx.db.query("countries").take(400)).map((c) => [c.name, c._id]));
+    const types = new Map((await ctx.db.query("drinkTypes").take(100)).map((t) => [t.name, t._id]));
     const traits = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "drink").map((a) => [a.name, a._id]));
-    const key = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-    const existing = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [key(d.name), d]));
-    let added = 0, filled = 0;
-    const LOCAL = ["Côtes de Provence rosé", "Bandol rosé", "Bandol rouge", "Cassis blanc", "Pastis Henri Bardouin"].map((name) => ({ name, attrs: ["Local"] }));
-    // Going by the ingredients on their labels.
-    const RICE = ["Asahi Super Dry", "Chang", "Budweiser"].map((name) => ({ name, attrs: ["Rice beer"] }));
-    const rows: { name: string; brewery?: string; country?: string; subtype?: string; abv?: number; attrs?: string[] }[] = [...drinksData.drinks, ...LOCAL, ...RICE];
-    for (const d of rows) {
-      const attributeIds = (d.attrs ?? []).map((a) => traits.get(a)).filter((id): id is Id<"attributes"> => id !== undefined);
-      const sub = d.subtype ? subtypes.get(d.subtype) : undefined;
-      const known = existing.get(key(d.name));
-      if (known) {
-        const patch = {
-          ...(known.brewery ? {} : { brewery: d.brewery }),
-          ...(known.countryId || !d.country ? {} : { countryId: countries.get(d.country) }),
-          ...(known.subtypeId || !sub ? {} : { subtypeId: sub._id, typeId: sub.typeId }),
-          ...(known.abv === undefined ? { abv: d.abv } : {}),
-          ...(attributeIds.some((id) => !known.attributeIds.includes(id)) ? { attributeIds: [...new Set([...known.attributeIds, ...attributeIds])] } : {}),
-        };
-        if (Object.values(patch).some((x) => x !== undefined)) { await ctx.db.patch("drinks", known._id, patch); filled++; }
-      } else if (sub) {
-        await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), name: d.name, brewery: d.brewery, countryId: countries.get(d.country!), typeId: sub.typeId, subtypeId: sub._id, abv: d.abv, attributeIds, favouriteCount: 0 });
-        added++;
-      }
+    const coffees = new Set((await ctx.db.query("drinks").take(1000)).map((d) => d.name.toLowerCase()));
+    for (const [type, rows] of Object.entries(COFFEES)) for (const row of rows) {
+      const [name, ...has] = [row].flat();
+      if (coffees.has(name.toLowerCase())) continue;
+      const attributeIds = [...has, ...(type === "Black" || type === "Filter" ? ["No milk"] : [])].flatMap((x) => traits.get(x) ?? []);
+      await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), name, typeId: types.get(type), attributeIds, favouriteCount: 0 });
+      added++;
     }
-    return `Drinks: ${added} added, ${filled} filled in.`;
-  },
-});
-
-/** Websites that are gone, or that spammers have taken over (checked 29 December 2026). */
-const DEAD_SITES = /lamerveilleuse\.org|vertigobarfood\.com|lamaisonhantee\.net|grandbardesgoudes\.com|manneken-pis-marseille\.fr|elachedecuba\.com|lebierepauljack\.com|u-percut\.fr|barakajeux\.com|club27fr|damdys\.fr|asile404\.org/i;
-
-/** Adds the amenities and drink labels above that a database seeded earlier doesn't have yet. Can be run again: `npx convex run seed:labels` */
-export const labels = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const has = new Map((await ctx.db.query("attributes").take(200)).map((a) => [a.name, a]));
-    const missing = ATTRIBUTES.filter((a) => !has.has(a.name));
-    // One whose explanation was reworded here gets the new words.
-    const reworded: string[] = [];
-    for (const { name, description } of ATTRIBUTES) {
-      const old = has.get(name);
-      if (!old || old.description === description) continue;
-      await ctx.db.patch("attributes", old._id, { description });
-      reworded.push(name);
-    }
-    for (const a of missing) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a });
-    return `Added: ${missing.map((a) => a.name).join(", ") || "none, all there"}. Reworded: ${reworded.join(", ") || "none"}.`;
+    return added ? `${added} rows added.` : "All there already.";
   },
 });
 
 /**
- * Most places take cards now, so it's the ones that don't that are worth saying: "Card payment" goes, also from the places
- * that had it, and "Cash only" is a new amenity, on none of them (renamed, it would have said the opposite). Can be run again.
+ * Adds the cafés of convex/data/marseille-cafes.json (© OpenStreetMap contributors, ODbL; refresh it with
+ * `node scripts/osm-cafes.mjs`) that aren't here yet, and fills what's empty in the others. What's already there stays as
+ * it is, so it's safe on the live database.
  *
- *   npx convex run seed:cashOnly
+ *   npx convex run seed:cafes
  */
-export const cashOnly = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    const rows = await ctx.db.query("attributes").take(200);
-    const cash = ATTRIBUTES.find((a) => a.name === "Cash only")!;
-    if (!rows.some((a) => a.name === cash.name)) await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...cash });
-    const card = rows.find((a) => a.name === "Card payment");
-    if (!card) return "Cash only is there, Card payment was gone already.";
-    let cleared = 0;
-    for (const l of await ctx.db.query("locations").take(5000)) {
-      if (!l.attributeIds.includes(card._id)) continue;
-      await ctx.db.patch("locations", l._id, { attributeIds: l.attributeIds.filter((id) => id !== card._id) });
-      cleared++;
-    }
-    await ctx.db.delete("attributes", card._id);
-    return `Cash only added; Card payment removed, from ${cleared} places too.`;
-  },
-});
-
-/**
- * Adds the places of convex/data/marseille-bars.json that aren't here yet, and fills what's empty in the others: address,
- * postcode, phone, website, Instagram, hours, amenities. Safe on the live database, unlike seed:marseille: what's already
- * there stays as it is, apart from websites that no longer belong to the bar. Can be run again.
- *
- *   npx convex run seed:fillPlaces
- */
-export const fillPlaces = internalMutation({
+export const cafes = internalMutation({
   args: {},
   handler: async (ctx) => {
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((ty) => [ty.name, ty._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
-    if (!types.size) throw new Error("No place types yet: run seed:all first.");
-    let added = 0, filled = 0, hours = 0, sites = 0;
-    for (const b of marseilleData.bars) {
-      const attributeIds = b.attrs.map((a) => amenities.get(a)).filter((id): id is Id<"attributes"> => id !== undefined);
-      const has = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", b.osmId)).unique();
+    if (!types.size) throw new Error("No kinds of place yet: run seed:all first.");
+    type Cafe = { osmId: string; name: string; address?: string; postcode?: string; lat: number; lng: number; type: string; attrs: string[]; website?: string; phone?: string; instagram?: string; hours: { days: number[]; open: string; close: string }[] };
+    let added = 0, filled = 0, hours = 0;
+    for (const c of cafesData.cafes as Cafe[]) {
+      const attributeIds = c.attrs.flatMap((a) => amenities.get(a) ?? []);
+      const has = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", c.osmId)).unique();
       let locationId: Id<"locations">;
-      let bare = true;
       if (has) {
         locationId = has._id;
-        const dead = !!has.website && DEAD_SITES.test(has.website);
-        const patch: { address?: string; postcode?: string; phone?: string; website?: string; instagram?: string; attributeIds?: Id<"attributes">[] } = {};
-        for (const f of ["address", "postcode", "phone", "website", "instagram"] as const) if (!has[f] && b[f]) patch[f] = b[f];
+        const patch: Partial<Doc<"locations">> = {};
+        for (const f of ["address", "postcode", "phone", "website", "instagram"] as const) if (!has[f] && c[f]) patch[f] = c[f];
         if (!has.attributeIds.length && attributeIds.length) patch.attributeIds = attributeIds;
-        if (Object.keys(patch).length) filled++;
-        if (dead) { patch.website = b.website; sites++; }
-        if (dead || Object.keys(patch).length) await ctx.db.patch("locations", has._id, patch);
-        bare = !(await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", has._id)).first());
+        if (Object.keys(patch).length) { await ctx.db.patch("locations", locationId, patch); filled++; }
+        if (await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", locationId)).first()) continue;
       } else {
         locationId = await ctx.db.insert("locations", {
-          num: await nextNum(ctx, "locations"), name: b.name, address: b.address, city: "Marseille", postcode: b.postcode, latitude: b.lat, longitude: b.lng,
-          typeId: types.get(b.type) ?? types.get("Bar"), website: b.website, phone: b.phone, instagram: b.instagram, attributeIds, favouriteCount: 0, osmId: b.osmId,
+          num: await nextNum(ctx, "locations"), name: c.name, address: c.address, city: "Marseille", postcode: c.postcode, latitude: c.lat, longitude: c.lng,
+          typeId: types.get(c.type) ?? types.get("Café"), website: c.website, phone: c.phone, instagram: c.instagram, attributeIds, favouriteCount: 0, osmId: c.osmId,
         });
         added++;
       }
-      if (bare) for (const h of b.hours) {
+      for (const h of c.hours) {
         await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId, days: h.days, openTime: h.open, closeTime: h.close });
         hours++;
       }
     }
-    return `Places: ${added} added, ${filled} filled in, ${hours} opening-hour rows, ${sites} dead websites removed.`;
-  },
-});
-
-/**
- * Fills what's still empty in the places of convex/data/place-details.json: phone, website, Instagram, hours, happy hours, and
- * their amenities. Safe on the live database: nothing already there changes, a place that has another name now is left alone,
- * and one that members have corrected gets no amenities. `check: true` only says what it would do. Can be run again.
- *
- *   npx convex run seed:fillDetails '{"check":true}'
- */
-export const fillDetails = internalMutation({
-  args: { check: v.optional(v.boolean()) },
-  returns: v.array(v.string()),
-  handler: async (ctx, { check }) => {
-    const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
-    const said: string[] = [];
-    const place = (osmId: string) => ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", osmId)).unique();
-    for (const d of details.deadSites) {
-      const l = await place(d.osmId);
-      if (!l || l.website !== d.website) continue;
-      if (!check) await ctx.db.patch("locations", l._id, { website: undefined });
-      said.push(`${d.name}: its website is gone, removed`);
-    }
-    type Hour = { days: number[]; open: string; close: string };
-    const places: { osmId: string; name: string; phone?: string; website?: string; instagram?: string; hours?: Hour[]; happy?: Hour[]; attrs?: string[] }[] = details.places;
-    for (const d of places) {
-      const l = await place(d.osmId);
-      if (l?.name !== d.name) { said.push(`${d.name}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
-      const did: string[] = [];
-      const patch: { phone?: string; website?: string; instagram?: string; attributeIds?: Id<"attributes">[] } = {};
-      for (const f of ["phone", "website", "instagram"] as const) if (!l[f] && d[f]) { patch[f] = d[f]; did.push(f); }
-      const corrected = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).first();
-      const more = (d.attrs ?? []).filter((a) => { const id = amenities.get(a); return id && !l.attributeIds.includes(id); });
-      if (more.length && !corrected) {
-        patch.attributeIds = [...l.attributeIds, ...more.map((a) => amenities.get(a)!)];
-        did.push(...more);
-      }
-      if (Object.keys(patch).length && !check) await ctx.db.patch("locations", l._id, patch);
-      for (const [table, rows] of [["openingHours", d.hours], ["happyHours", d.happy]] as const) {
-        if (!rows || await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).first()) continue;
-        did.push(table === "happyHours" ? "happy hour" : "hours");
-        if (!check) for (const h of rows) await ctx.db.insert(table, { num: await nextNum(ctx, table), locationId: l._id, days: h.days, openTime: h.open, closeTime: h.close });
-      }
-      if (did.length) said.push(`${d.name}: ${did.join(", ")}`);
-    }
-    return check ? ["Nothing changed, only checked:", ...said] : said;
-  },
-});
-
-/**
- * Adds what's on the menus of convex/data/menu-boards.json to what those places serve. Safe on the live database: what's
- * already listed stays as it is, and so does what someone has said is gone. Run seed:fillDrinks first, for the new drinks.
- * `check: true` only says what it would do. Can be run again.
- *
- *   npx convex run seed:fillBoards '{"check":true}'
- */
-export const fillBoards = internalMutation({
-  args: { check: v.optional(v.boolean()) },
-  returns: v.array(v.string()),
-  handler: async (ctx, { check }) => {
-    const said: string[] = [];
-    const drinkOf = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name, d._id]));
-    for (const b of boards.places) {
-      const found = (await ctx.db.query("locations").withSearchIndex("search_name", (q) => q.search("name", b.name)).take(20)).filter((l) => l.name === b.name && l.address === b.address);
-      if (found.length !== 1) { said.push(`${b.name}: left alone (${found.length} with that name and address)`); continue; }
-      for (const name of b.drinks) {
-        const drinkId = drinkOf.get(name);
-        if (!drinkId) { said.push(`${b.name}: no drink called ${name}`); continue; }
-        if (await onMenu(ctx, found[0]._id, drinkId)) continue;
-        if (!check) await ctx.db.insert("locationDrinks", { locationId: found[0]._id, drinkId, byHand: true, confirmedAt: Date.now() });
-        said.push(`${b.name}: ${name}`);
-      }
-    }
-    return check ? ["Nothing changed, only checked:", ...said] : said;
-  },
-});
-
-/**
- * Applies convex/data/place-corrections.json: new names, and places that are gone. Safe on the live database: a place that
- * no longer has the old name is left alone, and so is a gone one that's in anyone's history, likes or suggestions (it says
- * which). `check: true` only says what it would do.
- *
- *   npx convex run seed:correctPlaces '{"check":true}'
- */
-export const correctPlaces = internalMutation({
-  args: { check: v.optional(v.boolean()) },
-  returns: v.array(v.string()),
-  handler: async (ctx, { check }) => {
-    const said: string[] = [];
-    const place = (osmId: string) => ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", osmId)).unique();
-    for (const r of corrections.renamed) {
-      const l = await place(r.osmId);
-      if (l?.name !== r.was) { said.push(`${r.was}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
-      if (!check) await ctx.db.patch("locations", l._id, { name: r.name, website: undefined, phone: undefined, instagram: undefined });
-      said.push(`${r.was} → ${r.name}`);
-    }
-    for (const g of corrections.gone) {
-      const l = await place(g.osmId);
-      if (l?.name !== g.was) { said.push(`${g.was}: left alone (${l ? `now ${l.name}` : "not here"})`); continue; }
-      const id = l._id;
-      const used: string[] = [];
-      for (const table of ["visits", "visitDrinks"] as const) {
-        if (await ctx.db.query(table).withIndex("by_location_time", (q) => q.eq("locationId", id)).first()) used.push(table);
-      }
-      for (const table of ["beenLocations", "favouriteLocations", "dislikedLocations", "locationDrinks"] as const) {
-        if (await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).first()) used.push(table);
-      }
-      if (await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).first()) used.push("edits");
-      if ((await ctx.db.query("outings").take(2000)).some((o) => o.locationId === id)) used.push("outings");
-      if ((await ctx.db.query("crawls").take(500)).some((c) => c.locationIds.includes(id))) used.push("crawls");
-      if (used.length) { said.push(`${g.was}: left alone, in ${used.join(", ")}`); continue; }
-      if (!check) {
-        for (const table of ["openingHours", "happyHours"] as const) {
-          for (const h of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", id)).take(100)) await ctx.db.delete(table, h._id);
-        }
-        await ctx.db.delete("locations", id);
-      }
-      said.push(`${g.was}: removed`);
-    }
-    return check ? ["Nothing changed, only checked:", ...said] : said;
+    return `Cafés: ${added} added, ${filled} filled in, ${hours} opening-hour rows.`;
   },
 });
 
@@ -584,9 +158,7 @@ export const removeTestData = internalMutation({
         for (const a of await ctx.db.query("visitAttendees").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(500)) { await ctx.db.delete("visitAttendees", a._id); n.other++; }
         await ctx.db.delete("visits", visit._id); n.visits++;
       }
-      for (const table of ["openingHours", "happyHours"] as const) {
-        for (const h of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) { await ctx.db.delete(table, h._id); n.other++; }
-      }
+      for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) { await ctx.db.delete("openingHours", h._id); n.other++; }
       for (const f of await ctx.db.query("favouriteLocations").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("favouriteLocations", f._id); n.other++; }
       for (const ld of await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) { await ctx.db.delete("locationDrinks", ld._id); n.other++; }
     }
@@ -619,7 +191,7 @@ export const removeTestData = internalMutation({
 });
 
 /**
- * Deletes the throwaway accounts the smoke test and the run-boila driver sign up
+ * Deletes the throwaway accounts the smoke test and the run-coila driver sign up
  * (usernames smoke<digits> and drv<digits>), with everything they logged, so they
  * stop filling "Suggested users". `only` deletes just that one username (the smoke
  * test passes its own at the end). Local backend only: the accounts' sign-in records
@@ -648,7 +220,6 @@ export const removeTestUsers = internalMutation({
       for (const row of await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("outings", row._id);
       for (const row of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", u._id)).take(1000)) await del("outings", row._id);
       for (const row of await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("edits", row._id);
-      for (const row of await ctx.db.query("wellbeing").withIndex("by_user_date", (q) => q.eq("userId", u._id)).take(1000)) await del("wellbeing", row._id);
       for (const row of await ctx.db.query("visitAttendees").withIndex("by_user", (q) => q.eq("userId", u._id)).take(1000)) await del("visitAttendees", row._id);
       for (const visit of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", u._id)).take(1000)) {
         for (const row of await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).take(1000)) { await del("visitDrinks", row._id); await unserve(ctx, row.locationId, row.drinkId); }
@@ -677,26 +248,26 @@ export const removeTestUsers = internalMutation({
 });
 
 const FAKE_USERS = [
-  { username: "lea.mrs", firstName: "Léa", lastName: "Martin", dob: "1994-03-12", likes: ["Côtes de Provence rosé", "Cassis blanc", "Prosecco"], ml: 120 },
-  { username: "karim13", firstName: "Karim", lastName: "Benali", dob: "1990-11-02", likes: ["1664", "Heineken", "Pelforth Blonde"], ml: 250 },
-  { username: "jo_pastaga", firstName: "Joseph", lastName: "Rossi", dob: "1985-07-21", likes: ["Ricard", "Pastis 51", "Pastis Henri Bardouin"], ml: 20 },
-  { username: "ines.hops", firstName: "Inès", lastName: "Garcia", dob: "1997-01-30", likes: ["Punk IPA", "La Chouffe", "Goose IPA"], ml: 500 },
-  { username: "sam_stout", firstName: "Sam", lastName: "Walker", dob: "1992-09-08", likes: ["Guinness Draught", "Leffe Blonde", "Jameson"], ml: 500 },
-  { username: "manon.blanche", firstName: "Manon", lastName: "Dubois", dob: "1996-05-17", likes: ["Hoegaarden", "1664 Blanc", "Paulaner Hefe-Weissbier"], ml: 250 },
-  { username: "yanis_vp", firstName: "Yanis", lastName: "Haddad", dob: "1998-10-04", likes: ["Desperados", "Corona Extra"], ml: 330 },
-  { username: "chloe.bulles", firstName: "Chloé", lastName: "Fabre", dob: "1993-12-21", likes: ["Champagne brut", "Prosecco", "Crémant de Bourgogne"], ml: 120 },
-  { username: "nico_rhum", firstName: "Nicolas", lastName: "Perez", dob: "1988-02-09", likes: ["Havana Club 3 Años", "Jack Daniel's Old No. 7"], ml: 40 },
-  { username: "fatou.d", firstName: "Fatou", lastName: "Diallo", dob: "1995-08-28", likes: ["Loïc Raison Brut", "Mort Subite Kriek"], ml: 330 },
-  { username: "hugo_duvel", firstName: "Hugo", lastName: "Lefèvre", dob: "1991-04-15", likes: ["Duvel", "La Chouffe", "Affligem Blonde"], ml: 330 },
-  { username: "camille.rouge", firstName: "Camille", lastName: "Roux", dob: "1987-09-30", likes: ["Bandol rouge", "Côtes du Rhône rouge", "Bordeaux rouge"], ml: 120 },
-  { username: "theo.panier", firstName: "Théo", lastName: "Marchetti", dob: "1999-06-11", likes: ["Heineken", "Carlsberg", "1664"], ml: 500 },
-  { username: "sofia_gt", firstName: "Sofia", lastName: "Nunes", dob: "1994-01-23", likes: ["Bombay Sapphire"], ml: 40 },
-  { username: "max.joliette", firstName: "Maxime", lastName: "Olivier", dob: "1989-11-19", likes: ["Grimbergen Blonde", "Pelforth Blonde", "Goose IPA"], ml: 500 },
+  { username: "lea.mrs", firstName: "Léa", lastName: "Martin", dob: "1994-03-12", likes: ["Noisette", "Flat white"] },
+  { username: "karim13", firstName: "Karim", lastName: "Benali", dob: "1990-11-02", likes: ["Espresso", "Allongé"] },
+  { username: "jo_ristretto", firstName: "Joseph", lastName: "Rossi", dob: "1985-07-21", likes: ["Ristretto", "Espresso"] },
+  { username: "ines.v60", firstName: "Inès", lastName: "Garcia", dob: "1997-01-30", likes: ["V60", "Café filtre", "Cold brew"] },
+  { username: "sam_flat", firstName: "Sam", lastName: "Walker", dob: "1992-09-08", likes: ["Flat white", "Americano"] },
+  { username: "manon.creme", firstName: "Manon", lastName: "Dubois", dob: "1996-05-17", likes: ["Café crème", "Cappuccino"] },
+  { username: "yanis_vp", firstName: "Yanis", lastName: "Haddad", dob: "1998-10-04", likes: ["Latte glacé", "Frappé"] },
+  { username: "chloe.mousse", firstName: "Chloé", lastName: "Fabre", dob: "1993-12-21", likes: ["Cappuccino", "Latte macchiato"] },
+  { username: "nico_mocha", firstName: "Nicolas", lastName: "Perez", dob: "1988-02-09", likes: ["Mocha", "Café viennois"] },
+  { username: "fatou.d", firstName: "Fatou", lastName: "Diallo", dob: "1995-08-28", likes: ["Latte", "Café au lait"] },
+  { username: "hugo_double", firstName: "Hugo", lastName: "Lefèvre", dob: "1991-04-15", likes: ["Double espresso", "Cortado"] },
+  { username: "camille.deca", firstName: "Camille", lastName: "Roux", dob: "1987-09-30", likes: ["Déca"] },
+  { username: "theo.panier", firstName: "Théo", lastName: "Marchetti", dob: "1999-06-11", likes: ["Cortado", "Espresso"] },
+  { username: "sofia_tonic", firstName: "Sofia", lastName: "Nunes", dob: "1994-01-23", likes: ["Espresso tonic"] },
+  { username: "max.joliette", firstName: "Maxime", lastName: "Olivier", dob: "1989-11-19", likes: ["Café gourmand", "Affogato"] },
 ];
 
 /**
- * Fifteen made-up people with a month of visits to bars around the Vieux-Port, for trying the app: a few are out right
- * now, the others were earlier today or last night. Dev backends only. `buddyOf` makes them buddies with that username,
+ * Fifteen made-up people with a month of visits to cafés around the Vieux-Port, for trying the app: a few are out right
+ * now, the others were earlier today or yesterday. Dev backends only. `buddyOf` makes them buddies with that username,
  * both ways. No notifications are sent. Those already there are left alone; to bring them up to now, remove them (see
  * removeTestUsers) and run it again.
  *   npx convex run seed:fakeUsers '{"buddyOf":"…"}'
@@ -712,15 +283,15 @@ export const fakeUsers = internalMutation({
     if (buddyOf && !buddy) throw new Error(`No user @${buddyOf}.`);
 
     const far = (l: { latitude?: number; longitude?: number }) => Math.hypot(l.latitude! - 43.2951, (l.longitude! - 5.3743) * 0.73);
-    const bars = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && l.latitude !== undefined && l.longitude !== undefined).sort((a, b) => far(a) - far(b)).slice(0, 16);
+    const spots = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && l.latitude !== undefined && l.longitude !== undefined).sort((a, b) => far(a) - far(b)).slice(0, 16);
     const drinkOf = new Map((await ctx.db.query("drinks").take(5000)).map((d) => [d.name, d]));
-    if (!bars.length) throw new Error("No bars yet: run seed:marseille first.");
+    if (!spots.length) throw new Error("No cafés yet: run seed:cafes first.");
 
     const MIN = 60_000, HOUR = 60 * MIN, now = Date.now();
     const num = Math.max(0, ...(await ctx.db.query("users").take(5000)).map((u) => u.userNumber ?? 0));
     const ids: Id<"users">[] = [];
     const added = new Set<Id<"users">>();
-    for (const [i, { likes: _l, ml: _m, ...who }] of FAKE_USERS.entries()) {
+    for (const [i, { likes: _l, ...who }] of FAKE_USERS.entries()) {
       const id = there[i]?._id ?? await ctx.db.insert("users", { ...who, language: "fr", city: "mrs", userNumber: num + added.size + 1 });
       if (!there[i]) added.add(id);
       ids.push(id);
@@ -738,8 +309,8 @@ export const fakeUsers = internalMutation({
     const out: string[] = [];
     const visit = async (i: number, bar: number, start: number, rounds: number, open: boolean, withWho?: number) => {
       if (!added.has(ids[i])) return;
-      const { likes, ml } = FAKE_USERS[i];
-      const place = bars[bar % bars.length];
+      const { likes } = FAKE_USERS[i];
+      const place = spots[bar % spots.length];
       const attendeeIds = withWho === undefined ? [] : [ids[withWho]];
       const visitId = await ctx.db.insert("visits", { userId: ids[i], locationId: place._id, timestamp: start, expires: open ? expiresAfter(start) : Math.min(expiresAfter(start), start + 3 * HOUR), isPrivate: false, attendeeIds });
       for (const userId of attendeeIds) await ctx.db.insert("visitAttendees", { visitId, userId });
@@ -748,24 +319,24 @@ export const fakeUsers = internalMutation({
       for (let n = 0; n < rounds; n++) {
         const drink = drinkOf.get(likes[(n + bar) % likes.length]);
         if (!drink) continue;
-        await ctx.db.insert("visitDrinks", { visitId, userId: ids[i], locationId: place._id, drinkId: drink._id, ml: drink.name === "Jameson" ? 40 : ml, abv: drink.abv ?? 0, timestamp: Math.min(now, start + (5 + n * 40) * MIN) });
+        await ctx.db.insert("visitDrinks", { visitId, userId: ids[i], locationId: place._id, drinkId: drink._id, timestamp: Math.min(now, start + (5 + n * 40) * MIN) });
         logged++;
       }
     };
-    const evening = (daysAgo: number, minutes: number) => { const d = new Date(now - daysAgo * 24 * HOUR); d.setUTCHours(17, minutes, 0, 0); return d.getTime(); };
+    const morning = (daysAgo: number, minutes: number) => { const d = new Date(now - daysAgo * 24 * HOUR); d.setUTCHours(7, minutes, 0, 0); return d.getTime(); };
     for (let i = 0; i < ids.length; i++) {
-      // Two evenings a week for four weeks, each on their own days, now and then with someone.
-      for (let n = 0; n < 8; n++) await visit(i, i * 3 + n * 2, evening(2 + i % 3 + Math.floor(n * 3.5), (i * 25 + n * 17) % 120), 1 + ((i + n) % 4), false, n % 3 === 0 ? (i + 1) % ids.length : undefined);
+      // Two mornings a week for four weeks, each on their own days, now and then with someone.
+      for (let n = 0; n < 8; n++) await visit(i, i * 3 + n * 2, morning(2 + i % 3 + Math.floor(n * 3.5), (i * 25 + n * 17) % 120), 1 + ((i + n) % 2), false, n % 3 === 0 ? (i + 1) % ids.length : undefined);
     }
     await visit(0, 0, now - 50 * MIN, 1, true);
     await visit(3, 1, now - 95 * MIN, 2, true, 4);
     await visit(1, 2, now - 5 * HOUR, 2, false);
     await visit(2, 3, now - 7 * HOUR, 1, false);
-    await visit(4, 4, evening(1, 90), 3, false, 1);
+    await visit(4, 4, morning(1, 90), 2, false, 1);
     await visit(5, 5, now - 25 * MIN, 1, true);
     await visit(10, 6, now - 70 * MIN, 2, true, 12);
     for (const i of [6, 8, 11, 13]) await visit(i, i + 2, now - (3 + i / 2) * HOUR, 2, false);
-    for (const i of [7, 9, 12, 14]) await visit(i, i + 1, evening(1, i * 8), 2, false);
+    for (const i of [7, 9, 12, 14]) await visit(i, i + 1, morning(1, i * 8), 2, false);
     return `${added.size} people, ${visits} visits, ${logged} drinks${buddy ? `, buddies with @${buddy.username}` : ""}. Out now: ${out.join(", ") || "nobody"}.`;
   },
 });
@@ -795,7 +366,7 @@ export const fillMenus = internalMutation({
 /** @theo.panier is at that bar with two mates, and wants them there. */
 async function wanted(ctx: MutationCtx, userId: Id<"users">, bar: Doc<"locations">) {
   const id = async (username: string) => (await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first())!._id;
-  const hostId = await id("theo.panier"), attendeeIds = [await id("hugo_duvel"), await id("ines.hops")], now = Date.now();
+  const hostId = await id("theo.panier"), attendeeIds = [await id("hugo_double"), await id("ines.v60")], now = Date.now();
   for (const [x, y] of [[userId, hostId], [hostId, userId]] as const) {
     if (!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", x).eq("friendId", y)).first())) await ctx.db.insert("friends", { userId: x, friendId: y });
   }
@@ -815,7 +386,7 @@ export const fakeInvite = internalMutation({
     if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up invitations are for dev backends only.");
     const me = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", to)).first();
     const bar = (await ctx.db.query("locations").take(500)).filter((l) => l.osmId && !l.special)[5];
-    if (!me || !bar) throw new Error("No such user, or no bars.");
+    if (!me || !bar) throw new Error("No such user, or no cafés.");
     await wanted(ctx, me._id, bar);
     await ctx.db.insert("notifications", { userId: me._id, body: "(made up)", kind: "invite", actor: "theo.panier", place: bar.name, placeNum: bar.num });
     return `@theo.panier wants @${to} at ${bar.name}.`;
@@ -853,66 +424,66 @@ export const fakeReview = internalMutation({
       return `Removed ${edits.length} suggestions and caps, ${notes.length} notifications.`;
     }
     const who = async (username: string) => (await byName(username)) ?? (() => { throw new Error("Run seed:fakeUsers first."); })();
-    const bars = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && !l.special && !l.instagram && !l.wifi).slice(0, 8);
-    const beers = (await ctx.db.query("drinks").take(5000)).filter((d) => d.brewery && !d.name.startsWith("Test ")).slice(0, 40);
-    if (bars.length < 8 || beers.length < 8) throw new Error("Not enough bars or drinks here.");
+    const spots = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && !l.special && !l.instagram && !l.wifi).slice(0, 8);
+    const coffees = (await ctx.db.query("drinks").take(5000)).filter((d) => !d.name.startsWith("Test ")).slice(0, 40);
+    if (spots.length < 8 || coffees.length < 8) throw new Error("Not enough cafés or coffees here.");
     const MIN = 60_000, now = Date.now();
     let minutes = 200;
     const suggest = async (username: string, e: Pick<Doc<"edits">, "kind" | "num" | "added" | "changes"> & { menu?: Doc<"edits">["menu"] }) =>
       await ctx.db.insert("edits", { ...e, userId: (await who(username))._id, status: "waiting", at: now - (minutes -= 20) * MIN, reason: FAKE });
 
-    // One of each kind, from a good new bar to something silly.
+    // One of each kind, from a good new café to something silly.
     const place = await nextNum(ctx, "locations"), silly = await nextNum(ctx, "locations"), drink = await nextNum(ctx, "drinks");
-    const type = bars.find((l) => l.typeId)?.typeId;
-    const full = await ctx.db.insert("locations", { num: place, name: "Test Bar des Dockers", typeId: type, address: "12 Quai de la Joliette", postcode: "13002", city: "Marseille", latitude: 43.3045, longitude: 5.3662, website: "https://example.com", instagram: "bardesdockers", attributeIds: bars.flatMap((l) => l.attributeIds).slice(0, 1), favouriteCount: 0 });
-    await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId: full, days: [2, 3, 4, 5, 6], openTime: "17:00", closeTime: "01:00" });
+    const type = spots.find((l) => l.typeId)?.typeId;
+    const full = await ctx.db.insert("locations", { num: place, name: "Test Café des Dockers", typeId: type, address: "12 Quai de la Joliette", postcode: "13002", city: "Marseille", latitude: 43.3045, longitude: 5.3662, website: "https://example.com", instagram: "cafedesdockers", attributeIds: spots.flatMap((l) => l.attributeIds).slice(0, 1), favouriteCount: 0 });
+    await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId: full, days: [2, 3, 4, 5, 6], openTime: "08:00", closeTime: "18:00" });
     await suggest("lea.mrs", { kind: "place", num: place, added: true, changes: [] });
     await ctx.db.insert("locations", { num: silly, name: "Test asdfgh lol", city: "Marseille", attributeIds: [], favouriteCount: 0 });
     await suggest("yanis_vp", { kind: "place", num: silly, added: true, changes: [] });
-    await ctx.db.insert("drinks", { num: drink, name: "Test Blonde du Panier", brewery: "Brasserie du Panier", abv: 5.2, typeId: beers[0].typeId, subtypeId: beers[0].subtypeId, countryId: beers[0].countryId, attributeIds: [], favouriteCount: 0 });
-    await suggest("ines.hops", { kind: "drink", num: drink, added: true, changes: [] });
-    await suggest("karim13", { kind: "place", num: bars[0].num, added: false, changes: [{ field: "happy", from: [], to: [{ days: [1, 2, 3, 4, 5], open_time: "18:00", close_time: "20:00" }] }] });
-    await suggest("hugo_duvel", { kind: "place", num: bars[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.bar.marseille" }] });
-    await suggest("yanis_vp", { kind: "place", num: bars[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
+    await ctx.db.insert("drinks", { num: drink, name: "Test Noisette du Panier", typeId: coffees[0].typeId, attributeIds: [], favouriteCount: 0 });
+    await suggest("ines.v60", { kind: "drink", num: drink, added: true, changes: [] });
+    await suggest("karim13", { kind: "place", num: spots[0].num, added: false, changes: [{ field: "website", from: spots[0].website ?? null, to: "https://example.com" }] });
+    await suggest("hugo_double", { kind: "place", num: spots[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.cafe.marseille" }] });
+    await suggest("yanis_vp", { kind: "place", num: spots[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
     const menu = [];
-    for (const d of beers) {
+    for (const d of coffees) {
       if (menu.length === 3) break;
-      const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", bars[3]._id).eq("drinkId", d._id)).first();
+      const on = await ctx.db.query("locationDrinks").withIndex("by_location", (q) => q.eq("locationId", spots[3]._id).eq("drinkId", d._id)).first();
       if (on) continue;
-      await ctx.db.insert("locationDrinks", { locationId: bars[3]._id, drinkId: d._id, byHand: true, confirmedAt: now });
+      await ctx.db.insert("locationDrinks", { locationId: spots[3]._id, drinkId: d._id, byHand: true, confirmedAt: now });
       menu.push({ drinkId: d._id, gone: false });
     }
-    if (menu.length) await suggest("sam_stout", { kind: "place", num: bars[3].num, added: true, changes: [], menu });
+    if (menu.length) await suggest("sam_flat", { kind: "place", num: spots[3].num, added: true, changes: [], menu });
 
     // Caps of their own, and what they'd have been told.
-    const caps = [["place", bars[4], "white"], ["drink", beers[4], "blue"], ["menu", bars[5], "red"], ["place", bars[6], "black"], ["drink", beers[5], "gold"]] as const;
+    const caps = [["place", spots[4], "green"], ["drink", coffees[4], "medium"], ["menu", spots[5], "blonde"], ["place", spots[6], "dark"], ["drink", coffees[5], "gold"]] as const;
     for (const [i, [what, row, cap]] of caps.entries()) {
       const kind = what === "drink" ? "drink" as const : "place" as const;
       await ctx.db.insert("edits", { kind, num: row.num, added: what === "menu", userId: me._id, status: "approved", changes: [], ...(what === "menu" ? { menu: [] } : {}), at: now - (i + 2) * 1440 * MIN, cap, reason: FAKE });
       await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: what === "menu" || i === 3 ? "cap" : "edit_ok", place: row.name, ...(kind === "place" ? { placeNum: row.num } : { drinkNum: row.num }), cap, capFor: what });
     }
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
-    await tell({ kind: "edit_no", place: bars[7].name, placeNum: bars[7].num, reason: "Déjà à jour" });
-    await tell({ kind: "nearby", actor: "camille.rouge", place: bars[4].name, placeNum: bars[4].num, drink: "Bandol rouge", metres: 200 });
-    await wanted(ctx, me._id, bars[5]);
-    await tell({ kind: "invite", actor: "theo.panier", place: bars[5].name, placeNum: bars[5].num });
-    const sofia = await who("sofia_gt");
+    await tell({ kind: "edit_no", place: spots[7].name, placeNum: spots[7].num, reason: "Déjà à jour" });
+    await tell({ kind: "nearby", actor: "camille.deca", place: spots[4].name, placeNum: spots[4].num, drink: "Déca", metres: 200 });
+    await wanted(ctx, me._id, spots[5]);
+    await tell({ kind: "invite", actor: "theo.panier", place: spots[5].name, placeNum: spots[5].num });
+    const sofia = await who("sofia_tonic");
     // Answering a cheers is for mates.
     for (const [x, y] of [[me._id, sofia._id], [sofia._id, me._id]] as const) {
       if (!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", x)).take(1000)).some((f) => f.friendId === y)) await ctx.db.insert("friends", { userId: x, friendId: y });
     }
     const raised = await ctx.db.query("cheers").withIndex("by_user", (q) => q.eq("userId", sofia._id).eq("friendId", me._id)).unique();
     if (raised) await ctx.db.patch("cheers", raised._id, { at: now }); else await ctx.db.insert("cheers", { userId: sofia._id, friendId: me._id, at: now });
-    await tell({ kind: "cheers", actor: "sofia_gt" });
+    await tell({ kind: "cheers", actor: "sofia_tonic" });
     // The last one the real way: it also goes to their phone, if it gets notifications.
-    await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_stout", place: bars[3].name, placeNum: bars[3].num });
+    await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_flat", place: spots[3].name, placeNum: spots[3].num });
     return `${menu.length ? 7 : 6} suggestions to review, 5 caps and 10 notifications for @${to}.`;
   },
 });
 
 /**
- * For trying Settings, Boilà caps: three of the made-up people (seed:fakeUsers) have the points and wait for an answer,
- * one has the cap. The admins get the notifications. Dev backends only.
+ * For trying Settings, Coilà beans: three of the made-up people (seed:fakeUsers) have the points and wait for an answer,
+ * one has the bean. The admins get the notifications. Dev backends only.
  *   npx convex run seed:fakeEditors
  *   npx convex run seed:fakeEditors '{"remove":true}'
  */
@@ -922,14 +493,14 @@ export const fakeEditors = internalMutation({
     if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up people are for dev backends only.");
     const FAKE = "(made up editor)", MIN = 60_000, now = Date.now();
     const PEOPLE = [
-      { username: "ines.hops", state: "asked", caps: ["gold", "black", "blue", "blue", "red", "white", "white"] },
-      { username: "karim13", state: "asked", caps: ["gold", "gold", "red", "white"] },
-      { username: "camille.rouge", state: "asked", caps: ["black", "black", "black", "blue", "blue", "red", "red", "white"] },
-      { username: "theo.panier", state: "yes", caps: ["gold", "gold", "black", "blue", "red", "red", "white", "white"] },
+      { username: "ines.v60", state: "asked", caps: ["gold", "dark", "medium", "medium", "blonde", "green", "green"] },
+      { username: "karim13", state: "asked", caps: ["gold", "gold", "blonde", "green"] },
+      { username: "camille.deca", state: "asked", caps: ["dark", "dark", "dark", "medium", "medium", "blonde", "blonde", "green"] },
+      { username: "theo.panier", state: "yes", caps: ["gold", "gold", "dark", "medium", "blonde", "blonde", "green", "green"] },
     ] as const;
-    const bars = (await ctx.db.query("locations").take(200)).filter((l) => !l.special && !l.name.startsWith("Test ")).slice(0, 12);
-    const beers = (await ctx.db.query("drinks").take(200)).filter((d) => !d.name.startsWith("Test ")).slice(0, 12);
-    if (bars.length < 12 || beers.length < 12) throw new Error("Not enough bars or drinks here.");
+    const spots = (await ctx.db.query("locations").take(200)).filter((l) => !l.special && !l.name.startsWith("Test ")).slice(0, 12);
+    const coffees = (await ctx.db.query("drinks").take(200)).filter((d) => !d.name.startsWith("Test ")).slice(0, 12);
+    if (spots.length < 12 || coffees.length < 12) throw new Error("Not enough cafés or coffees here.");
     const admins = await ctx.db.query("users").withIndex("by_admin", (q) => q.eq("isAdmin", true)).take(20);
     for (const p of PEOPLE) {
       const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", p.username)).first();
@@ -943,10 +514,10 @@ export const fakeEditors = internalMutation({
       if (remove) continue;
       for (const [i, cap] of p.caps.entries()) {
         const drink = i % 3 === 1;
-        await ctx.db.insert("edits", { kind: drink ? "drink" : "place", num: (drink ? beers : bars)[i].num, added: false, userId: u._id, status: "approved", changes: [], at: now - (i + 1) * 1440 * MIN, cap, reason: FAKE });
+        await ctx.db.insert("edits", { kind: drink ? "drink" : "place", num: (drink ? coffees : spots)[i].num, added: false, userId: u._id, status: "approved", changes: [], at: now - (i + 1) * 1440 * MIN, cap, reason: FAKE });
       }
       if (p.state === "asked") for (const admin of admins) await notify(ctx, { userId: admin._id, kind: "editor_ask", actor: p.username, body: FAKE });
     }
-    return remove ? "Removed." : `${PEOPLE.filter((p) => p.state === "asked").length} people with ${EDITOR_POINTS} points or more to decide on, 1 with the Boilà cap.`;
+    return remove ? "Removed." : `${PEOPLE.filter((p) => p.state === "asked").length} people with ${EDITOR_POINTS} points or more to decide on, 1 with the Coilà bean.`;
   },
 });

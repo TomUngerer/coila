@@ -16,8 +16,8 @@ export type AuthContextValue = {
 }
 
 /** Kept on globalThis so a second dev copy of this module (after a hot update) still shares it. */
-const g = globalThis as typeof globalThis & { __boilaAuthContext?: ReturnType<typeof createContext<AuthContextValue | undefined>> }
-export const AuthContext = (g.__boilaAuthContext ??= createContext<AuthContextValue | undefined>(undefined))
+const g = globalThis as typeof globalThis & { __coilaAuthContext?: ReturnType<typeof createContext<AuthContextValue | undefined>> }
+export const AuthContext = (g.__coilaAuthContext ??= createContext<AuthContextValue | undefined>(undefined))
 
 export const useAuth = () => {
 	const context = useContext(AuthContext)

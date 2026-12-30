@@ -3,7 +3,7 @@ import { useCleanPath } from "../router";
 import { t } from "../ui/i18n";
 import { useNewVersion } from "./version";
 
-/** One line above the page when a new version of Boilà is ready. Not in the middle of a form or a check-in: it can wait. */
+/** One line above the page when a new version of Coilà is ready. Not in the middle of a form or a check-in: it can wait. */
 export default function NewVersion() {
   const ready = useNewVersion();
   useCleanPath(); // drawn again on every screen

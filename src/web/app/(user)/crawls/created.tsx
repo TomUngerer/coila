@@ -7,5 +7,5 @@ import { t } from "../../../ui/i18n";
 
 export default function CreatedCrawls() {
   const { userId } = useAuth();
-  return <CrawlPages query={useInfiniteCrawlListByUserId(userId)} empty={<Empty title={t("You haven't planned a pub crawl yet.")} action={<Link href="/crawls/new" className="btn btn--small">{t("Plan a pub crawl")}</Link>} />} />;
+  return <CrawlPages query={useInfiniteCrawlListByUserId(userId)} empty={<Empty title={t("You haven't planned a coffee crawl yet.")} action={<Link href="/crawls/new" className="btn btn--small">{t("Plan a coffee crawl")}</Link>} />} />;
 }

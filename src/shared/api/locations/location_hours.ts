@@ -8,11 +8,3 @@ export const useLocationOpeningHours = (id: number | null) => {
 		enabled: !!id,
 	})
 }
-
-export const useLocationHappyHours = (id: number | null) => {
-	return useQuery({
-		queryKey: ["happy_hours", `location_${id}`],
-		queryFn: () => q(api.places.happyHours, { locationId: Number(id) }),
-		enabled: !!id,
-	})
-}

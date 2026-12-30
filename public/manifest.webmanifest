@@ -1,12 +1,12 @@
 {
-  "name": "Boilà",
-  "short_name": "Boilà",
-  "description": "Log your rounds and see where your mates are, in Marseille.",
+  "name": "Coilà",
+  "short_name": "Coilà",
+  "description": "Log your coffees and see where your mates are, in Marseille.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ecf0f1",
+  "background_color": "#f5f0e9",
   "theme_color": "#ffffff",
   "icons": [
     { "src": "/app-icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

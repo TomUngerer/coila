@@ -1,6 +1,6 @@
 /**
- * Drinks, drink types and subtypes, countries, location types and
- * attributes: api/drinks, api/countries, api/attributes and
+ * Coffees and their types, location types and
+ * attributes: api/drinks, api/attributes and
  * api/locations/location_type in the Android app. Rows come back in the
  * app's shapes (snake_case, integer `id`).
  */
@@ -15,13 +15,7 @@ const lang = v.optional(v.string());
 const nul = <T extends ReturnType<typeof v.string>>(x: T) => v.optional(v.union(x, v.null()));
 
 export async function drinkShape(ctx: QueryCtx, d: Doc<"drinks">, language?: string) {
-  const subtype = d.subtypeId ? await ctx.db.get("drinkSubtypes", d.subtypeId) : null;
-  const type = subtype
-    ? await ctx.db.get("drinkTypes", subtype.typeId)
-    : d.typeId
-      ? await ctx.db.get("drinkTypes", d.typeId)
-      : null;
-  const country = d.countryId ? await ctx.db.get("countries", d.countryId) : null;
+  const type = d.typeId ? await ctx.db.get("drinkTypes", d.typeId) : null;
   const attrs = [];
   for (const a of d.attributeIds) {
     const doc = await ctx.db.get("attributes", a);
@@ -30,14 +24,10 @@ export async function drinkShape(ctx: QueryCtx, d: Doc<"drinks">, language?: str
   return {
     id: d.num,
     name: d.name,
-    alcohol_percentage: d.abv ?? 0,
-    brewery: d.brewery ?? null,
     updated_at: iso(d._creationTime),
     attributes: attrs,
     favourite_count: d.favouriteCount,
-    subtype: subtype ? { id: subtype.num, name: nameIn(subtype, language) } : null,
     type: type ? { id: type.num, name: nameIn(type, language) } : null,
-    country: country ? { id: country.num, name: nameIn(country, language) } : null,
   };
 }
 
@@ -90,10 +80,7 @@ export const drinksByLocation = query({
 
 const drinkInput = {
   name: v.optional(v.string()),
-  brewery: nul(v.string()),
-  alcohol_percentage: v.optional(v.union(v.number(), v.null())),
-  type: v.optional(v.union(v.number(), v.null())), // a subtype id, as in the app
-  country: v.optional(v.union(v.number(), v.null())),
+  type: v.optional(v.union(v.number(), v.null())),
   attributes: v.optional(v.union(v.array(v.number()), v.null())),
 };
 
@@ -101,17 +88,10 @@ export async function drinkFields(ctx: QueryCtx, a: Record<string, unknown>) {
   const out: Partial<Doc<"drinks">> = {};
   if (a.name !== undefined) {
     const name = String(a.name).trim();
-    if (!name) throw new ConvexError({ code: "NAME", message: "A drink needs a name." });
+    if (!name) throw new ConvexError({ code: "NAME", message: "A coffee needs a name." });
     out.name = name;
   }
-  if (a.brewery !== undefined) out.brewery = (a.brewery as string | null)?.trim() || undefined;
-  if (a.alcohol_percentage !== undefined) out.abv = (a.alcohol_percentage as number | null) ?? undefined;
-  if (a.type !== undefined) {
-    const sub = await byNum(ctx, "drinkSubtypes", a.type as number | null);
-    out.subtypeId = sub?._id;
-    out.typeId = sub?.typeId;
-  }
-  if (a.country !== undefined) out.countryId = (await byNum(ctx, "countries", a.country as number | null))?._id;
+  if (a.type !== undefined) out.typeId = (await byNum(ctx, "drinkTypes", a.type as number | null))?._id;
   if (a.attributes !== undefined) {
     out.attributeIds = (await manyByNum(ctx, "attributes", (a.attributes as number[] | null) ?? [])).map((x) => x._id);
   }
@@ -123,7 +103,7 @@ export const insertDrink = mutation({
   handler: async (ctx, args) => {
     const me = await requireEditor(ctx);
     const f = await drinkFields(ctx, args);
-    if (!f.name) throw new ConvexError({ code: "NAME", message: "A drink needs a name." });
+    if (!f.name) throw new ConvexError({ code: "NAME", message: "A coffee needs a name." });
     const num = await nextNum(ctx, "drinks");
     await ctx.db.insert("drinks", { attributeIds: [], favouriteCount: 0, ...f, name: f.name, num });
     // Live at once; an admin looks it over afterwards (edits.ts).
@@ -144,7 +124,7 @@ export const updateDrink = mutation({
   },
 });
 
-// ------------------------------------------------------- types, subtypes
+// ----------------------------------------------------------------- types
 
 export const drinkTypeList = query({
   args: { language: lang },
@@ -152,41 +132,6 @@ export const drinkTypeList = query({
     const rows = await ctx.db.query("drinkTypes").take(500);
     return rows
       .map((t) => ({ id: t.num, name: nameIn(t, args.language) }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  },
-});
-
-export const drinkSubtypeList = query({
-  args: { language: lang },
-  handler: async (ctx, args) => {
-    const rows = await ctx.db.query("drinkSubtypes").take(1000);
-    const out = [];
-    for (const s of rows) {
-      const t = await ctx.db.get("drinkTypes", s.typeId);
-      out.push({ id: s.num, name: nameIn(s, args.language), type: t ? { id: t.num, name: nameIn(t, args.language) } : null });
-    }
-    return out.sort((a, b) => a.name.localeCompare(b.name));
-  },
-});
-
-export const insertDrinkSubtype = mutation({
-  args: { name: v.string(), name_fr: nul(v.string()), drink_type: v.optional(v.union(v.number(), v.null())), language: lang },
-  handler: async (ctx, args) => {
-    await requireEditor(ctx);
-    const type = await mustNum(ctx, "drinkTypes", args.drink_type);
-    const num = await nextNum(ctx, "drinkSubtypes");
-    const doc = { num, typeId: type._id, name: args.name.trim(), nameFr: args.name_fr?.trim() || undefined };
-    await ctx.db.insert("drinkSubtypes", doc);
-    return { id: num, name: nameIn(doc, args.language) };
-  },
-});
-
-export const countryList = query({
-  args: { language: lang },
-  handler: async (ctx, args) => {
-    const rows = await ctx.db.query("countries").take(500);
-    return rows
-      .map((c) => ({ id: c.num, name: nameIn(c, args.language) }))
       .sort((a, b) => a.name.localeCompare(b.name));
   },
 });

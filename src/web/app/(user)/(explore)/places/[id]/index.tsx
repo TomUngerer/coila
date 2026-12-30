@@ -7,7 +7,7 @@ import PlaceMap from "../../../../../ui/PlaceMap";
 import { format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@/api/locations";
-import { useLocationHappyHours, useLocationOpeningHours } from "@/api/locations/location_hours";
+import { useLocationOpeningHours } from "@/api/locations/location_hours";
 import { useNearbyLocationsByLocation } from "@/api/locations/nearby_locations";
 import { useDrinkListByLocation } from "@/api/drinks/drinks_by_location";
 import { usePlaceTotals, useVisitListByLocation } from "@/api/visits/visits_by_location";
@@ -55,7 +55,7 @@ export default function LocationPage() {
   const { data: visits = [] } = useVisitListByLocation(num);
   const totalled = usePlaceTotals(num), totals = totalled.data;
   // The parts further down ask for these themselves. Asked for here too, they come with the place instead of after it, and nothing jumps.
-  const opening = useLocationOpeningHours(num), happy = useLocationHappyHours(num), menu = useDrinkListByLocation(num);
+  const opening = useLocationOpeningHours(num), menu = useDrinkListByLocation(num);
   useNearbyLocationsByLocation(num, 5);
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
@@ -88,8 +88,8 @@ export default function LocationPage() {
       toast(`${t("Couldn't copy. The password is")} ${location!.wifi}`);
     }
   };
-  const waiting = coming(asked, totalled, opening, happy, menu);
-  // Visits, not drinks: four pints in one evening is one visit.
+  const waiting = coming(asked, totalled, opening, menu);
+  // Visits, not drinks: four coffees in one afternoon is one visit.
   const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
   const lng = Number(location?.longitude);
@@ -165,8 +165,7 @@ export default function LocationPage() {
               <Recent visits={visits} />
             </div>
             <aside className="stack">
-              <Hours locationId={num} kind="opening" />
-              <Hours locationId={num} kind="happy" />
+              <Hours locationId={num} />
             </aside>
           </div>
           </>}
@@ -184,14 +183,13 @@ function OpenNow({ locationId }: { locationId: number }) {
   return <span className="open-now" data-open={open || undefined}>{open ? t("Open until %{time}", { time: time(at!) }) : at ? t("Closed, opens at %{time}", { time: time(at) }) : t("Closed now")}</span>;
 }
 
-function Hours({ locationId, kind }: { locationId: number; kind: "opening" | "happy" }) {
+function Hours({ locationId }: { locationId: number }) {
   const { getString } = useStrings();
   const opening = useLocationOpeningHours(locationId as any);
-  const happy = useLocationHappyHours(locationId as any);
-  const rows = [...((kind === "opening" ? opening.data : happy.data) ?? [])].sort((a: any, b: any) => Math.min(...a.days) - Math.min(...b.days));
+  const rows = [...(opening.data ?? [])].sort((a: any, b: any) => Math.min(...a.days) - Math.min(...b.days));
   if (!rows.length) return null;
   return (
-    <Card title={getString(kind === "opening" ? "location.opening_hours" : "location.happy_hours")}>
+    <Card title={getString("location.opening_hours")}>
       <dl className="hours">
         {rows.map((h: any) => (
           <div key={h.id} data-today={h.days.includes(((new Date().getDay() + 6) % 7) + 1) || undefined}><dt>{formatOpeningDays(h.days, getString)}</dt><dd>{time(h.open_time)} – {time(h.close_time)}</dd></div>
@@ -226,7 +224,7 @@ function Drinks({ locationId }: { locationId: number }) {
           <DrinkRow drink={d} press="main" note={edit && d.confirmed_at ? t("Last seen %{when}", { when: ago(d.confirmed_at) }) : undefined} onClick={() => router.push(`/drinks/${d.id}`)}
             end={edit ? <button type="button" className="icon-btn" disabled={gone.isPending} aria-label={t("%{name} isn't there any more", { name: d.name })} onClick={() => set(d, true)}><Icon name="xmark" /></button> : undefined} />
         )} />
-      ) : <p className="muted">{t("Nobody has said yet. Seen the taps?")}</p>}
+      ) : <p className="muted">{t("Nobody has said yet. Seen the menu?")}</p>}
       {canEdit ? <Button variant="light" className="menu-add" press={() => router.push(`/search/menu?place=${locationId}`)}><Icon name="plus" size={14} /> {t("Add what they serve")}</Button> : null}
     </Section>
   );
@@ -238,7 +236,7 @@ function Nearby({ locationId }: { locationId: number }) {
   if (!data.length) return null;
   return (
     <Section title={getString("location.nearby_places")}>
-      {/* Replace, not push: hopping bar to bar, Back still goes straight to where you came from. */}
+      {/* Replace, not push: hopping café to café, Back still goes straight to where you came from. */}
       <ul className="list list--stack">{(data as any[]).map((l) => <li key={l.id}><LocationRow location={l} press onClick={() => router.replace(`/places/${l.id}`)} /></li>)}</ul>
     </Section>
   );

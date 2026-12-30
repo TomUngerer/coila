@@ -26,7 +26,7 @@ export const usePlaceAttributes = () => {
 	})
 }
 
-/** What a drink can be labelled: organic, rice beer… */
+/** What a drink can be labelled: decaf, no milk… */
 export const useDrinkAttributes = () => {
 	return useQuery<Attribute[]>({
 		queryKey: ["attributes", "all"],
