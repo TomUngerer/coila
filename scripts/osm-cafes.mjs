@@ -157,6 +157,11 @@ function address(near, business, names) {
   return { address: sure ? `${reg[1]}${reg[2] ? ` ${reg[2].toLowerCase()}` : ""} ${street}` : street };
 }
 
+/** Cafés the map doesn't have yet, added by hand. Once it does, the map's own is left out as the same place. */
+const BY_HAND = [
+  { osmId: "coila/rosso", name: "Rosso", address: "29 Rue Pavillon", postcode: "13001", lat: 43.295216, lng: 5.376618, type: "Coffee shop", attrs: ["Food", "Pastries"], website: "https://www.cafe-rosso.com/", instagram: "rossocafemarseille_", hours: [{ days: [1, 2, 3, 4, 5, 6], open: "08:00", close: "20:00" }] },
+];
+
 const raw = await load();
 const seen = new Set();
 const cafes = [];
@@ -205,11 +210,12 @@ for (const b of [...cafes]) {
   b.postcode ??= at?.result_postcode && Number(at.result_distance) <= 50 ? at.result_postcode : undefined;
   delete b.siret;
 }
+cafes.push(...BY_HAND);
 // The same place under two names or two kinds ("Café Le Flint", "Le Flint"): the one already in the app wins, then the first.
 const short = (s) => plain(s).replace(/\b(bar|pub|le|la|les|l|cafe|cave|caves|brasserie|tabac|du|de|des)\b/g, "").replace(/\s+/g, " ").trim();
 const metres = (a, b) => Math.hypot((a.lat - b.lat) * 111320, (a.lng - b.lng) * 81000);
 for (const b of [...cafes]) {
-  if (before.has(b.osmId)) continue;
+  if (before.has(b.osmId) || BY_HAND.includes(b)) continue;
   const twin = cafes.find((o) => o !== b && short(o.name) && short(o.name) === short(b.name) && metres(o, b) < 80);
   if (twin) { console.log(`  same place: ${b.name} = ${twin.name}`); cafes.splice(cafes.indexOf(b), 1); }
 }

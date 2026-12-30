@@ -3235,6 +3235,35 @@
    "hours": []
   },
   {
+   "osmId": "coila/rosso",
+   "name": "Rosso",
+   "address": "29 Rue Pavillon",
+   "postcode": "13001",
+   "lat": 43.295216,
+   "lng": 5.376618,
+   "type": "Coffee shop",
+   "attrs": [
+    "Food",
+    "Pastries"
+   ],
+   "website": "https://www.cafe-rosso.com/",
+   "instagram": "rossocafemarseille_",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "08:00",
+     "close": "20:00"
+    }
+   ]
+  },
+  {
    "osmId": "node/11389672569",
    "name": "Salon de thé - café - Canebière",
    "address": "107 Voie la Canebiere",
