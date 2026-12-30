@@ -55,9 +55,9 @@ it all. Rules for new code are in `AGENTS.md`.
 
 ## Email
 
-Sign-up, password reset and sign-in links are emailed through Resend. On a local backend,
+Sign-up, password reset and sign-in links are emailed through Resend. On a dev backend,
 `npx convex env set DEV_EMAIL_INBOX 1` keeps them in the `devEmails` table instead; read the
-newest with `npx convex run devEmail:latest`. Never set it on a real deployment.
+newest with `npx convex run devEmail:latest`. Never set it on the live deployment.
 
 Their words are in `convex/lib/emails.ts`, in the language of the person's account, or of the screen they asked from when
 they have none. Titles and buttons are pictures, since mail apps can't load our font: after changing one, draw them again

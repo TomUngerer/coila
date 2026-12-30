@@ -7,11 +7,11 @@
  *   npm run smoke                       # against http://localhost:4342
  *   COILA_URL=http://localhost:4342 npm run smoke
  *
- * Needs the local Convex backend and the dev server running, DEV_EMAIL_INBOX=1
+ * Needs the dev Convex backend and the dev server running, DEV_EMAIL_INBOX=1
  * on the backend (sign-up is confirmed through the dev inbox), and the driver's
  * dependency: npm install --prefix .claude/skills/run-coila
  *
- * Each run signs up a new user (smoke<timestamp>@coila.test) in the local
+ * Each run signs up a new user (smoke<timestamp>@coila.test) in the dev
  * database, in a fresh browser profile, so runs don't depend on each other.
  * Screenshots: $TMPDIR/coila-smoke-<timestamp>/shots.
  */
@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DRIVER = join(ROOT, ".claude/skills/run-coila/driver.mjs");
 const BASE = (process.env.COILA_URL || "http://localhost:4342").replace(/\/$/, "");
-const STAMP = Date.now();
+const STAMP = `${Date.now()}${{ log: 1, screens: 2 }[process.env.SMOKE] ?? 0}`; // the last figure keeps two halves started together apart
 const OUT = join(tmpdir(), `coila-smoke-${STAMP}`);
 const USER = `smoke${STAMP}`;
 // A real bar from the Marseille import (seed:marseille), where the smoke user checks in.
@@ -52,7 +52,7 @@ try {
 } catch (e) {
   fail(`can't reach the Convex backend (${String(e.stderr || e.message).trim().split("\n")[0]}). Start it: npx convex dev`);
 }
-if (inbox !== "1") fail("DEV_EMAIL_INBOX isn't 1 on this backend, so sign-up can't be confirmed (local backend only: npx convex env set DEV_EMAIL_INBOX 1)");
+if (inbox !== "1") fail("DEV_EMAIL_INBOX isn't 1 on this backend, so sign-up can't be confirmed (dev backend only: npx convex env set DEV_EMAIL_INBOX 1)");
 
 // ---------------------------------------------------------------- script
 /** A screen: open it, make sure it rendered, screenshot it. */

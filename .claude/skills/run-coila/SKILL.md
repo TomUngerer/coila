@@ -3,8 +3,9 @@ name: run-coila
 description: Build, run, start, screenshot and drive the Coilà web app (Astro + React + Convex). Use when asked to run Coilà, start its dev server, sign up / sign in a test user, take a screenshot of a screen, click through the UI, check a change in the real app, call a Convex function, or run its checks/build.
 ---
 
-Coilà is one React app, drawn in the browser inside Astro pages, backed by Convex. For now
-that's a **local** backend (`.env.local` points at http://127.0.0.1:3210): it answers only while `npx convex dev` runs. You drive it with `.claude/skills/run-coila/driver.mjs`: headless Chrome
+Coilà is one React app, drawn in the browser inside Astro pages, backed by Convex. `.env.local`
+points at the project's dev deployment in the cloud (`tomungerer:coila:dev/tom`, Ireland): it always answers, and `npx convex dev`
+is only needed to push changes to `convex/`. You drive it with `.claude/skills/run-coila/driver.mjs`: headless Chrome
 (playwright-core using the installed Google Chrome), one command per line on stdin.
 Its profile persists, so a sign-in carries over to the next run.
 
@@ -33,7 +34,7 @@ pgrep -fl "convex dev"          # the watcher that pushes convex/ to the dev dep
 If they are missing:
 
 ```bash
-CONVEX_AGENT_MODE=anonymous npx convex dev      # long-running: start it in the background (run_in_background)
+npx convex dev                                  # only when changing convex/. Long-running: start it in the background (run_in_background)
 npx astro dev --background --port 4342          # returns at once; says "already running" if it is
 ```
 
