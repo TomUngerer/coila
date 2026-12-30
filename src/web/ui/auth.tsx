@@ -19,7 +19,7 @@ export function AuthCard({ title, sub, children, hero }: { title: string; sub?: 
   return (
     <div className="auth">
       <div className="auth-card">
-        {hero ? <span className="auth-hero"><Cup n={3} size={88} /></span> : null}
+        {hero ? <span className="auth-hero"><Cup n={3} size={88} steam /></span> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}

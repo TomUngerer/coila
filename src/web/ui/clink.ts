@@ -34,6 +34,43 @@ const coffee = (glass: HTMLElement) => glass.querySelector<HTMLElement>(`${HERE}
 /** It stands on the corner it leans over: the right one when it leans right. `data-foot`: how far they are from its middle, in % of its box (Cup.tsx). */
 const corner = (glass: HTMLElement, lean: number) => `${50 + Math.sign(lean) * Number(rock(glass)?.dataset.foot ?? 22)}% 100%`;
 
+/** How far steam trails, in degrees for each px/s its cup moves, and at most. How long it takes to follow, in s. */
+const TRAIL = 0.13, TRAIL_MOST = 28, TRAIL_LAG = 0.09;
+const trailing = new WeakSet<HTMLElement>();
+
+/** The steam stays on the rim while its cup moves: it stands up straight whatever the cup does, but trails behind, then catches up. Stops by itself, once all is still. */
+function trail(glasses: HTMLElement[]) {
+  for (const glass of glasses) {
+    if (trailing.has(glass) || !glass.querySelector(`${HERE} .steam-on`)) continue;
+    trailing.add(glass);
+    let last = 0, was: number | null = null, lean = 0, still = 0;
+    const frame = (now: number) => {
+      const it = glass.querySelector<HTMLElement>(HERE), cup = rock(glass), steam = it?.querySelector<HTMLElement>(".steam-on");
+      if (!it || !cup || !steam || !glass.isConnected) return void trailing.delete(glass);
+      const { rotate, transformOrigin } = getComputedStyle(cup), tip = parseFloat(rotate) || 0;
+      // Where the rim is, sideways: how far the cup slid, and how far it leans from its height.
+      const rim = (parseFloat(getComputedStyle(it).translate) || 0) + Math.sin((tip * Math.PI) / 180) * cup.offsetHeight * 0.6;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      if (was !== null && dt > 0) {
+        const to = -TRAIL_MOST * Math.tanh((((rim - was) / dt) * TRAIL) / TRAIL_MOST);
+        lean += (to - lean) * (1 - Math.exp(-dt / TRAIL_LAG));
+        still = Math.abs(rim - was) < 0.01 && Math.abs(lean) < 0.2 ? still + 1 : 0;
+      }
+      was = rim;
+      last = now;
+      if (still > 10 && !tip) {
+        for (const p of ["rotate", "transform-origin", "--trail"]) steam.style.removeProperty(p);
+        return void trailing.delete(glass);
+      }
+      steam.style.transformOrigin = transformOrigin;
+      steam.style.rotate = `${tip}deg`;
+      steam.style.setProperty("--trail", `${lean - tip}deg`);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+}
+
 /** Rocks from corner to corner until it stands still. `leans`: the furthest point of each swing, in degrees. */
 function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration: number, tipped = false) {
   dispatchEvent(new Event(CLINK));
@@ -59,6 +96,7 @@ function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration:
     return [rock(glass)?.animate(frames, { duration }), coffee(glass)?.animate(level as Keyframe[], { duration })];
   }));
   knocks(beats);
+  trail(all);
 }
 
 /** Slid along the bar, it goes this far, in px. */
@@ -103,6 +141,7 @@ export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
       { translate: "0", opacity: 1 },
     ], { duration, id: "slide" });
   }
+  trail(all);
   // Its slide is felt, lighter and lighter; then it lands.
   knocks([0, 45, 95, 155, 230].map((at, i) => ({ at, ms: 5 - Math.min(i, 3) })));
   landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, duration * 0.8);
@@ -128,6 +167,7 @@ export function slideAway(glass: HTMLElement, to: 1 | -1): Animation[] {
       { transformOrigin: corner(glass, -to), rotate: "0deg" },
     ], { duration: AWAY, fill: "forwards" }),
   ];
+  trail([glass]);
   return moves.filter((m) => !!m);
 }
 
@@ -164,6 +204,7 @@ export function rocking(onTap: () => boolean) {
         stop();
         knocks([]);
         e.currentTarget.setPointerCapture(e.pointerId);
+        trail([e.currentTarget]);
       }
       hold.lean = TIP * Math.tanh(by / 80);
       const el = rock(e.currentTarget);

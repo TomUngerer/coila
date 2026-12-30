@@ -12,5 +12,5 @@ export function CupDemo({ label }: { label: string }) {
     const ids = [1, 2, 3].map((n) => setTimeout(() => setPoured(n), 200 + n * 650));
     return () => ids.forEach(clearTimeout);
   }, [round]);
-  return <button type="button" className="welcome-demo" aria-label={label} onClick={() => setRound((r) => r + 1)}><Cup n={poured} size={130} bg /></button>;
+  return <button type="button" className="welcome-demo" aria-label={label} onClick={() => setRound((r) => r + 1)}><Cup n={poured} size={130} bg steam /></button>;
 }

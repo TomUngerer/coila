@@ -2777,7 +2777,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 	/* On brown, text stays the APK's dark ink (white on the brown fails contrast). */
 	.btn--primary, .badge--tint, .crawl-stops, .day[aria-current][data-today] .day-name, .total--day > h2 { color: #222222; }
 	/* The logo's dark outline needs light behind it. */
-	.logo { padding: 6%; border-radius: 50%; background: #f3f3f3; }
+	/* A light disc behind it, wide enough for the word's corners. Not border-radius: that would round the picture too, and cut the word. */
+	.logo { box-sizing: content-box; padding: calc(var(--logo) * 0.22) calc(var(--logo) * 0.25) calc(var(--logo) * 0.28); clip-path: circle(50%); background: #f3f3f3; }
 	/* Dropdown arrow: the light ink on dark fields (the light theme's arrow is #222). */
 	.select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ececee' stroke-width='2'/%3E%3C/svg%3E"); }
 }
@@ -4179,7 +4180,7 @@ p.small .link { font-size: inherit; }
 .welcome-art { display: grid; grid-template: 100% / 100%; place-items: center; width: 100%; height: 200px; margin: 12px 0; }
 .welcome-art .step-art { width: 190px; height: 190px; transform: none; }
 .welcome-demo { display: grid; place-items: center; }
-.welcome-demo.welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
+.welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .welcome .menu:empty { display: none; }
 .welcome-dots { display: flex; }
 .welcome-dots button { display: grid; place-items: center; width: 28px; height: 32px; }
@@ -4315,6 +4316,21 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .glass-gone { position: absolute; inset: 0; pointer-events: none; }
 .glass-drink { transform-box: fill-box; transform-origin: 50% 0; transition: translate 0.6s var(--ease); } /* the side lights' */
 @media (prefers-reduced-motion: reduce) { .glass-drink { transition: none; } }
+/* A full cup steams, once it's poured. Only transform and opacity move, so it costs next to nothing on a phone. */
+.steam-on { position: absolute; left: 0; bottom: 0; pointer-events: none; }
+.steam { position: absolute; display: flex; justify-content: space-between; pointer-events: none; clip-path: inset(-80% -130% 0); /* cut level, behind the rim */ animation: steam-in 1.2s 0.6s ease-out backwards; }
+.steam svg { rotate: var(--trail, 0deg); width: 46%; height: 100%; overflow: visible; fill: #fff; transform-origin: 50% 100%; animation: steam 4.6s linear infinite; }
+.auth-hero .steam svg { fill: #d9cbb8; } /* white wouldn't show on its light circle */
+@media (prefers-color-scheme: dark) { .auth-hero .steam svg { fill: #fff; } }
+.steam svg:nth-child(2) { animation-delay: -1.2s; } /* close behind each other: a pair, and never quite none */
+@keyframes steam-in { from { opacity: 0; } }
+@keyframes steam {
+	0% { transform: translateY(102%) skewX(-6deg); opacity: 1; }
+	35% { transform: translateY(51%) skewX(6deg); opacity: 1; }
+	70% { transform: translateY(0) skewX(-6deg); opacity: 0.6; }
+	100% { transform: translateY(-44%) skewX(6deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .steam, .steam svg { animation: none; } .steam svg { opacity: 0.7; } }
 /* In the dark, Today's glass and the totals' (.amount) stand in the spotlight: a cream one, with a smaller, fainter one either
    side. They throw its shadow on the wall both ways, down to the floor. */
 @media (prefers-color-scheme: dark) {
@@ -4324,7 +4340,7 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 	.glass--lit::before, .glass--lit::after { content: ""; position: absolute; z-index: -1; inset: 9.5%; border-radius: 50%; background: rgba(240, 225, 205, 0.28); translate: -43%; }
 	.glass--lit::after { translate: 43%; } /* side by side, one light each */
 	.glass--disc.glass--lit > .glass-in { transform: translateY(-12%) scale(0.8125); } /* all at one level */
-	.glass--lit .glass-in { filter: drop-shadow(9px 7px 0 rgba(70, 45, 10, 0.22)) drop-shadow(-9px 7px 0 rgba(70, 45, 10, 0.22)); clip-path: inset(-60px -60px 0); }
+	.glass--lit .glass-cast { filter: drop-shadow(9px 7px 0 rgba(70, 45, 10, 0.22)) drop-shadow(-9px 7px 0 rgba(70, 45, 10, 0.22)); clip-path: inset(-60px -60px 0); }
 	.glass--lit .glass-shadow, .glass--lit .glass-shade { display: none; } /* the glass is clear, but the shadow behind doesn't show through it */
 	.glass--lit .glass-pane { fill: #e4d3bd; }
 }
