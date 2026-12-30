@@ -87,7 +87,7 @@ export default function LocationPage() {
   const lat = Number(location?.latitude);
   const lng = Number(location?.longitude);
 
-  // Beside the button to check in; with the other links once you're here.
+  // Beside the big button.
   const map = location && lat && lng ? <PressLink className="link-tile" href={mapsUrl(location.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null;
   return (
     <>
@@ -114,17 +114,18 @@ export default function LocationPage() {
             <p className="me-facts place-hours"><OpenNow locationId={num} /></p>
             <EditWaiting kind="place" num={num} />
           </header>
-          {/* Already here: drinks are logged on Today. */}
-          {coming(visit) ? <SkButtons /> : hereNow ? null : (
+          {/* Already here: coffees are logged on Today, so it's for asking mates over. */}
+          {coming(visit) ? <SkButtons /> : (
             <div className="place-top">
-              <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>
+              {hereNow
+                ? <BigButton className="place-go" sub={t("Ask your mates to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
+                : <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>}
               {map}
             </div>
           )}
           {waiting ? <SkBelow /> : <>
-          {location.website || (location as any).phone || location.instagram || location.wifi || (hereNow && map) ? (
+          {location.website || (location as any).phone || location.instagram || location.wifi ? (
             <div className="place-links">
-              {hereNow ? map : null}
               {location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></PressLink> : null}
               {location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></PressLink> : null}
               {(location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></PressLink> : null}

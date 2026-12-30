@@ -18,7 +18,7 @@ import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 
-/** Ask mates out: the bar (the one you're at, or ?place=), then who. */
+/** Ask mates out: the café (the one you're at, or ?place=), then who. Opened from Today or a café's page, and goes back there. */
 export default function InviteOut() {
   const { userId } = useAuth();
   const { place } = useLocalSearchParams<{ place?: string }>();
@@ -29,7 +29,7 @@ export default function InviteOut() {
   const id = place === "choose" ? null : place ? Number(place) : at;
   const choose = (to: string) => router.replace({ pathname: "/invite-out", params: { place: to } });
   if (!id) return (
-    <Step title={t("Where to?")} steps={null} back={() => router.home()} list>
+    <Step title={t("Where to?")} steps={null} back={() => router.back()} list>
       <LocationPicker inStep home={false} onPick={(l) => choose(String(l.id))} />
     </Step>
   );
@@ -48,7 +48,7 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
     try {
       const n = await invite.mutateAsync({ place: id, userIds: picked });
       toast(n === 1 ? t("1 mate invited") : t("%{n} mates invited", { n }), "success");
-      router.home();
+      router.back();
     } catch (e) {
       toast(friendlyError(e, t("Couldn't send. Try again.")), "error");
     }
@@ -61,7 +61,7 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
     </Section>
   ) : null;
   return (
-    <Step title={t("Who's coming?")} steps={null} back={() => router.home()} list
+    <Step title={t("Who's coming?")} steps={null} back={() => router.back()} list
       foot={people.length ? <BigButton disabled={!picked.length} loading={invite.isPending} onClick={send}>{picked.length ? t("Invite (%{n})", { n: picked.length }) : t("Invite")}</BigButton> : null}>
       <BigButton tone="tint" className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
       {hidden ? <p className="step-note">{t("Your visit is private, but the people you invite will still see this place.")}</p> : null}
