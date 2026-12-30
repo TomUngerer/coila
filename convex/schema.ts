@@ -18,9 +18,8 @@ export const language = v.union(v.literal("en"), v.literal("fr"), v.literal("mrs
 export const attributeType = v.union(v.literal("drink"), v.literal("location"));
 
 export const editKind = v.union(v.literal("place"), v.literal("drink"));
-/** Coffee beans, "caps" in the code (lib/caps.ts): what they're worth, by how roasted they are, and what for. */
+/** Coffee beans, "caps" in the code (lib/caps.ts), by how roasted they are. */
 export const capColour = v.union(v.literal("green"), v.literal("blonde"), v.literal("medium"), v.literal("dark"), v.literal("gold"));
-export const capFor = v.union(v.literal("place"), v.literal("drink"));
 /** A form's value: a text, a number (or the number of a type), numbers (of amenities), or rows of hours. */
 export const editValue = v.union(v.null(), v.string(), v.number(), v.array(v.number()), v.array(v.object({ days: v.array(v.number()), open_time: v.string(), close_time: v.string() })));
 
@@ -49,7 +48,7 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()), // profiles.group === "admin"
     // An admin stopped their additions and corrections to places and drinks (edits.setStopped).
     noEdits: v.optional(v.boolean()),
-    // The Coilà cap (edits.ts): "yes", their corrections go live at once. "asked": they have the points, an admin decides. "no": one did.
+    // The Coilà bean (edits.ts): "yes", their corrections go live at once. "asked": they have enough approved changes, an admin decides. "no": one did.
     editor: v.optional(v.union(v.literal("asked"), v.literal("yes"), v.literal("no"))),
     // "A buddy is drinking near you" alerts. Off: false (unset is on).
     nearbyAlerts: v.optional(v.boolean()),
@@ -59,6 +58,8 @@ export default defineSchema({
     googleOnly: v.optional(v.boolean()),
     // Ninja mode: nobody else sees any of their visits, or that they were on someone's (lib/buddies.ts). Off when unset.
     ninja: v.optional(v.boolean()),
+    // The coffees they said are their regulars (visits.setRegular), in place of what Coilà works out. Only for them.
+    regulars: v.optional(v.object({ home: v.optional(v.id("drinks")), sit: v.optional(v.id("drinks")), go: v.optional(v.id("drinks")) })),
     // Where the app last was, rounded to ~100 m, while open with location allowed.
     // Only for those alerts; ignored after 2 hours, cleared when they're turned off.
     // In their invite link: whoever opens it becomes a buddy without asking (people.ts).
@@ -111,9 +112,8 @@ export default defineSchema({
     // "edit_ok", "edit_no": the drink it was about (or placeNum), and why not.
     drinkNum: v.optional(v.number()),
     reason: v.optional(v.string()),
-    // "edit_ok", "cap" (something they added was kept): the bottle cap it earned, and what for.
+    // "edit_ok", "cap" (something they added was kept): "gold" when that turned their bean for the café gold.
     cap: v.optional(capColour),
-    capFor: v.optional(capFor),
     metres: v.optional(v.number()),
     visitId: v.optional(v.id("visits")),
     // Deleted by its reader, but kept so the same visit doesn't alert them again.
@@ -191,7 +191,6 @@ export default defineSchema({
     at: v.number(), // when it was last sent
     reviewedBy: v.optional(v.id("users")),
     reason: v.optional(v.string()),
-    cap: v.optional(v.union(capColour, v.null())), // given when approved; null: an admin gave none, or a better one the same day took over
   })
     .index("by_status", ["status", "at"])
     .index("by_user", ["userId", "status", "added"])

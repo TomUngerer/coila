@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useEditors, useSetEditor } from "@/api/edits";
 import { useIsAdmin } from "@/api/me";
-import { EDITOR_POINTS } from "../../../../../../convex/lib/caps";
+import { EDITOR_CHANGES } from "../../../../../../convex/lib/caps";
 import { router } from "../../../../router";
 import CoilaCap from "../../../../ui/CoilaCap";
 import Button from "../../../../ui/Button";
@@ -14,7 +14,7 @@ import { toast } from "../../../../ui/toast";
 
 type Tab = "asked" | "have";
 
-/** Admins: who has enough points for the Coilà cap, to give it or not, and who has it. Anyone else gets it from their profile. */
+/** Admins: who has enough approved changes for the Coilà bean, to give it or not, and who has it. Anyone else gets it from their profile. */
 export default function Editors() {
   const { data: isAdmin, isPending: asking } = useIsAdmin();
   const { data = [], isPending, error, refetch } = useEditors(!!isAdmin);
@@ -33,7 +33,7 @@ export default function Editors() {
   };
   const row = (u: (typeof data)[number]) => (
     <li key={u.user_id}>
-      <UserRow user={{ ...u, f_name: t("%{p} points", { p: nf(u.points) }), l_name: "", editor: !u.asked }} press="main" onClick={() => router.push(`/@${u.username}`)} end={
+      <UserRow user={{ ...u, f_name: t("%{n} approved changes", { n: nf(u.approved) }), l_name: "", editor: !u.asked }} press="main" onClick={() => router.push(`/@${u.username}`)} end={
         u.asked ? (
           <span className="editor-acts">
             <Button variant="light" size="small" disabled={set.isPending} onClick={() => give(u, false, t("Not given. They haven't been told."))}>{t("No")}</Button>
@@ -55,7 +55,7 @@ export default function Editors() {
           <ul className="list list--stack">{rows.map(row)}</ul>
         </>
       ) : tab === "asked" ? (
-        <Empty icon={<CoilaCap size={64} />} title={t("Nobody to decide on")}>{t("People with %{p} points show up here, for you to decide. You can also give it from someone's profile, under their coffee beans.", { p: EDITOR_POINTS })}</Empty>
+        <Empty icon={<CoilaCap size={64} />} title={t("Nobody to decide on")}>{t("People with %{n} approved changes show up here, for you to decide. You can also give it from someone's profile, under their coffee beans.", { n: EDITOR_CHANGES })}</Empty>
       ) : <Empty icon={<CoilaCap size={64} />} title={t("Nobody has it yet")} />}
     </div>
   );

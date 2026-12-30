@@ -49,9 +49,9 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 - **Coffee crawls:** built but switched off, as in Boilà (`FEATURES.crawls`). Phones need a way in before they come back.
 - **Phone notifications:** off until turned on in Preferences. On iPhone they need Coilà on the home screen.
 - **Corrections:** what members add shows at once; their changes to a place or coffee wait for an admin.
-- **Coffee beans:** given by admins for good additions and corrections, never for drinking coffee. Each roast is worth points, and
-  everyone can see them on a profile.
-- **The Coilà bean:** at 100 points the admins are asked, and decide. Whoever has it (an "editor") corrects places and
+- **Coffee beans:** one for each café someone goes to. It roasts at 3, 5 and 10 visits, one a day at most, never for how many
+  coffees; gold is for an approved addition or correction there. Like visits, only mates see which cafés they're for.
+- **The Coilà bean:** at 10 approved changes the admins are asked, and decide. Whoever has it (an "editor") corrects places and
   coffees live, except a place's name and address; the admins are told of each change and can take the bean back.
 - **Admins:** Settings has what's waiting for review, who has the Coilà bean or could, and whose edits are stopped.
 - **Deleting an account:** in Settings › My account, with the password, or by typing the username when there is none.

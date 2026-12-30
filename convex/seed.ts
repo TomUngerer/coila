@@ -11,7 +11,7 @@ import { nextNum } from "./lib/ids";
 import { expiresAfter } from "./visits";
 import cafesData from "./data/marseille-cafes.json";
 import { notify } from "./lib/notify";
-import { EDITOR_POINTS } from "./lib/caps";
+import { EDITOR_CHANGES } from "./lib/caps";
 
 /** English, French. */
 const DRINK_TYPES: [name: string, nameFr: string][] = [["Black", "Noir"], ["With milk", "Au lait"], ["Filter", "Filtre"], ["Iced", "Glacé"], ["Sweet", "Gourmand"]];
@@ -374,8 +374,8 @@ export const fakeInvite = internalMutation({
 });
 
 /**
- * For trying the review screen, caps and notifications: suggestions from the made-up people (seed:fakeUsers first), and
- * for `to`, notifications and a few caps. Dev backends only. What they add is named "Test …": seed:removeTestData clears
+ * For trying the review screen, beans and notifications: suggestions from the made-up people (seed:fakeUsers first), and
+ * for `to`, notifications and a few gold beans. Dev backends only. What they add is named "Test …": seed:removeTestData clears
  * it. `remove` takes back the rest, except what was approved, which has changed the places for good.
  *   npx convex run seed:fakeReview '{"to":"…"}'
  */
@@ -394,7 +394,7 @@ export const fakeReview = internalMutation({
       for (const n of notes) await ctx.db.delete("notifications", n._id);
       const host = await byName("theo.panier");
       for (const o of host ? await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", me._id).eq("hostId", host._id)).take(10) : []) await ctx.db.delete("outings", o._id);
-      return `Removed ${edits.length} suggestions and caps, ${notes.length} notifications.`;
+      return `Removed ${edits.length} suggestions, ${notes.length} notifications.`;
     }
     const who = async (username: string) => (await byName(username)) ?? (() => { throw new Error("Run seed:fakeUsers first."); })();
     const spots = (await ctx.db.query("locations").take(5000)).filter((l) => l.osmId && !l.special && !l.instagram && !l.wifi).slice(0, 8);
@@ -419,12 +419,10 @@ export const fakeReview = internalMutation({
     await suggest("hugo_double", { kind: "place", num: spots[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.cafe.marseille" }] });
     await suggest("yanis_vp", { kind: "place", num: spots[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
 
-    // Caps of their own, and what they'd have been told.
-    const caps = [["place", spots[4], "green"], ["drink", coffees[4], "medium"], ["place", spots[5], "blonde"], ["place", spots[6], "dark"], ["drink", coffees[5], "gold"]] as const;
-    for (const [i, [what, row, cap]] of caps.entries()) {
-      const kind = what;
-      await ctx.db.insert("edits", { kind, num: row.num, added: false, userId: me._id, status: "approved", changes: [], at: now - (i + 2) * 1440 * MIN, cap, reason: FAKE });
-      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: i === 2 || i === 3 ? "cap" : "edit_ok", place: row.name, ...(kind === "place" ? { placeNum: row.num } : { drinkNum: row.num }), cap, capFor: what });
+    // Beans turned gold, and what they'd have been told.
+    for (const [i, row] of [spots[4], spots[5], spots[6]].entries()) {
+      await ctx.db.insert("edits", { kind: "place", num: row.num, added: false, userId: me._id, status: "approved", changes: [], at: now - (i + 2) * 1440 * MIN, reason: FAKE });
+      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: i ? "cap" : "edit_ok", place: row.name, placeNum: row.num, cap: "gold" });
     }
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
     await tell({ kind: "edit_no", place: spots[7].name, placeNum: spots[7].num, reason: "Déjà à jour" });
@@ -441,12 +439,12 @@ export const fakeReview = internalMutation({
     await tell({ kind: "cheers", actor: "sofia_tonic" });
     // The last one the real way: it also goes to their phone, if it gets notifications.
     await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_flat", place: spots[3].name, placeNum: spots[3].num });
-    return `6 suggestions to review, 5 caps and 10 notifications for @${to}.`;
+    return `6 suggestions to review, 3 gold beans and 8 notifications for @${to}.`;
   },
 });
 
 /**
- * For trying Settings, Coilà beans: three of the made-up people (seed:fakeUsers) have the points and wait for an answer,
+ * For trying Settings, Coilà beans: three of the made-up people (seed:fakeUsers) have enough approved changes and wait for an answer,
  * one has the bean. The admins get the notifications. Dev backends only.
  *   npx convex run seed:fakeEditors
  *   npx convex run seed:fakeEditors '{"remove":true}'
@@ -457,10 +455,10 @@ export const fakeEditors = internalMutation({
     if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up people are for dev backends only.");
     const FAKE = "(made up editor)", MIN = 60_000, now = Date.now();
     const PEOPLE = [
-      { username: "ines.v60", state: "asked", caps: ["gold", "dark", "medium", "medium", "blonde", "green", "green"] },
-      { username: "karim13", state: "asked", caps: ["gold", "gold", "blonde", "green"] },
-      { username: "camille.deca", state: "asked", caps: ["dark", "dark", "dark", "medium", "medium", "blonde", "blonde", "green"] },
-      { username: "theo.panier", state: "yes", caps: ["gold", "gold", "dark", "medium", "blonde", "blonde", "green", "green"] },
+      { username: "ines.v60", state: "asked", changes: 10 },
+      { username: "karim13", state: "asked", changes: 11 },
+      { username: "camille.deca", state: "asked", changes: 14 },
+      { username: "theo.panier", state: "yes", changes: 12 },
     ] as const;
     const spots = (await ctx.db.query("locations").take(200)).filter((l) => !l.special && !l.name.startsWith("Test ")).slice(0, 12);
     const coffees = (await ctx.db.query("drinks").take(200)).filter((d) => !d.name.startsWith("Test ")).slice(0, 12);
@@ -476,12 +474,12 @@ export const fakeEditors = internalMutation({
       }
       await ctx.db.patch("users", u._id, { editor: remove ? undefined : p.state });
       if (remove) continue;
-      for (const [i, cap] of p.caps.entries()) {
+      for (let i = 0; i < p.changes; i++) {
         const drink = i % 3 === 1;
-        await ctx.db.insert("edits", { kind: drink ? "drink" : "place", num: (drink ? coffees : spots)[i].num, added: false, userId: u._id, status: "approved", changes: [], at: now - (i + 1) * 1440 * MIN, cap, reason: FAKE });
+        await ctx.db.insert("edits", { kind: drink ? "drink" : "place", num: (drink ? coffees : spots)[i % 12].num, added: false, userId: u._id, status: "approved", changes: [], at: now - (i + 1) * 1440 * MIN, reason: FAKE });
       }
       if (p.state === "asked") for (const admin of admins) await notify(ctx, { userId: admin._id, kind: "editor_ask", actor: p.username, body: FAKE });
     }
-    return remove ? "Removed." : `${PEOPLE.filter((p) => p.state === "asked").length} people with ${EDITOR_POINTS} points or more to decide on, 1 with the Coilà bean.`;
+    return remove ? "Removed." : `${PEOPLE.filter((p) => p.state === "asked").length} people with ${EDITOR_CHANGES} approved changes or more to decide on, 1 with the Coilà bean.`;
   },
 });

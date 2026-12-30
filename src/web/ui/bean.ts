@@ -1,3 +1,5 @@
+import type { CapColour } from "../../../convex/lib/caps";
+
 /** The coffee bean, from the designer's SVG: 660 wide, 841 tall, leaning. Drawn in this order; `groove` last, or a number in its place. */
 export const BEAN = {
   ring: "M250.08,36c123.61,0,260.23,111.05,330.56,280.86,84.7,204.51,41.12,416.8-97.34,474.14q-11.34,4.69-23.02,7.82c-16.44,4.41-33.35,6.55-50.5,6.55-123.6,0-260.23-111.06-330.55-280.85C-2.1,328.13,34.85,124.59,160.51,57.94q7.81-4.14,16.07-7.56C200.08,40.65,224.82,36,250.08,36H250.08ZM250.1,0v36V0c-30.51,0-59.87,5.76-87.3,17.12-6.49,2.68-12.93,5.72-19.15,9.01-36.43,19.32-66.96,48.26-90.75,86.02C30.6,147.54,15.09,189.32,6.79,236.32c-16.54,93.78-2.63,201.02,39.18,301.97,18.26,44.09,41.12,85.39,67.95,122.75,26.13,36.38,55.56,68.39,87.47,95.16,32.09,26.92,65.94,47.91,100.62,62.39,36.21,15.12,72.47,22.78,107.77,22.78,20.47,0,40.6-2.62,59.84-7.79,9.31-2.5,18.54-5.63,27.45-9.32,40.17-16.64,74.18-44.18,101.07-81.87,25.06-35.13,42.82-77.53,52.78-126.03,9.7-47.28,11.55-98.18,5.48-151.29-6.22-54.4-20.52-108.9-42.5-161.99-18.26-44.09-41.12-85.38-67.96-122.74-26.13-36.38-55.55-68.4-87.46-95.16-32.08-26.92-65.93-47.91-100.61-62.39C321.66,7.67,285.4,0,250.1,0H250.1Z",
@@ -17,3 +19,19 @@ export const BEAN_NAME = [
   "M540.77,421.62l-24.02-49.69-16.97,8.2,24.01,49.7-19.2,9.28-58.54-121.14c-5.04-10.42-3.93-24.09,3.06-27.48l29.33-14.17c7.15-3.46,18,4.17,23.15,14.82l58.54,121.13L540.77,421.62ZM484.97,304.64l-17.57,8.49,19.08,39.49,17.57-8.49L484.97,304.64Z",
   "M448.98 275.78L413.26 250.9L431.28 242.19L467 267.07L448.98 275.78Z",
 ];
+
+/** From raw to dark, then the gold one: the bean's face, its side, the light on it and its groove. The dark one is the designer's. */
+export const ROAST: Record<CapColour, [face: string, side: string, shine: string, groove: string]> = {
+  green: ["#a9b58a", "#7a875c", "#eff3e2", "#3c4728"],
+  blonde: ["#cfa274", "#a27648", "#fcefdf", "#573819"],
+  medium: ["#99663c", "#6d4323", "#f9e5d3", "#2f1a0c"],
+  dark: ["#644739", "#41271e", "#f7e3d5", "#1f1f1f"],
+  gold: ["#f0c443", "#c4921b", "#fff4cb", "#694c05"],
+};
+
+const AT = "translate(11.9 1.4) scale(.1155)";
+/** A bean as plain HTML, for the notice (toast.ts). Everywhere else: Cap.tsx. */
+export const beanSvg = (colour: CapColour, size: number) => {
+  const [face, side, shine, groove] = ROAST[colour], p = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g transform="${AT}">${p(BEAN.side, side)}${p(BEAN.face, face)}${BEAN.shine.map((d) => p(d, shine)).join("")}${p(BEAN.groove, groove)}${p(BEAN.ring, "#1f1f1f")}</g></svg>`;
+};

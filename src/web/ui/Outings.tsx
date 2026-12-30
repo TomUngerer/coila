@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useInsertUserVisit } from "@/api/visits";
+import { sayBean } from "./beans";
 import { plansShown, useJoin, useLeaveOuting, useOutings, type Plan } from "@/api/outings";
 import { calculateExpireTime } from "@/helpers/calculateExpireTime";
 import { useAuth } from "@/providers/AuthProvider";
@@ -33,7 +34,8 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   const arrive = (pick = false) => attempt(async () => {
     const now = new Date();
     const along = [...new Set([p.host_id, ...((visit?.attendees ?? []) as string[])])];
-    const { id } = await insert.mutateAsync({ timestamp: now, location_id: p.place.id, expires: calculateExpireTime(now), is_private_session: !!visit?.is_private, attendee_ids: along, user_id: userId });
+    const { id, bean } = await insert.mutateAsync({ timestamp: now, location_id: p.place.id, expires: calculateExpireTime(now), is_private_session: !!visit?.is_private, attendee_ids: along, user_id: userId });
+    sayBean(bean);
     // What "cancel check-in" undoes (ui/Step.tsx).
     queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
     if (!pick) return router.push("/check-in/drink");

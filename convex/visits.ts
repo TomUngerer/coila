@@ -9,7 +9,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/s
 import { getMember, requireMember } from "./lib/auth";
 import { drinkShape } from "./catalog";
 import { locationShape } from "./places";
-import { hasCoilaCap } from "./lib/caps";
+import { beanFor, hasCoilaCap } from "./lib/caps";
 import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
@@ -169,7 +169,7 @@ export const currentVisit = query({
 /** So many coffees back at most, in each situation, and at least so many of the same one: before that it's not a habit. */
 const USUAL_OF = 20, USUAL_FROM = 2;
 
-/** What you usually have, only ever your own: at home, at work, sitting in at a café, and to go. The most frequent lately, the latest of them when it's a tie. */
+/** What you usually have, only ever your own: the regular you chose, or else what you log most, at home, at work, sitting in at a café, and to go. The most frequent lately, the latest of them when it's a tie. */
 export const usuals = query({
   args: { language: v.optional(v.string()) },
   handler: async (ctx, { language }) => {
@@ -191,7 +191,26 @@ export const usuals = query({
       const d = best && best[1] >= USUAL_FROM ? await ctx.db.get("drinks", best[0]) : null;
       return d ? await drinkShape(ctx, d, language) : null;
     };
-    return { home: await usual(lists.home), work: await usual(lists.work), sit: await usual(lists.sit), go: await usual(lists.go) };
+    // What you chose comes before what you log most.
+    const chosen: Record<"home" | "sit" | "go", number | null> = { home: null, sit: null, go: null };
+    const say = async (when: keyof typeof chosen) => {
+      const id = me?.regulars?.[when], d = id ? await ctx.db.get("drinks", id) : null;
+      if (!d) return await usual(lists[when]);
+      chosen[when] = d.num;
+      return await drinkShape(ctx, d, language);
+    };
+    return { home: await say("home"), work: await usual(lists.work), sit: await say("sit"), go: await say("go"), chosen };
+  },
+});
+
+/** Choose your regular at home, sitting in or to go: it takes the place of the one before. Null: back to what you log most. */
+export const setRegular = mutation({
+  args: { when: v.union(v.literal("home"), v.literal("sit"), v.literal("go")), drink: v.union(v.number(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { when, drink }) => {
+    const me = await requireMember(ctx);
+    await ctx.db.patch("users", me._id, { regulars: { ...me.regulars, [when]: drink === null ? undefined : (await mustNum(ctx, "drinks", drink))._id } });
+    return null;
   },
 });
 
@@ -300,6 +319,18 @@ const visitInput = {
   where: v.optional(v.string()),
 };
 
+/** The bean this visit has just earned them, or roasted some more; null when it changed nothing (lib/caps.ts). */
+async function roasted(ctx: QueryCtx, userId: Id<"users">, place: Doc<"locations">, visitId: Id<"visits">) {
+  if (place.special) return null;
+  const all = (await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", userId)).order("desc").take(5000)).filter((x) => x.locationId === place._id);
+  const days = (rows: typeof all) => new Set(rows.map((x) => x.expires)).size;
+  const now = beanFor(days(all), false);
+  if (!now || now === beanFor(days(all.filter((x) => x._id !== visitId)), false)) return null;
+  // Gold already: nothing beats it.
+  const edits = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", place.num)).take(500);
+  return edits.some((e) => e.userId === userId && e.status === "approved") ? null : { colour: now, name: place.name };
+}
+
 export const insertVisit = mutation({
   args: visitInput,
   handler: async (ctx, args) => {
@@ -317,7 +348,7 @@ export const insertVisit = mutation({
     });
     await setAttendees(ctx, id, args.attendee_ids ?? []);
     if (timestamp > Date.now() - 60 * 60_000) await arrived(ctx, me._id, location._id);
-    return { id, location_id: location.num, timestamp: iso(timestamp) };
+    return { id, location_id: location.num, timestamp: iso(timestamp), bean: await roasted(ctx, me._id, location, id) };
   },
 });
 

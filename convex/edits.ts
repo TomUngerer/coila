@@ -1,18 +1,18 @@
 /**
  * Corrections to places and drinks. An admin's go live at once; anyone else's wait here until an admin approves them.
  * An editor's go live at once too, but for a place's name and address, and are listed here to look over. An admin makes
- * someone an editor by giving them the Coilà cap (setEditor), and is asked to when they have the points.
+ * someone an editor by giving them the Coilà bean (setEditor), and is asked to when enough of their changes were approved.
  * What members add (a new place or drink) shows straight away, and is listed here too, to look over.
  */
 import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { drinkFields } from "./catalog";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
-import { CAPS, EDITOR_POINTS, suggestCap, type CapColour } from "./lib/caps";
+import { EDITOR_CHANGES } from "./lib/caps";
 import { notify, notifyAdmins, tellLive } from "./lib/notify";
 import { byNum, iso, nameIn } from "./lib/ids";
-import { capColour, editKind, editValue } from "./schema";
+import { editKind, editValue } from "./schema";
 import { addHours, locationFields } from "./places";
 
 type Kind = Infer<typeof editKind>;
@@ -223,30 +223,11 @@ export const toReview = query({
           now: same(now[c.field], e.live ? c.to : c.from) ? undefined : { value: await shown(ctx, e.kind, c.field, now[c.field], language) },
         });
       }
-      const had = (await sameDay(ctx, e))?.cap ?? null;
-      out.push({ cap: now ? suggest(e, now) : null, had, id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added && !e.live, live: !!e.live, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes });
+      out.push({ id: e._id, at: e.at, kind: e.kind, num: e.num, added: e.added && !e.live, live: !!e.live, name: row?.name ?? null, username: user?.username ?? null, user_id: e.userId, canStop: !!user && !user.isAdmin && !user.noEdits, created_at: iso(e.at), changes });
     }
     return out;
   },
 });
-
-/** By what it changed, for an editor's: nothing was added. */
-const suggest = (e: Doc<"edits">, now: Values) => suggestCap({ ...e, added: e.added && !e.live }, now);
-
-/** The capped change of theirs to the same place or drink, sent within a day of this one: only the better cap counts. */
-async function sameDay(ctx: QueryCtx, e: Doc<"edits">) {
-  const rows = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", e.kind).eq("num", e.num)).take(500);
-  return rows.find((o) => o._id !== e._id && o.userId === e.userId && o.status === "approved" && o.cap && Math.abs(o.at - e.at) < 86_400_000) ?? null;
-}
-
-/** The cap it ends up with: none when they already have as good a one for it that day. A better one takes its place. */
-async function capped(ctx: MutationCtx, e: Doc<"edits">, cap: CapColour | null) {
-  const other = cap ? await sameDay(ctx, e) : null;
-  if (!cap || !other?.cap) return cap;
-  if (CAPS[other.cap] >= CAPS[cap]) return null;
-  await ctx.db.patch("edits", other._id, { cap: null });
-  return cap;
-}
 
 async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
   const e = await ctx.db.get("edits", id);
@@ -255,29 +236,29 @@ async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
   return e;
 }
 
-async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, cap }: { reason?: string; cap?: CapColour | null } = {}) {
+/** `gold`: it turned their bean for this café gold. */
+async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, gold }: { reason?: string; gold?: boolean } = {}) {
   const row = await find(ctx, e.kind, e.num);
-  // It was live already: only news if it earned a cap.
-  if (!row || (ok && e.added && !cap)) return;
+  // It was live already: only news if it turned a bean gold.
+  if (!row || (ok && e.added && !gold)) return;
   // Someone who was stopped isn't told of it, so not of a refusal either.
   if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
+  const added = e.added && !e.live;
   await notify(ctx, {
-    userId: e.userId, kind: e.added && !e.live ? "cap" : ok ? "edit_ok" : "edit_no", place: row.name, reason,
-    ...(cap ? { cap, capFor: e.kind } : {}),
-    body: e.added && !e.live ? `You earned a bottle cap for ${row.name}. Thanks!` : ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
+    userId: e.userId, kind: ok ? (added ? "cap" : "edit_ok") : "edit_no", place: row.name, reason, ...(gold ? { cap: "gold" as const } : {}),
+    body: ok ? (added ? `Your bean for ${row.name} is now gold. Thanks for adding it!` : `Your change to ${row.name} is live. Thanks!`) : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
     ...(e.kind === "place" ? { placeNum: e.num } : { drinkNum: e.num }),
   });
 }
 
-const pointsOf = async (ctx: QueryCtx, id: Id<"users">) =>
-  (await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", id).eq("status", "approved")).take(2000)).reduce((n, e) => n + (e.cap ? CAPS[e.cap] : 0), 0);
+const approvedBy = (ctx: QueryCtx, id: Id<"users">) => ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", id).eq("status", "approved")).take(2000);
 
-/** The first time they have enough points: the admins are asked if they get the Coilà cap. */
+/** The first time they have enough approved changes: the admins are asked if they get the Coilà bean. */
 async function askEditor(ctx: MutationCtx, id: Id<"users">) {
   const u = await ctx.db.get("users", id);
-  if (!u || u.editor || u.isAdmin || u.noEdits || (await pointsOf(ctx, id)) < EDITOR_POINTS) return;
+  if (!u || u.editor || u.isAdmin || u.noEdits || (await approvedBy(ctx, id)).length < EDITOR_CHANGES) return;
   await ctx.db.patch("users", id, { editor: "asked" });
-  await notifyAdmins(ctx, { kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_POINTS} points. Do they get the Coilà cap?` });
+  await notifyAdmins(ctx, { kind: "editor_ask", actor: u.username, body: `@${u.username} has ${EDITOR_CHANGES} approved changes. Do they get the Coilà bean?` });
 }
 
 /** Take an editor's change back, but for what someone has changed again since. */
@@ -286,20 +267,18 @@ async function undo(ctx: MutationCtx, e: Doc<"edits">) {
   if (now) await apply(ctx, e.kind, e.num, e.changes.filter((c) => same(now[c.field], c.to)).map((c) => ({ ...c, to: c.from })));
 }
 
-/** Put it live, with the bottle cap it earns (null: none). `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
+/** Put it live: it turns their bean for that café gold. `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
 export const approve = mutation({
-  args: { id: v.id("edits"), at: v.number(), cap: v.optional(v.union(capColour, v.null())) },
+  args: { id: v.id("edits"), at: v.number() },
   returns: v.null(),
-  handler: async (ctx, { id, at, cap }) => {
+  handler: async (ctx, { id, at }) => {
     const me = await requireAdmin(ctx);
     const e = await waitingEdit(ctx, id);
     if (e.at !== at) throw new ConvexError({ code: "CHANGED", message: "Changed while you were reading." });
     if (!e.live) await apply(ctx, e.kind, e.num, e.changes);
-    // Deleted since: nothing to thank them for.
-    const given = (await find(ctx, e.kind, e.num)) ? await capped(ctx, e, cap ?? null) : null;
-    // A page from before caps sends nothing: left open, for fillCaps.
-    await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id, ...(cap === undefined ? {} : { cap: given }) });
-    await tell(ctx, e, true, { cap: given });
+    const gold = e.kind === "place" && !(await approvedBy(ctx, e.userId)).some((o) => o.kind === "place" && o.num === e.num);
+    await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id });
+    await tell(ctx, e, true, { gold });
     await askEditor(ctx, e.userId);
     return null;
   },
@@ -346,7 +325,7 @@ export const removeAdded = mutation({
       }
       await ctx.db.delete("drinks", d);
     }
-    // Suggestions about something that's gone go with it. Approved ones stay: they earned caps.
+    // Suggestions about something that's gone go with it. Approved ones stay: they count towards the Coilà bean.
     for (const other of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", e.kind).eq("num", e.num)).take(200)) {
       if (other._id !== id && other.status !== "approved") await ctx.db.delete("edits", other._id);
     }
@@ -369,7 +348,7 @@ export const setStopped = mutation({
   },
 });
 
-/** Give someone the Coilà cap, or not (or no longer). They're told when they get it, never when they don't. */
+/** Give someone the Coilà bean, or not (or no longer). They're told when they get it, never when they don't. */
 export const setEditor = mutation({
   args: { user: v.id("users"), editor: v.boolean() },
   returns: v.null(),
@@ -381,23 +360,23 @@ export const setEditor = mutation({
     if (editor && u.noEdits) throw bad("Their edits are stopped.");
     if ((u.editor === "yes") === editor && u.editor !== "asked") return null;
     await ctx.db.patch("users", user, { editor: editor ? "yes" : "no" });
-    if (editor) await notify(ctx, { userId: user, kind: "editor", body: "You've got the Coilà cap! Your corrections now go live straight away." });
+    if (editor) await notify(ctx, { userId: user, kind: "editor", body: "You've got the Coilà bean! Your corrections now go live straight away." });
     // Taken back before they saw it: nothing to celebrate.
     else for (const n of await ctx.db.query("notifications").withIndex("by_user", (q) => q.eq("userId", user)).order("desc").take(200)) if (n.kind === "editor") await ctx.db.delete("notifications", n._id);
     return null;
   },
 });
 
-/** Who has the points and waits for an answer, then who has the Coilà cap. Admins aren't listed: they always have it. */
+/** Who has enough approved changes and waits for an answer, then who has the Coilà bean. Admins aren't listed: they always have it. */
 export const editors = query({
   args: {},
-  returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string(), asked: v.boolean(), points: v.number() })),
+  returns: v.array(v.object({ user_id: v.id("users"), username: v.string(), f_name: v.string(), l_name: v.string(), asked: v.boolean(), approved: v.number() })),
   handler: async (ctx) => {
     if (!(await getMember(ctx))?.isAdmin) return [];
     const out = [];
     for (const state of ["asked", "yes"] as const) {
       for (const u of await ctx.db.query("users").withIndex("by_editor", (q) => q.eq("editor", state)).take(100)) {
-        if (!u.isAdmin && !u.noEdits) out.push({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "", asked: state === "asked", points: await pointsOf(ctx, u._id) });
+        if (!u.isAdmin && !u.noEdits) out.push({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "", asked: state === "asked", approved: (await approvedBy(ctx, u._id)).length });
       }
     }
     return out;
@@ -411,27 +390,5 @@ export const stopped = query({
     if (!(await getMember(ctx))?.isAdmin) return [];
     const rows = await ctx.db.query("users").withIndex("by_no_edits", (q) => q.eq("noEdits", true)).take(200);
     return rows.map((u) => ({ user_id: u._id, username: u.username ?? "", f_name: u.firstName ?? "", l_name: u.lastName ?? "" }));
-  },
-});
-
-/**
- * Once, when caps came in: one for each change approved before, as suggested. Nobody is told. Run again, it does nothing more.
- *   npx convex run edits:fillCaps
- */
-export const fillCaps = internalMutation({
-  args: {},
-  returns: v.object({ approved: v.number(), given: v.number() }),
-  handler: async (ctx) => {
-    const rows = await ctx.db.query("edits").withIndex("by_status", (q) => q.eq("status", "approved")).take(1000);
-    let given = 0;
-    for (const { _id } of rows) {
-      const e = await ctx.db.get("edits", _id);
-      if (!e || e.cap !== undefined) continue;
-      const now = await valuesOf(ctx, e.kind, e.num);
-      const cap = now ? await capped(ctx, e, suggest(e, now)) : null;
-      await ctx.db.patch("edits", _id, { cap });
-      if (cap) given++;
-    }
-    return { approved: rows.length, given };
   },
 });

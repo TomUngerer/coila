@@ -7,16 +7,14 @@ import { useIsAdmin } from "@/api/me";
 import useStrings from "@/constants/strings";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { Link, router, useLocalSearchParams } from "../../../../router";
-import { CAPS, COLOURS, type CapColour } from "../../../../../../convex/lib/caps";
 import Button from "../../../../ui/Button";
-import Cap from "../../../../ui/Cap";
 import { TextField } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
 import { Empty, ErrorNotice, SkeletonList } from "../../../../ui/State";
 import { friendlyError } from "../../../../ui/errors";
 import { mapsUrl } from "../../../../ui/mapsUrl";
-import { nf, t } from "../../../../ui/i18n";
+import { t } from "../../../../ui/i18n";
 import { toast } from "../../../../ui/toast";
 
 /** Admins: what members suggested, and what they added, to approve or not. */
@@ -37,7 +35,7 @@ export default function Review() {
   if (error) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
   if (!isAdmin) return <div className="page"><Empty title={t("Only admins can see this.")} /></div>;
   if (!data.length) return <div className="page"><Empty icon={<Icon name="check" size={28} />} title={t("Nothing to review")}>{t("Suggested changes, and places and coffees added by members, show up here.")}</Empty></div>;
-  return <div className="page slab reviews">{data.map((e) => <Card key={`${e.id} ${e.at} ${e.had}`} e={e} />)}</div>;
+  return <div className="page slab reviews">{data.map((e) => <Card key={`${e.id} ${e.at}`} e={e} />)}</div>;
 }
 
 function Card({ e }: { e: ToReview }) {
@@ -46,9 +44,6 @@ function Card({ e }: { e: ToReview }) {
   const stop = useSetStopped();
   const [asking, setAsking] = useState<"refuse" | "remove" | "ban" | null>(null);
   const [reason, setReason] = useState("");
-  // They already have one for it that day: only a better one counts, so nothing else can be picked.
-  const least = e.had ? CAPS[e.had] : 0;
-  const [cap, setCap] = useState<CapColour | null>(e.cap && CAPS[e.cap] > least ? e.cap : null);
   const page = `/${e.kind === "place" ? "places" : "drinks"}/${e.num}`;
   const run = async (x: Parameters<typeof review.mutateAsync>[0], done: string) => {
     try {
@@ -98,20 +93,10 @@ function Card({ e }: { e: ToReview }) {
           {moved ? <div><dt>{t("Position")}</dt><dd>{typeof to.latitude === "number" && typeof to.longitude === "number" ? <a className="link" href={mapsUrl(e.name ?? "", to.latitude, to.longitude)} target="_blank" rel="noreferrer">{t("Open in a map")}</a> : t("Moved on the map")}</dd></div> : null}
         </dl>
       ) : null}
-      {e.name ? (
-        <div className="cap-pick" role="group" aria-label={t("Coffee bean")}>
-          {COLOURS.map((c) => (
-            <button key={c} type="button" aria-pressed={cap === c} disabled={CAPS[c] <= least} aria-label={t(CAPS[c] === 1 ? "%{p} point" : "%{p} points", { p: CAPS[c] })} onClick={() => setCap(cap === c ? null : c)}>
-              <Cap colour={c} print={CAPS[c]} size={46} />
-            </button>
-          ))}
-          <p className="muted small">{e.had ? t("They already have a %{p}-point bean for this. A better one replaces it.", { p: least }) : cap ? t("Tap to change it, tap again for none.") : t("No bean")}</p>
-        </div>
-      ) : null}
       <div className="review-acts">
         {e.canStop ? <Button variant="danger" disabled={busy} onClick={() => setAsking("ban")}>{t("Ban")}</Button> : null}
         <Button variant="light" disabled={busy} onClick={() => setAsking(e.added ? "remove" : "refuse")}>{t(e.live ? "Undo" : "Refuse")}</Button>
-        <Button loading={review.isPending && !asking} disabled={busy} onClick={() => run({ id: e.id, act: "approve", at: e.at, cap }, t("Approved"))}>{t("Approve")}</Button>
+        <Button loading={review.isPending && !asking} disabled={busy} onClick={() => run({ id: e.id, act: "approve", at: e.at }, t("Approved"))}>{t("Approve")}</Button>
       </div>
       <Sheet open={asking === "refuse"} onClose={() => setAsking(null)} title={t(e.live ? "Undo these changes?" : "Reject this change?")}>
         <TextField label={t("Why?")} hint={t("Optional")} value={reason} maxLength={200} onChange={(x) => setReason(x.target.value)} autoComplete="off" />

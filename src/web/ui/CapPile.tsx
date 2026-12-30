@@ -1,24 +1,28 @@
 import { useCallback, useState } from "react";
 import { useCaps, useIsEditor } from "@/api/caps";
 import { useSetEditor } from "@/api/edits";
+import { useLocationCount } from "@/api/locations";
 import { useIsAdmin } from "@/api/me";
-import { CAPS, COLOURS, EDITOR_POINTS, type CapColour } from "../../../convex/lib/caps";
+import { router } from "../router";
+import { COLOURS, EDITOR_CHANGES, ROASTS, type CapColour } from "../../../convex/lib/caps";
+import { beanName, beanNext, visitsOf } from "./beans";
 import CoilaCap from "./CoilaCap";
 import Button from "./Button";
 import Cap from "./Cap";
 import PressButton from "./PressButton";
 import Sheet from "./Sheet";
-import { useCanEdit } from "./editing";
 import { friendlyError } from "./errors";
 import { nf, t } from "./i18n";
 import { toast } from "./toast";
+
+type Bean = NonNullable<ReturnType<typeof useCaps>["data"]>[number];
 
 /** In a row: how wide one is, and how far the next one lies from it. */
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
 const TALL = 10;
 
-/** In a row, newest first, as long as there's room for them all; then in stacks, one for each roast. */
+/** In a row, the most roasted first, as long as there's room for them all; then in stacks, one for each roast. */
 function Pile({ caps }: { caps: { colour: CapColour }[] }) {
   const [room, setRoom] = useState(0);
   const watch = useCallback((el: HTMLSpanElement | null) => {
@@ -61,16 +65,35 @@ function GiveCap({ userId, editor }: { userId: string; editor: boolean }) {
   return <Button variant="light" loading={set.isPending} onClick={run}>{t(editor ? "Take the Coilà bean back" : "Give the Coilà bean")}</Button>;
 }
 
-/** The pile on a profile. Someone with none has no pile; on your own, it says how to start one. */
+/** A café's bean, in words: its name (when they may know it), how roasted it is, and what the next roast takes on your own. */
+function Line({ bean, own }: { bean: Bean; own?: boolean }) {
+  const about = own ? beanNext(bean) : beanName(bean.colour);
+  return (
+    <>
+      <Cap colour={bean.colour} size={40} />
+      <span className="cap-start"><b>{bean.name}</b><span className="muted small">{[bean.visits ? visitsOf(bean.visits) : null, about].filter(Boolean).join(" · ")}</span></span>
+    </>
+  );
+}
+
+/** On a café's page: your bean for it. Nothing before the first visit. */
+export function PlaceBean({ num, userId }: { num: number; userId: string }) {
+  const { data = [] } = useCaps(userId);
+  const bean = data.find((b) => b.num === num);
+  if (!bean) return null;
+  return <p className="card place-bean"><Cap colour={bean.colour} size={46} /><span className="cap-start"><b>{beanName(bean.colour)}</b><span className="muted">{beanNext(bean)}</span></span></p>;
+}
+
+/** The pile on a profile, one for each café. Someone with none has no pile; on your own, it says how to start one. */
 export default function CapPile({ userId, own }: { userId: string; own?: boolean }) {
   const { data: caps } = useCaps(userId);
   const { data: editor = false } = useIsEditor(userId);
   const { data: isAdmin } = useIsAdmin();
-  const canEdit = useCanEdit();
+  const { data: cafes } = useLocationCount();
   const [open, setOpen] = useState(false);
-  // An admin's own changes aren't reviewed, so they earn none; nor does someone who can't edit.
-  if (!caps || (!caps.length && !editor && !(own ? canEdit && isAdmin === false : isAdmin))) return null;
-  const points = caps.reduce((n, c) => n + CAPS[c.colour], 0);
+  if (!caps || (!caps.length && !editor && !own && !isAdmin)) return null;
+  // The gold ones of someone whose visits you can't see come without their café.
+  const named = caps.filter((b) => b.num !== null);
   return (
     <>
       <PressButton className="card cap-pile" onClick={() => setOpen(true)}>
@@ -78,38 +101,35 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
           <>
             <Pile caps={caps} />
             {editor ? <CoilaCap size={SIZE} /> : null}
-            <span className="cap-points"><b>{nf(points)}</b> {t(points === 1 ? "point" : "points")}</span>
+            <span className="cap-points"><b>{nf(caps.length)}</b> {own && cafes ? t("of %{n}", { n: nf(cafes) }) : t(caps.length === 1 ? "café" : "cafés")}</span>
             <span className="sr-only">{t(caps.length === 1 ? "%{n} coffee bean" : "%{n} coffee beans", { n: caps.length })}{editor ? `, ${t("The Coilà bean")}` : ""}</span>
           </>
-        ) : editor ? (
+        ) : editor && !own ? (
           <>
             <CoilaCap size={46} />
-            <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{t(own ? "Your corrections go live straight away" : "Their corrections go live straight away")}</span></span>
+            <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{t("Their corrections go live straight away")}</span></span>
           </>
         ) : (
           <>
-            <Cap colour="gold" size={46} />
-            <span className="cap-start"><b>{t(own ? "Collect coffee beans" : "No coffee beans yet")}</b><span className="muted">{t(own ? "Add or correct places and coffees" : "Give the Coilà bean")}</span></span>
+            <Cap colour="green" size={46} />
+            <span className="cap-start"><b>{t(own ? "Collect coffee beans" : "No coffee beans yet")}</b><span className="muted">{t(own ? "One for each café you go to" : "Give the Coilà bean")}</span></span>
           </>
         )}
       </PressButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("Coffee beans")}>
-        <p>{t("You earn one when a place or coffee you add or correct is approved. The more useful it is, the more it's worth.")}</p>
+        <p>{t("One for each café you go to. It roasts as you go back: a visit a day counts, however many coffees you have.")}</p>
         <ul className="cap-list">
-          {COLOURS.map((c) => {
-            const n = caps.filter((x) => x.colour === c).length;
-            return (
-              <li key={c} data-none={!n || undefined}>
-                <Cap colour={c} print={CAPS[c]} size={52} />
-                <span aria-hidden="true">× {n}</span>
-                <span className="sr-only">{t(CAPS[c] === 1 ? "Worth %{p} point: %{n}" : "Worth %{p} points: %{n}", { p: CAPS[c], n })}</span>
-              </li>
-            );
-          })}
+          {COLOURS.map((c) => <li key={c}><Cap colour={c} size={48} /><span>{c === "gold" ? t("page improved") : visitsOf(ROASTS[c])}</span></li>)}
         </ul>
+        <p className="muted small cap-gold">{t("Gold: something you added or corrected about the café was approved.")}</p>
+        {named.length ? (
+          <ul className="cap-cafes">
+            {named.map((b) => <li key={b.num}><PressButton onClick={() => { setOpen(false); router.push(`/places/${b.num}`); }}><Line bean={b} own={own} /></PressButton></li>)}
+          </ul>
+        ) : null}
         <p className="cap-coila">
           <CoilaCap size={52} />
-          <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("From %{p} points, we may give you this one: your corrections then go live straight away", { p: EDITOR_POINTS })}</span></span>
+          <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("After %{n} approved changes, we may give you this one: your corrections then go live straight away", { n: EDITOR_CHANGES })}</span></span>
         </p>
         {isAdmin && !own ? <GiveCap userId={userId} editor={editor} /> : null}
       </Sheet>

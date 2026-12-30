@@ -1,4 +1,4 @@
-import type { CapColour, CapFor } from "../../../../convex/lib/caps"
+import type { CapColour } from "../../../../convex/lib/caps"
 import { api, m, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/providers/AuthProvider"
@@ -20,7 +20,6 @@ export type Notification = {
 	reason: string | null
 	/** "edit_ok", "cap": the bottle cap it earned, and what for. */
 	cap?: CapColour | null
-	cap_for?: CapFor | null
 	created_at: string
 	/** Opened, or ticked off with the rest. */
 	read: boolean

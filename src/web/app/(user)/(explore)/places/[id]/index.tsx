@@ -9,7 +9,7 @@ import { useUserVisitCurrent } from "@/api/visits";
 import { useIsLocationFavourited, useToggleUserFavouriteLocation } from "@/api/favourites/locations";
 import { useIsLocationDisliked, useToggleUserDislikedLocation } from "@/api/dislikes/locations";
 import { useIsLocationBeen, useToggleUserBeenLocation } from "@/api/been/locations";
-import { useEditsLive } from "@/api/caps";
+import { useCaps, useEditsLive } from "@/api/caps";
 import formatOpeningDays from "@/helpers/formatOpeningDays";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -19,6 +19,7 @@ import EditWaiting from "../../../../../ui/EditWaiting";
 import Avatar from "../../../../../ui/Avatar";
 import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
+import { PlaceBean } from "../../../../../ui/CapPile";
 import { Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
 import { openNow } from "../../../../../ui/openNow";
 import { mapsUrl } from "../../../../../ui/mapsUrl";
@@ -50,6 +51,7 @@ export default function LocationPage() {
   // The parts further down ask for these themselves. Asked for here too, they come with the place instead of after it, and nothing jumps.
   const opening = useLocationOpeningHours(num);
   useNearbyLocationsByLocation(num, 5);
+  const beans = useCaps(userId ?? "");
   const { isFavourited, isLoading: favBusy } = useIsLocationFavourited(num);
   const { isDisliked, isLoading: disBusy } = useIsLocationDisliked(num);
   const { data: live } = useEditsLive();
@@ -81,7 +83,7 @@ export default function LocationPage() {
       toast(`${t("Couldn't copy. The password is")} ${location!.wifi}`);
     }
   };
-  const waiting = coming(asked, totalled, opening);
+  const waiting = coming(asked, totalled, opening, beans);
   // Visits, not drinks: four coffees in one afternoon is one visit.
   const mine = new Set(visits.filter((v: any) => v.visit?.user?.user_id === userId).map((v: any) => v.visit?.id)).size;
   const lat = Number(location?.latitude);
@@ -149,6 +151,7 @@ export default function LocationPage() {
 
           <div className="split split--place">
             <div className="stack">
+              {userId ? <PlaceBean num={num} userId={userId} /> : null}
               {totals?.visits || mine ? (
                 <Stats items={[
                   { icon: <Icon name="calendar-check" />, label: getString("location.total_visits"), value: totals?.visits ?? 0 },

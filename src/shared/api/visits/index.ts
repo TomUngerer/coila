@@ -97,6 +97,8 @@ function useInvalidateVisits() {
 		await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })
 		// A check-in makes the place "been".
 		await queryClient.invalidateQueries({ queryKey: ["been_locations"] })
+		// And roasts its bean.
+		await queryClient.invalidateQueries({ queryKey: ["caps"] })
 	}
 }
 

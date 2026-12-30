@@ -155,7 +155,7 @@ const steps = [
   ...screen("/me", "me", `@${USER}`),
   "# no coffee beans yet: how to earn them",
   "click .cap-pile",
-  "expect You earn one when a place or coffee",
+  "expect One for each café you go to.",
   "ss caps",
 
   "# a drink, and its edit form (opens prefilled)",
@@ -166,7 +166,7 @@ const steps = [
   "expect Having one now?",
   "expect milk foam",
   // Liked at that café, not everywhere.
-  "expect Where you've had it",
+  "expect Your regular",
   "click .taste [data-tone=red]",
   "sleep 800",
   assert(`document.querySelector(".taste [data-tone=red]")?.getAttribute("aria-pressed") === "true"`, "Liking a coffee at a café didn't stay"),

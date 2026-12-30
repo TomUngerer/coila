@@ -1,3 +1,4 @@
+import { sayBean } from "../../../../ui/beans";
 import { useCanEdit } from "../../../../ui/editing";
 import { useMe } from "@/api/me";
 import { useState } from "react";
@@ -69,7 +70,8 @@ export default function AddLocation() {
     // Same bar again: update tonight's visit; a new bar: a new visit.
     if (same) update.mutate({ ...fields, id: current.id }, { onSuccess: next, onError: fail });
     else insert.mutate({ ...fields, user_id: userId, ...(to === "/check-in/people" ? {} : { attendee_ids: company }) }, {
-      onSuccess: ({ id }) => {
+      onSuccess: ({ id, bean }) => {
+        sayBean(bean);
         // What "cancel" undoes (ui/Step.tsx), until the check-in is over.
         queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
         next();

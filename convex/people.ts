@@ -407,7 +407,7 @@ export const notifications = query({
       if (u) ids.set(name, u._id);
       if (u?.ninja) ninjas.add(name);
     }
-    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, actor_id: (n.actor && ids.get(n.actor)) ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, cap: n.cap ?? null, cap_for: n.capFor ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
+    return rows.filter((n) => n.deletedAt === undefined && !(n.kind === "nearby" && n.actor && ninjas.has(n.actor))).map((n) => ({ id: n._id, body: n.body, kind: n.kind ?? null, actor: n.actor ?? null, actor_id: (n.actor && ids.get(n.actor)) ?? null, place: n.place ?? null, place_id: n.placeNum ?? null, drink: n.drink ?? null, drink_id: n.drinkNum ?? null, reason: n.reason ?? null, cap: n.cap ?? null, metres: n.metres ?? null, created_at: iso(n._creationTime), read: n.readAt !== undefined, seen: n.seenAt !== undefined || n.readAt !== undefined }));
   },
 });
 

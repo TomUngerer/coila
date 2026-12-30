@@ -7,7 +7,7 @@ import { Link, router } from "../../../router";
 import { useCheers } from "@/api/friends";
 import { useJoin, useOutings } from "@/api/outings";
 import { opensAt } from "../../../../../convex/lib/opens";
-import { EDITOR_POINTS } from "../../../../../convex/lib/caps";
+import { EDITOR_CHANGES } from "../../../../../convex/lib/caps";
 import Button from "../../../ui/Button";
 import Cap from "../../../ui/Cap";
 import CoilaCap from "../../../ui/CoilaCap";
@@ -104,12 +104,12 @@ function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; chi
 
 function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_ok") return <>{t("Your change is live, thanks:")} <b>{n.place}</b></>;
-  if (n.kind === "cap") return <>{t("You earned a coffee bean. Thanks for adding:")} <b>{n.place}</b></>;
+  if (n.kind === "cap") return <>{t("Your bean is now gold. Thanks for adding:")} <b>{n.place}</b></>;
   if (n.kind === "editor") return <><b>{t("You've got the Coilà bean!")}</b> {t("Your corrections now go live straight away.")}</>;
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
-  if (n.kind === "editor_ask") return <>{who} {t("has %{p} points. Do they get the Coilà bean?", { p: EDITOR_POINTS })}</>;
+  if (n.kind === "editor_ask") return <>{who} {t("has %{n} approved changes. Do they get the Coilà bean?", { n: EDITOR_CHANGES })}</>;
   if (n.kind === "follow") return <>{who} {t("wants to add you as a mate.")}</>;
   if (n.kind === "buddies") return <>{who} {t("and you are now mates!")}</>;
   if (n.kind === "cheers") return <>{who} {t("says")} <span className="note-cheers">{t("Cheers!")}</span></>;

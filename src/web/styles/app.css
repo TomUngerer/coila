@@ -3558,13 +3558,13 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .icon-btn.hero-pill { position: relative; max-width: 180px; transition: padding 0.25s ease, gap 0.25s ease, max-width 0.25s ease, min-width 0.25s ease, margin 0.25s ease, opacity 0.2s ease, color 0.15s ease; }
 .icon-btn.hero-pill[data-gone] { min-width: 0; max-width: 0; margin-right: -8px; padding: 0; opacity: 0; overflow: hidden; }
 .icon-btn[data-pop]:is([data-tone="red"], [data-tone="tick"]) i { animation: heart-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-.hero-pill[data-pop][data-tone="tint"] i { animation: face-no 0.55s ease-in-out; }
+:is(.hero-pill, .taste .icon-btn)[data-pop][data-tone="tint"] i { animation: face-no 0.55s ease-in-out; }
 /* The heart's burst: eight dots thrown out of the button. */
-.hero-pill[data-pop][data-tone="red"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; pointer-events: none; color: var(--red); box-shadow: 0 -32px, 23px -23px var(--tint), 32px 0, 23px 23px var(--tint), 0 32px, -23px 23px var(--tint), -32px 0, -23px -23px var(--tint); opacity: 0; animation: heart-burst 0.6s 0.08s ease-out; }
+:is(.hero-pill, .taste .icon-btn)[data-pop][data-tone="red"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; pointer-events: none; color: var(--red); box-shadow: 0 -32px, 23px -23px var(--tint), 32px 0, 23px 23px var(--tint), 0 32px, -23px 23px var(--tint), -32px 0, -23px -23px var(--tint); opacity: 0; animation: heart-burst 0.6s 0.08s ease-out; }
 @keyframes heart-pop { 0% { transform: scale(0.4); } 45% { transform: scale(1.45); } 70% { transform: scale(0.9); } 100% { transform: none; } }
 @keyframes heart-burst { 0% { transform: scale(0.45); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
 @keyframes face-no { 0%, 100% { transform: none; } 18% { transform: translateX(-5px) rotate(-14deg); } 40% { transform: translateX(5px) rotate(14deg); } 62% { transform: translateX(-3px) rotate(-8deg); } 82% { transform: translateX(2px) rotate(5deg); } }
-@media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill { transition: none; } .icon-btn[data-pop] i, .hero-pill[data-pop]::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .icon-btn.hero-pill { transition: none; } .icon-btn[data-pop] i, .hero-pill[data-pop]::after, .taste .icon-btn[data-pop]::after { animation: none !important; } }
 /* A bar you like, or that's not for you, wherever it's listed: a small mark after its name, never cut off by a long one. */
 .marked { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .marked > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -3611,10 +3611,27 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .had-at.had-at .list--stack .item { min-height: 60px; padding: 0; gap: 0; background: none; }
 .had-at.had-at .list--stack .item-main { min-height: 60px; padding: 0; gap: 0; background: none; }
 .had-at.had-at .list--stack .item-media { width: 36px; padding-right: 10px; }
-.taste { display: inline-flex; gap: 2px; }
-.taste .icon-btn { color: var(--muted); opacity: 0.55; }
-.taste .icon-btn[aria-pressed="true"] { opacity: 1; color: var(--red); }
+/* Your regular at home, sitting in and to go: three round buttons, the one picked pressed in, and whose place it takes under it. */
+.regular .card-title { text-align: center; }
+.regular-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.regular-pick { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 4px 0 0; border: 0; background: none; color: var(--ink); font: 400 16px/1.2 var(--font); text-align: center; cursor: pointer; }
+.regular-pick b { margin-top: 9px; font-weight: 400; }
+.regular-pick small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.regular-round { --face: var(--key); --edge-c: #000000; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--face); box-shadow: 0 5px 0 var(--edge-c); color: #ffffff; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background-color 0.12s ease-out; }
+.regular-pick:active .regular-round, .regular-pick[aria-pressed="true"] .regular-round { transform: translateY(5px); box-shadow: 0 0 0 var(--edge-c); }
+.regular-pick[aria-pressed="true"] .regular-round { --face: var(--tint); color: #222222; }
+.regular-pick:focus-visible { outline: none; }
+.regular-pick:focus-visible .regular-round { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-color-scheme: dark) { .regular-round { --edge-c: #232529; } .regular-pick:not([aria-pressed="true"]) .regular-round { --face: #4a4d55; } }
+@media (prefers-reduced-motion: reduce) { .regular-round { transition: none; } }
+.taste { display: inline-flex; gap: 10px; padding-bottom: 4px; }
+/* Dark buttons, side by side: the one picked stays pressed in, its icon in colour. */
+.taste .icon-btn { --face: var(--key); --edge-c: #000000; position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: #ffffff; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.taste .icon-btn:is(:active, [aria-pressed="true"]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
+.taste .icon-btn[aria-pressed="true"] { --face: #1b1b1b; color: #ff6b7e; }
 .taste .icon-btn[aria-pressed="true"][data-tone="tint"] { color: var(--tint); }
+@media (prefers-color-scheme: dark) { .taste .icon-btn { --face: #4a4d55; --edge-c: #232529; } .taste .icon-btn[aria-pressed="true"] { --face: #0f1011; } }
+@media (prefers-reduced-motion: reduce) { .taste .icon-btn { transition: none; } }
 /* One tap for what you usually have. */
 .usuals { display: flex; justify-content: center; align-self: center; gap: 10px; width: 270px; max-width: 100%; }
 .step--list .step-body .usuals .big { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 8px; }
@@ -4215,7 +4232,7 @@ p.small .link { font-size: inherit; }
 .welcome-art .step-art { width: 190px; height: 190px; transform: none; }
 .welcome-demo { display: grid; place-items: center; }
 .welcome-takeaway { display: grid; place-items: center; width: 169px; height: 169px; border-radius: 50%; } /* as wide as the first one's */
-.welcome-takeaway svg { height: 118px; }
+.welcome-takeaway svg { height: 106px; }
 .welcome-text { font-size: 18px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--muted); }
 .welcome .menu:empty { display: none; }
 .welcome-dots { display: flex; }
@@ -4289,8 +4306,6 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 /* Bottle caps, for improving places and drinks: on their own, in a pile on a profile, and to pick when approving. */
 .cap { position: relative; display: inline-block; flex: none; }
 .cap img, .cap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cap text { fill: #ffffff; }
-.cap[data-colour="green"] text, .cap[data-colour="blonde"] text, .cap[data-colour="gold"] text { fill: #222222; }
 .cap-pile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; border: 0; color: var(--ink); font: 400 16px/1.25 var(--font); text-align: left; cursor: pointer; }
 .cap-room { flex: 1; min-width: 0; }
 .cap-row { display: flex; align-items: flex-start; }
@@ -4320,14 +4335,13 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .cap-start b { font: 400 18px/1.2 var(--font); }
 .cap-list { margin: 0; padding: 0; list-style: none; }
 .cap-list { display: flex; justify-content: space-between; margin: 18px 0; }
-.cap-list li { display: grid; justify-items: center; gap: 6px; font: 400 18px/1 var(--font); }
-.cap-list li[data-none] { opacity: .4; }
-.cap-pick { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 16px; }
-.cap-pick button { padding: 6px 2px; border: 0; background: none; opacity: .4; cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease; }
-.cap-pick button[aria-pressed="true"] { opacity: 1; transform: scale(1.18); }
-.cap-pick button:disabled { opacity: .15; cursor: default; }
-.cap-pick p { flex-basis: 100%; margin: 6px 0 0; }
-@media (prefers-reduced-motion: reduce) { .cap-pick button { transition: none; } }
+.cap-list li { display: grid; justify-items: center; align-content: start; gap: 6px; flex: 1 1 0; text-align: center; font: 400 14px/1.15 var(--font); }
+.cap-gold { margin: 0; text-align: center; }
+/* Every café someone has a bean for. */
+.cap-cafes { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.cap-cafes button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--hairline); background: none; color: var(--ink); font: 400 16px/1.25 var(--font); text-align: left; cursor: pointer; }
+.cap-cafes button[data-down] { opacity: 0.6; }
+.place-bean { display: flex; align-items: center; gap: 14px; margin: 0; font-family: var(--font); }
 .review-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
 .review-acts .btn { min-width: 0; padding-inline: 6px; }
 .review { scroll-margin-top: 90px; }

@@ -1,4 +1,3 @@
-import type { CapColour } from "../../../../convex/lib/caps"
 import useStrings from "@/constants/strings"
 import { api, m, mNow, q } from "@/lib/convex"
 import { useAuth } from "@/providers/AuthProvider"
@@ -8,9 +7,6 @@ export type EditKind = "place" | "drink"
 type Hours = { days: number[]; open_time: string; close_time: string }[]
 export type EditValue = null | string | number | number[] | Hours
 export type ToReview = {
-	/** The bottle cap suggested for it, and the one they already have for the same thing that day. */
-	cap: CapColour | null
-	had: CapColour | null
 	id: string
 	/** The version read: approving sends it back. */
 	at: number
@@ -73,9 +69,9 @@ export const useToReview = () => {
 export const useReview = () => {
 	const refresh = useRefresh()
 	return useMutation({
-		async mutationFn(x: { id: string; act: "approve"; at: number; cap: CapColour | null } | { id: string; act: "refuse"; reason?: string } | { id: string; act: "remove" }) {
+		async mutationFn(x: { id: string; act: "approve"; at: number } | { id: string; act: "refuse"; reason?: string } | { id: string; act: "remove" }) {
 			const id = x.id as any
-			if (x.act === "approve") await m(api.edits.approve, { id, at: x.at, cap: x.cap })
+			if (x.act === "approve") await m(api.edits.approve, { id, at: x.at })
 			else if (x.act === "refuse") await m(api.edits.refuse, { id, reason: x.reason })
 			else await m(api.edits.removeAdded, { id })
 		},
@@ -84,11 +80,11 @@ export const useReview = () => {
 	})
 }
 
-/** Admins: who has the points for the Coilà cap (`asked`), and who has it. */
+/** Admins: who has enough approved changes for the Coilà bean (`asked`), and who has it. */
 export const useEditors = (on = true) =>
 	useQuery({ queryKey: ["edits", "editors"], queryFn: () => q(api.edits.editors, {}), enabled: on })
 
-/** Admins: give someone the Coilà cap, or not. */
+/** Admins: give someone the Coilà bean, or not. */
 export const useSetEditor = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
