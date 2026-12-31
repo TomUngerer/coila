@@ -134,13 +134,13 @@ export const reportPosition = mutation({
 
 /**
  * Like Tom on MySpace: the founder asks everyone who signs up to be buddies. Theirs to accept: buddies see where
- * you are.
+ * you are. Only while that account is an admin: whoever else held the username would get everyone.
  */
 const FOUNDER = "tom";
 async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: string) {
   if (username === FOUNDER) return;
   const founder = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", FOUNDER)).first();
-  if (!founder) return;
+  if (!founder?.isAdmin) return;
   const has = await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", founder._id).eq("friendId", id)).first();
   if (!has) await ctx.db.insert("friends", { userId: founder._id, friendId: id });
   await notify(ctx, { userId: id, body: `@${FOUNDER} wants to buddy up with you.`, kind: "follow", actor: FOUNDER });
@@ -149,13 +149,25 @@ async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: stri
 /**
  * Staff changes to an account, from the CLI only: admin on/off (edit drinks, places,
  * featured crawls), their edits stopped or not (noEdits), a new username, a new name.
- * `npx convex run people:setAccount '{"username":"…","isAdmin":true,"newUsername":"…","f_name":"…","l_name":"…"}'`
+ * Found by `email`, the one they confirmed, or by `username`. Making an admin takes the email: a username can change
+ * hands, and the email on the profile itself (users.email) is never checked.
+ * `npx convex run people:setAccount '{"email":"…","isAdmin":true,"newUsername":"…","f_name":"…","l_name":"…"}'`
  */
 export const setAccount = internalMutation({
-  args: { username: v.string(), isAdmin: v.optional(v.boolean()), noEdits: v.optional(v.boolean()), newUsername: v.optional(v.string()), f_name: v.optional(v.string()), l_name: v.optional(v.string()) },
+  args: { email: v.optional(v.string()), username: v.optional(v.string()), isAdmin: v.optional(v.boolean()), noEdits: v.optional(v.boolean()), newUsername: v.optional(v.string()), f_name: v.optional(v.string()), l_name: v.optional(v.string()) },
   handler: async (ctx, a) => {
-    const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", a.username.trim().toLowerCase())).first();
-    if (!u) throw new ConvexError({ code: "NOT_FOUND", message: `No user @${a.username}.` });
+    if ((a.email === undefined) === (a.username === undefined)) throw new ConvexError({ code: "WHO", message: "Give an email or a username, not both." });
+    if (a.isAdmin && a.email === undefined) throw new ConvexError({ code: "ADMIN_BY_EMAIL", message: "Making an admin takes their confirmed email." });
+    let u: Doc<"users"> | null = null;
+    if (a.email !== undefined) {
+      const found = await ctx.runMutation(components.authEmail.verifiedEmails.lookupEmail, { email: a.email.trim() });
+      if (!found.success && found.userError.error === "RATE_LIMITED") throw new ConvexError({ code: "RATE_LIMITED", message: "Too many tries. Wait a little." });
+      const id = found.success ? ctx.db.normalizeId("users", found.userId) : null;
+      u = id && (await ctx.db.get("users", id));
+    } else {
+      u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", a.username!.trim().toLowerCase())).first();
+    }
+    if (!u) throw new ConvexError({ code: "NOT_FOUND", message: a.email !== undefined ? "No account has confirmed that email." : `No user @${a.username}.` });
     const patch: Partial<Doc<"users">> = {};
     if (a.isAdmin !== undefined) patch.isAdmin = a.isAdmin;
     if (a.noEdits !== undefined) patch.noEdits = a.noEdits || undefined;
