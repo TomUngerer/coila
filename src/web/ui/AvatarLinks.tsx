@@ -1,10 +1,10 @@
-import { useUserList } from "@/api/users";
+import { useNamed } from "@/api/users";
 import { Link } from "../router";
 import Avatar from "./Avatar";
 
 /** Everyone's avatar, each opening their profile. A plain circle until we know their username. */
 export default function AvatarLinks({ userIds, size = 40 }: { userIds: string[]; size?: number }) {
-  const { data: users } = useUserList();
+  const { data: users } = useNamed(userIds);
   return (
     <div className="avatar-links">
       {userIds.map((id) => {

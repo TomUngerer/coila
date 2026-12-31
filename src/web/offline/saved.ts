@@ -12,8 +12,8 @@ const SESSION_KEY = "coila-session";
 const PREFIX = "coila-saved:";
 const MAX_AGE = 30 * 86_400_000;
 
-/** Never saved: form state, everyone's emails and usernames, and where buddies are right now. */
-const SKIP = new Set(["selected", "draft", "all-emails", "all-usernames", "friends_out", "last_person_by_place", "geolocalisation"]);
+/** Never saved: form state, everyone's emails and usernames, who you looked up, and where buddies are right now. */
+const SKIP = new Set(["selected", "draft", "all-emails", "all-usernames", "people-found", "friends_out", "last_person_by_place", "geolocalisation"]);
 
 export type SavedSession = { userId: string; username: string | null };
 type Copy = { k: readonly unknown[]; at: number; v: unknown };

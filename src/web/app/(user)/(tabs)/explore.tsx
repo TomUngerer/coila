@@ -5,7 +5,7 @@ import { useDrinkAttributes, usePlaceAttributes } from "@/api/attributes/attribu
 import { coffeeWords } from "@/helpers/coffeeWords";
 import { useLocationList } from "@/api/locations";
 import { NOT_PLACES } from "@/constants/Data";
-import { useUserList } from "@/api/users";
+import { useFindPeople, useNamed } from "@/api/users";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
@@ -15,6 +15,7 @@ import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { SkMap } from "../../../ui/Skeleton";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import BigButton from "../../../ui/BigButton";
+import { ButtonLink } from "../../../ui/Button";
 import PressButton from "../../../ui/PressButton";
 import { useComputer } from "../../../ui/computer";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
@@ -32,8 +33,6 @@ import ExploreMap, { PlaceChips } from "../../../ui/ExploreMap";
 import { useCanEdit } from "../../../ui/editing";
 import { useCoordinates } from "@/api/geolocalisation/coords";
 import { useBuddies } from "@/api/friends";
-import { CountUp } from "../../../ui/motion";
-import { haptic } from "../../../ui/haptics";
 
 /** Straight-line metres between two points. */
 function metres(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -137,7 +136,7 @@ const names = (all: { id: number; name: string }[], ids: number[]) => all.filter
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, kind, list: listKey }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, kind, list: listKey, browse }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
@@ -148,6 +147,8 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   kind?: (x: any) => string;
   /** Names what is listed (its filters too), for how far it had been scrolled. */
   list: string;
+  /** What shows before searching, when that isn't all of them. */
+  browse?: any[];
 }) {
   const canEdit = useCanEdit();
   const { getString } = useStrings();
@@ -162,7 +163,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const found = list.filter((x) => matches(x, q));
     return order ? order(found, q) : found;
   }, [list, query]);
-  const rest = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
+  const rest = (rank ? rank(browse ?? list) : browse ?? list).filter((x) => !recentIds.has(String(x[idKey])));
   const kinds = kind ? [...new Set(rest.map(kind))] : [];
   const others = kind ? kinds.flatMap((k) => rest.filter((x) => kind(x) === k)) : rest;
   const searching = !!query.trim();
@@ -181,7 +182,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   return (
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
-      {kind && others.length ? <>{kinds.map((k) => { const some = others.slice(0, n).filter((x) => kind(x) === k); return some.length ? <Section key={k} title={k}>{grid(some)}</Section> : null; })}{tail}</> : others.length ? <Section title={suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : <Empty title={t("Nothing here yet")} />}
+      {kind && others.length ? <>{kinds.map((k) => { const some = others.slice(0, n).filter((x) => kind(x) === k); return some.length ? <Section key={k} title={k}>{grid(some)}</Section> : null; })}{tail}</> : others.length ? <Section title={suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : browse && recentNow.length ? null : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
@@ -320,35 +321,23 @@ function Locations(p: PaneProps) {
 function Users(p: PaneProps) {
   const { getString } = useStrings();
   const { userId } = useAuth();
-  const { data, isPending, error } = useUserList();
-  // Everyone, your buddies, or the others (someone you've only asked isn't one yet). In the address, for the way back.
-  const { buddies, isPending: buddiesPending } = useBuddies(userId);
-  const { people } = useLocalSearchParams<{ people?: string }>();
-  const show = people === "buddies" || people === "others" ? people : "all";
-  const mates = useMemo(() => new Set(buddies.map((b) => String(b.user_id))), [buddies]);
-  const isMate = (u: any) => mates.has(String(u.user_id));
-  const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
-  const n = others.filter(isMate).length;
-  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Friends"), n], ["others", t("Not friends yet"), others.length - n]];
+  // Your friends. Anyone else only comes up when you look for them by name: nobody browses the members (people.ts, findPeople).
+  const { buddies, isPending, error: listError } = useBuddies(userId);
+  const { found, looking, error: findError } = useFindPeople(p.query);
+  const recentIds = p.recent.map((u: any) => String(u.user_id));
+  const { data: recent, isLoading: recentLoading } = useNamed(recentIds);
   const searching = !!p.query.trim();
-  const listed = searching || show === "all" ? others : others.filter((u: any) => isMate(u) === (show === "buddies"));
-  // Your friends first.
-  const rank = (list: any[]) => [...list].sort((a, b) => Number(isMate(b)) - Number(isMate(a)));
+  const yours = useMemo(() => buddies.map((b) => b.user), [buddies]);
+  const all = useMemo(() => [...new Map([...yours, ...(searching ? found : recent ?? [])].filter((u) => u.user_id !== userId).map((u) => [u.user_id, u])).values()], [yours, found, recent, searching, userId]);
+  const is = (u: any, q: string) => [u.username, `${u.f_name}${u.l_name}`, u.l_name].some((s) => normalizeString(s ?? "").includes(q.replace(/^@/, "")));
+  const none = searching && !all.some((u) => is(u, normalizeString(p.query)));
+  const loading = isPending || (searching ? looking && none : recentLoading);
+  const error = listError ?? (none ? findError : null);
+  if (!searching && !loading && !error && !yours.length && !p.recent.length) return <Empty title={t("Know someone here?")} action={<ButtonLink href="/invite" variant="light">{t("Invite friends")}</ButtonLink>}>{t("Search their name or username to add them.")}</Empty>;
   return (
-    <>
-    {!searching && !isPending && !buddiesPending && (n || show !== "all") ? (
-      <div className="map-chips map-chips--static" role="group" aria-label={t("Filter people")}>
-        {chips.map(([k, label, count]) => (
-          <button key={k} type="button" className="map-chip" aria-pressed={show === k} disabled={!count && show !== k} onClick={() => { haptic("tick"); router.replace({ pathname: "/explore", params: k === "all" ? { tab: ADDRESS.users } : { tab: ADDRESS.users, people: k } }); }}>
-            {label}<span className="map-chip-n"><CountUp value={count} ms={350} /></span>
-          </button>
-        ))}
-      </div>
-    ) : null}
-    <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
-      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your friends") : show === "others" ? t("Not friends yet") : t("Everyone")}
-      matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
+    <Pane {...p} all={all} browse={yours} isPending={loading} error={error} idKey="user_id" list="people"
+      recentTitle={getString("explore.recent_users")} suggestedTitle={t("Your friends")}
+      matches={is}
       row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
-    </>
   );
 }

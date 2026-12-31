@@ -111,7 +111,7 @@ export function DrinkPicker({ onPick, inStep }: InStep & { onPick: (d: { id: any
   );
 }
 
-/** People: who's picked, then your buddies, then others. `children` sits under who's picked (the step's groups). */
+/** People: who's picked, then your buddies; anyone else by name. `children` sits under who's picked (the step's groups). */
 export function UserPicker({ search: s, inStep, children }: InStep & { search: ReturnType<typeof useUserSearch>; children?: ReactNode }) {
   const { getString } = useStrings();
   const list = (title: string, people: any[]) => people.length ? (
@@ -138,7 +138,7 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
       ) : null}
       {s.query.trim() ? null : children}
       {s.error ? <ErrorNotice error={s.error} /> : s.isLoading ? <SkeletonList /> : s.query.trim() ? (
-        (s.searchResults.length ? <>{list(getString("search.search_results"), s.searchResults)}{s.searchResults.some((u: any) => !u.isFriends) ? <p className="step-note">{t("Someone who isn't your friend is told you added them, and can see that visit.")}</p> : null}</> : null) ?? <Empty title={getString("search.no_results")} />
+        (s.searchResults.length ? <>{list(getString("search.search_results"), s.searchResults)}{s.searchResults.some((u: any) => !u.isFriends) ? <p className="step-note">{t("Someone who isn't your friend is told you added them, and can see that visit.")}</p> : null}</> : null) ?? (s.looking ? <SkeletonList rows={2} /> : <Empty title={getString("search.no_results")} />)
       ) : s.buddies.length ? list(t("Your friends"), s.buddies) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Your friends show up here. Someone else is with you? Search for their name.")}</Empty>}
     </>
   );

@@ -146,6 +146,10 @@ const steps = [
   "click People",
   "check",
   "ss explore-users",
+  // Nobody browses the members: only your friends are listed, anyone else comes up by name.
+  assert(`!document.querySelector(".explore .item-main")`, "Explore lists people a new account doesn't know"),
+  "fill Search people = er",
+  "sleep 600",
   "click .explore .item-main",
   assert(`location.pathname.startsWith("/@")`, "A person didn't open at /@username"),
   "check",

@@ -21,4 +21,13 @@ export function useListedDrink(num: number) {
   const { language } = useStrings();
   return useListed([["drinks", language]], (d) => Number(d.id) === num);
 }
-export const useListedUser = (username?: string) => useListed([["users"]], (u) => u.username === username?.toLowerCase());
+/** From a search, your mates, or the names under a visit: rows are people, or hold one. */
+export function useListedUser(username?: string): any {
+  const client = useQueryClient();
+  for (const key of ["people-found", "people-named", "friends", "followers"]) {
+    for (const [, list] of client.getQueriesData({ queryKey: [key] })) {
+      const row = Array.isArray(list) ? list.find((x: any) => (x.user ?? x).username === username?.toLowerCase()) : undefined;
+      if (row) return row.user ?? row;
+    }
+  }
+}

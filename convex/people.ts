@@ -204,6 +204,8 @@ export const avatar = query({
   },
 });
 
+const person = (u: Doc<"users">) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username ?? "", editor: hasCoilaCap(u) });
+
 export const user = query({
   args: { username: v.union(v.string(), v.null()), code: v.optional(v.string()) },
   handler: async (ctx, args) => {
@@ -217,14 +219,55 @@ export const user = query({
   },
 });
 
+/** Lowercase, no accents, no spaces: "Léa Martin" is found by "leam". As normalizeString in the app. */
+const plain = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
+const FOUND = 20;
+
+/**
+ * Looking someone up by name or username, two letters at least. Nobody gets the whole list of members: only the closest
+ * matches, whose name or username starts with it first.
+ */
+export const findPeople = query({
+  args: { text: v.string() },
+  handler: async (ctx, args) => {
+    const self = await getMember(ctx);
+    const text = plain(args.text.slice(0, 60)).replace(/^@/, "");
+    if (!self || text.length < 2) return [];
+    const found: { u: Doc<"users">; first: boolean }[] = [];
+    for (const u of await ctx.db.query("users").take(5000)) {
+      if (u.username === undefined || u._id === self._id) continue;
+      const names = [u.username, `${u.firstName ?? ""}${u.lastName ?? ""}`, u.lastName ?? ""].map(plain);
+      if (names.some((n) => n.includes(text))) found.push({ u, first: names.some((n) => n.startsWith(text)) });
+    }
+    return found
+      .sort((a, b) => Number(b.first) - Number(a.first) || a.u.username!.localeCompare(b.u.username!))
+      .slice(0, FOUND)
+      .map(({ u }) => person(u));
+  },
+});
+
+/** The names of people a screen already shows: who was on a visit, who's picked, who you opened lately. */
+export const named = query({
+  args: { ids: v.array(v.id("users")) },
+  handler: async (ctx, args) => {
+    if (!(await getMember(ctx))) return [];
+    const rows = await Promise.all([...new Set(args.ids)].slice(0, 100).map((id) => ctx.db.get("users", id)));
+    return rows.filter((u) => u?.username !== undefined).map((u) => person(u!));
+  },
+});
+
+/** Only for a phone still on a version from before findPeople, which asks for every member: it gets you and your buddies. */
 export const userList = query({
   args: {},
   handler: async (ctx) => {
-    if (!(await getMember(ctx))) return [];
-    const rows = await ctx.db.query("users").take(2000);
-    return rows
-      .filter((u) => u.username !== undefined)
-      .map((u) => ({ user_id: u._id, f_name: u.firstName ?? "", l_name: u.lastName ?? "", username: u.username!, editor: hasCoilaCap(u) }));
+    const self = await getMember(ctx);
+    if (!self) return [];
+    const out = [person(self)];
+    for (const r of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", self._id)).take(1000)) {
+      const u = (await areBuddies(ctx, self._id, r.friendId)) ? await ctx.db.get("users", r.friendId) : null;
+      if (u?.username !== undefined) out.push(person(u));
+    }
+    return out;
   },
 });
 
@@ -474,12 +517,9 @@ export const markNotificationsRead = mutation({
   },
 });
 
-/** For copies of the app from before 28/12/2026. */
+/** Copies of the app from before 28/12/2026 ask for every username. They no longer get them: saving a taken one is refused anyway (updateMe). */
 export const allUsernames = query({
   args: {},
-  handler: async (ctx) => {
-    if (!(await getMember(ctx))) return [];
-    const rows = await ctx.db.query("users").take(5000);
-    return rows.flatMap((u) => (u.username ? [u.username] : []));
-  },
+  returns: v.array(v.string()),
+  handler: async () => [],
 });

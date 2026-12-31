@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react"
-import { useUserList } from "@/api/users"
+import { useFindPeople, useNamed } from "@/api/users"
+import { normalizeString } from "@/helpers/normalizeString"
 import { useBuddies } from "@/api/friends"
 import { useSelectedUsersQuery } from "../selected"
 
@@ -8,7 +9,6 @@ interface User {
 	f_name: string
 	l_name: string
 	username: string
-	isFriends: boolean
 }
 
 /** `initial`: who starts picked, instead of what another screen left selected. */
@@ -18,20 +18,9 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 	const [selectedUserIds, setSelectedUserIds] = useState<string[]>(initial ?? data ?? [])
 	const [query, setQuery] = useState("")
 
-	const {
-		data: allUsers,
-		isError: allUsersIsError,
-		isPending: allUsersIsPending,
-		error: allUsersError,
-	} = useUserList()
-
-	const { buddies: friendsData, error: friendsError, isPending: friendsIsPending } = useBuddies(userId)
-
-	const isLoading = allUsersIsPending || friendsIsPending
-
-	const error = allUsersIsError
-		? allUsersError
-		: friendsError ?? undefined
+	const { buddies: friendsData, error, isPending: isLoading } = useBuddies(userId)
+	const { found, looking } = useFindPeople(query)
+	const { data: named } = useNamed(selectedUserIds)
 
 	const handleAddUserId = (id: string) => {
 		setSelectedUserIds((prev) => [...prev, id])
@@ -42,24 +31,20 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 	}
 
 	const { searchResults, buddies, selectedUsers } = useMemo(() => {
-		if (isLoading || error) return { searchResults: [], buddies: [], selectedUsers: [] }
-
-		const buddyIds = new Set(friendsData.map((u) => u.user_id))
-		const free: User[] = (allUsers ?? [])
-			.filter((u) => u.user_id !== userId && !selectedUserIds.includes(u.user_id))
-			.map((u) => ({ user_id: u.user_id, f_name: u.f_name, l_name: u.l_name, username: u.username, isFriends: buddyIds.has(u.user_id) }))
-		// Only your friends are offered; anyone else is found by name.
-		const mates = free.filter((u) => u.isFriends)
-		const others = free.filter((u) => !u.isFriends)
-
-		const wanted = query.trim().toLowerCase()
-		const found = (u: User) => [u.f_name, u.l_name, u.username].some((x) => (x ?? "").toLowerCase().includes(wanted))
+		const mates: User[] = friendsData.map((p) => p.user)
+		const buddyIds = new Set(mates.map((u) => u.user_id))
+		const free = (u: User) => u.user_id !== userId && !selectedUserIds.includes(u.user_id)
+		const wanted = normalizeString(query).replace(/^@/, "")
+		const matches = (u: User) => [u.username, u.f_name + u.l_name, u.l_name].some((x) => normalizeString(x).includes(wanted))
+		// As they were picked: someone just tapped is named at once, from the list they were in.
+		const known = new Map([...(named ?? []), ...found, ...mates].map((u) => [u.user_id, u as User]))
 		return {
-			searchResults: wanted ? [...mates.filter(found), ...others.filter(found)].slice(0, 10) : [],
-			buddies: mates,
-			selectedUsers: (allUsers ?? []).filter((u) => selectedUserIds.includes(u.user_id)),
+			// Your friends first. Anyone else only comes up by name.
+			searchResults: wanted ? [...mates, ...found.filter((u) => !buddyIds.has(u.user_id))].filter((u) => free(u) && matches(u)).slice(0, 10).map((u) => ({ ...u, isFriends: buddyIds.has(u.user_id) })) : [],
+			buddies: mates.filter(free),
+			selectedUsers: selectedUserIds.map((id) => known.get(id)).filter((u): u is User => !!u),
 		}
-	}, [allUsers, friendsData, isLoading, error, query, selectedUserIds, userId])
+	}, [friendsData, found, named, query, selectedUserIds, userId])
 
 	return {
 		query,
@@ -72,6 +57,7 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 		buddies,
 		selectedUsers,
 		isLoading,
+		looking,
 		error,
 	}
 }
