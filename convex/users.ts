@@ -20,7 +20,8 @@ export const createUser = internalMutation({
 
 /**
  * The first time a Google account signs in. If its address is already confirmed on a Coilà account, that's whose it is;
- * otherwise an empty profile, with the name to start from.
+ * otherwise an empty profile, with the name to start from. Its email is kept only if Google has checked it: setAccount
+ * (people.ts) trusts it to make an admin.
  */
 export const createGoogleUser = internalMutation({
   args: { method: v.object({ name: v.literal("google"), profile: vGoogleProfile }) },
@@ -39,6 +40,6 @@ export const createGoogleUser = internalMutation({
       if (found.userError.error === "RATE_LIMITED") throw new ConvexError({ code: "RATE_LIMITED", message: "Too many tries. Wait a little." });
     }
     const [firstName, ...rest] = (name ?? "").trim().split(/\s+/);
-    return await ctx.db.insert("users", { googleOnly: true, ...(email ? { email } : {}), ...(firstName ? { firstName } : {}), ...(rest.length ? { lastName: rest.join(" ") } : {}) });
+    return await ctx.db.insert("users", { googleOnly: true, ...(email && emailVerified ? { email: email.trim().toLowerCase() } : {}), ...(firstName ? { firstName } : {}), ...(rest.length ? { lastName: rest.join(" ") } : {}) });
   },
 });

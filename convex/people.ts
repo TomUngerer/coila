@@ -103,7 +103,7 @@ export const updateMe = mutation({
     }
     if (a.ninja !== undefined) patch.ninja = a.ninja;
     if (a.welcome !== undefined) patch.welcome = a.welcome || undefined;
-    if (a.email !== undefined && u.email === undefined) patch.email = a.email.trim().toLowerCase();
+    if (a.email !== undefined && u.email === undefined && !u.googleOnly) patch.email = a.email.trim().toLowerCase();
     if (a.image !== undefined) {
       if (u.imageId && u.imageId !== a.image) await ctx.storage.delete(u.imageId);
       patch.imageId = a.image ?? undefined;
@@ -150,7 +150,7 @@ async function hailFromFounder(ctx: MutationCtx, id: Id<"users">, username: stri
  * Staff changes to an account, from the CLI only: admin on/off (edit drinks, places,
  * featured crawls), their edits stopped or not (noEdits), a new username, a new name.
  * Found by `email`, the one they confirmed, or by `username`. Making an admin takes the email: a username can change
- * hands, and the email on the profile itself (users.email) is never checked.
+ * hands, and the email on the profile itself (users.email) is only checked for someone who came with Google.
  * `npx convex run people:setAccount '{"email":"…","isAdmin":true,"newUsername":"…","f_name":"…","l_name":"…"}'`
  */
 export const setAccount = internalMutation({
@@ -164,6 +164,12 @@ export const setAccount = internalMutation({
       if (!found.success && found.userError.error === "RATE_LIMITED") throw new ConvexError({ code: "RATE_LIMITED", message: "Too many tries. Wait a little." });
       const id = found.success ? ctx.db.normalizeId("users", found.userId) : null;
       u = id && (await ctx.db.get("users", id));
+      // Came with Google: the address Google checked, which the app can't write (updateMe).
+      if (!u) {
+        for (const email of new Set([a.email.trim(), a.email.trim().toLowerCase()])) {
+          u ??= await ctx.db.query("users").withIndex("by_email", (q) => q.eq("email", email)).filter((q) => q.eq(q.field("googleOnly"), true)).first();
+        }
+      }
     } else {
       u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", a.username!.trim().toLowerCase())).first();
     }
