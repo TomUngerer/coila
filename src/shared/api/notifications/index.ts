@@ -6,7 +6,7 @@ import { useAuth } from "@/providers/AuthProvider"
 export type Notification = {
 	id: string
 	body: string
-	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | "cap" | "editor" | "editor_ask" | "live_edit" | "live_add" | "cheers" | "cheers_back" | null
+	kind: "follow" | "buddies" | "with" | "nearby" | "review" | "join" | "invite" | "edit_ok" | "edit_no" | "cap" | "invited" | "gold" | "editor" | "editor_ask" | "live_edit" | "live_add" | "cheers" | "cheers_back" | null
 	actor: string | null
 	/** "cheers", "cheers_back": who, to answer them. */
 	actor_id?: string | null

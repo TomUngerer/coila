@@ -10,7 +10,6 @@ export const visitsOf = (n: number) => t(n === 1 ? "%{n} visit" : "%{n} visits",
 
 /** What it takes to roast it some more: "2 more visits: medium roast". */
 export function beanNext({ colour, visits }: { colour: CapColour; visits: number }) {
-  if (colour === "gold") return t("Thanks for improving its page");
   const next = nextRoast(visits);
   return next ? t(next.more === 1 ? "%{n} more visit: %{roast}" : "%{n} more visits: %{roast}", { n: next.more, roast: beanName(next.colour).toLowerCase() }) : t("You're a regular");
 }

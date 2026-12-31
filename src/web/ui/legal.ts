@@ -6,7 +6,7 @@
 export type Section = { title: string; body: (string | string[])[] };
 type Both = { en: Section[]; fr: Section[] };
 
-export const UPDATED = { en: "30 December 2026", fr: "30 décembre 2026" };
+export const UPDATED = { en: "31 December 2026", fr: "31 décembre 2026" };
 export const CONTACT = "hello@coila.app";
 
 export const PRIVACY: Both = {
@@ -32,7 +32,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, friends, Coilà bean and how many golden coffee beans you have, and the places you like or don't like.",
+        "Anyone with an account: your username, name, photo, friends, Coilà bean and golden coffee bean if you have them, and the places you like or don't like.",
         "Your friends, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank, and the coffees you liked there. Friends nearby can be told when you log a coffee.",
         "Coilà's admins: the places and coffees you add or correct, with your username, so they can check them.",
         "Only you: private visits, your email address, date of birth and gender.",
@@ -101,7 +101,7 @@ export const PRIVACY: Both = {
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes amis, ton grain Coilà, combien de grains de café dorés tu as, et les lieux que tu aimes ou n'aimes pas.",
+        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes amis, ton grain Coilà et ton grain doré si tu les as, et les lieux que tu aimes ou n'aimes pas.",
         "Tes amis, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les amis à proximité peuvent être prévenus quand tu ajoutes un café.",
         "Les admins de Coilà : les lieux et cafés que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, ton adresse e-mail, ta date de naissance et ton genre.",
@@ -173,7 +173,7 @@ export const TERMS: Both = {
     { title: "What you add", body: [
       "Your photo and everything you log stay yours. You let Coilà store them and show them as the privacy policy says, for as long as you have an account.",
       "Places, coffees and corrections you add are for everyone. Coilà can keep, change or remove them, even after you leave. Only add what's true and what you have the right to share.",
-      "You get a coffee bean for each café you go to, and a golden one when a place you added or corrected is approved. They're for fun: they have no money value. After 10 approved changes, Coilà can give you the Coilà bean: most of your corrections then show straight away, without waiting for an admin. Coilà decides who gets it and can take it back.",
+      "You get a coffee bean for each café you go to, and a golden one once 5 people who joined with your invite are your friends: for that, Coilà keeps who invited whom. They're for fun: they have no money value. After 10 approved changes, Coilà can give you the Coilà bean: most of your corrections then show straight away, without waiting for an admin. Coilà decides who gets it and can take it back.",
       "If what you add is wrong or made up, Coilà can stop you adding and correcting places and coffees. The rest of the app keeps working.",
     ] },
     { title: "Cafés and coffees", body: [
@@ -211,7 +211,7 @@ export const TERMS: Both = {
     { title: "Ce que tu ajoutes", body: [
       "Ta photo et tout ce que tu ajoutes restent à toi. Tu permets à Coilà de les garder et de les montrer comme le dit la politique de confidentialité, tant que tu as un compte.",
       "Les lieux, cafés et corrections que tu ajoutes sont pour tout le monde. Coilà peut les garder, les modifier ou les retirer, même après ton départ. N'ajoute que ce qui est vrai et que tu as le droit de partager.",
-      "Tu as un grain de café pour chaque café où tu vas, et un doré quand un lieu que tu as ajouté ou corrigé est approuvé. C'est pour s'amuser : ils n'ont aucune valeur en argent. Après 10 modifications approuvées, Coilà peut te donner le grain Coilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Coilà décide qui le reçoit et peut le reprendre.",
+      "Tu as un grain de café pour chaque café où tu vas, et un doré quand 5 personnes inscrites grâce à ton invitation font partie de tes amis : pour ça, Coilà garde qui a invité qui. C'est pour s'amuser : ils n'ont aucune valeur en argent. Après 10 modifications approuvées, Coilà peut te donner le grain Coilà : la plupart de tes corrections s'affichent alors tout de suite, sans attendre un admin. Coilà décide qui le reçoit et peut le reprendre.",
       "Si ce que tu ajoutes est faux ou inventé, Coilà peut t'empêcher d'ajouter et de corriger des lieux et des cafés. Le reste de l'appli continue de marcher.",
     ] },
     { title: "Les lieux et les cafés", body: [

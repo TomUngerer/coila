@@ -229,6 +229,7 @@ export const removeTestUsers = internalMutation({
         await del("visits", visit._id);
       }
       for (const crawl of await ctx.db.query("crawls").withIndex("by_creator", (q) => q.eq("creatorId", u._id)).take(1000)) await ctx.db.patch("crawls", crawl._id, { creatorId: undefined });
+      for (const row of await ctx.db.query("users").withIndex("by_invited_by", (q) => q.eq("invitedBy", u._id)).take(1000)) await ctx.db.patch("users", row._id, { invitedBy: undefined });
       if (u.imageId) await ctx.storage.delete(u.imageId);
     }
     // Other people's rows that list them.
@@ -374,8 +375,28 @@ export const fakeInvite = internalMutation({
 });
 
 /**
+ * For trying the golden bean: `n` of their made-up friends (seed:fakeUsers first) count as having joined from their invite.
+ * Dev backends only.
+ *   npx convex run seed:fakeGuests '{"of":"…","n":4}'
+ */
+export const fakeGuests = internalMutation({
+  args: { of: v.string(), n: v.number() },
+  handler: async (ctx, { of, n }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Made-up guests are for dev backends only.");
+    const me = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", of)).first();
+    if (!me) throw new Error(`No user @${of}.`);
+    let done = 0;
+    for (const f of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id)).take(200)) {
+      const u = await ctx.db.get("users", f.friendId);
+      if (done < n && u && FAKE_USERS.some((x) => x.username === u.username)) { await ctx.db.patch("users", u._id, { invitedBy: me._id }); done++; }
+    }
+    return `${done} friends of @${of} joined from their invite.`;
+  },
+});
+
+/**
  * For trying the review screen, beans and notifications: suggestions from the made-up people (seed:fakeUsers first), and
- * for `to`, notifications and a few gold beans. Dev backends only. What they add is named "Test …": seed:removeTestData clears
+ * for `to`, notifications, the golden bean among them. Dev backends only. What they add is named "Test …": seed:removeTestData clears
  * it. `remove` takes back the rest, except what was approved, which has changed the places for good.
  *   npx convex run seed:fakeReview '{"to":"…"}'
  */
@@ -419,11 +440,12 @@ export const fakeReview = internalMutation({
     await suggest("hugo_double", { kind: "place", num: spots[1].num, added: false, changes: [{ field: "instagram", from: null, to: "un.cafe.marseille" }] });
     await suggest("yanis_vp", { kind: "place", num: spots[2].num, added: false, changes: [{ field: "wifi", from: null, to: "caca boudin" }] });
 
-    // Beans turned gold, and what they'd have been told.
+    // Approved changes, and what they'd have been told.
     for (const [i, row] of [spots[4], spots[5], spots[6]].entries()) {
       await ctx.db.insert("edits", { kind: "place", num: row.num, added: false, userId: me._id, status: "approved", changes: [], at: now - (i + 2) * 1440 * MIN, reason: FAKE });
-      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: i ? "cap" : "edit_ok", place: row.name, placeNum: row.num, cap: "gold" });
+      await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: "edit_ok", place: row.name, placeNum: row.num });
     }
+    await ctx.db.insert("notifications", { userId: me._id, body: FAKE, kind: "gold" });
     const tell = (n: Omit<Doc<"notifications">, "_id" | "_creationTime" | "userId" | "body">) => ctx.db.insert("notifications", { userId: me._id, body: FAKE, ...n });
     await tell({ kind: "edit_no", place: spots[7].name, placeNum: spots[7].num, reason: "Déjà à jour" });
     await tell({ kind: "nearby", actor: "camille.deca", place: spots[4].name, placeNum: spots[4].num, drink: "Déca", metres: 200 });
@@ -439,7 +461,7 @@ export const fakeReview = internalMutation({
     await tell({ kind: "cheers", actor: "sofia_tonic" });
     // The last one the real way: it also goes to their phone, if it gets notifications.
     await notify(ctx, { userId: me._id, body: FAKE, kind: "review", actor: "sam_flat", place: spots[3].name, placeNum: spots[3].num });
-    return `6 suggestions to review, 3 gold beans and 8 notifications for @${to}.`;
+    return `6 suggestions to review, 3 approved ones and 9 notifications for @${to}.`;
   },
 });
 

@@ -1,6 +1,6 @@
 import { useUser } from "@/api/users";
 import { useFriendRelationship } from "@/api/friends";
-import { useCaps } from "@/api/caps";
+import { useCaps, useGolden } from "@/api/caps";
 import { useTastes } from "@/api/tastes";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import { useAuth } from "@/providers/AuthProvider";
@@ -18,7 +18,7 @@ import { t } from "../../../../../ui/i18n";
 /** Someone's profile. */
 export default function UserPage() {
   const { userId } = useAuth();
-  const { username, ponsh } = useLocalSearchParams<{ username: string; ponsh?: string }>();
+  const { username, ponsh, ask } = useLocalSearchParams<{ username: string; ponsh?: string; ask?: string }>();
   const { data, isError } = useUser(username ?? null, ponsh);
   const listed = useListedUser(username);
   const user = data ?? (ponsh ? undefined : listed); // an invite link says more than the list does
@@ -29,7 +29,7 @@ export default function UserPage() {
         : !user ? <Loading /> : (
         <div className="page page--wide page--me page--them slab">
           <div className="split split--profile">
-            <aside><ProfileHeader user={user} code={user.invites ? ponsh : undefined} /></aside>
+            <aside><ProfileHeader user={user} code={user.invites ? ponsh : undefined} ask={!!ask} /></aside>
             <div className="stack">
               <Nights id={user.user_id} username={user.username} own={user.user_id === userId} />
             </div>
@@ -45,7 +45,7 @@ function Nights({ id, username, own }: { id: string; username: string; own: bool
   const { state, isPending } = useFriendRelationship(id);
   const known = own || state === "buddies";
   // The cards arrive together, rather than each pushing the next one down.
-  const waiting = coming(useCaps(id), useTastes(id, 5), useUserFavouriteLocationsList(id, 5));
+  const waiting = coming(useCaps(id), useGolden(id), useTastes(id, 5), useUserFavouriteLocationsList(id, 5));
   if (waiting || (isPending && !own)) return <SkBelow />;
   return (
     <>

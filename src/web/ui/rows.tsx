@@ -139,10 +139,10 @@ function CheersButton({ userId }: { userId: string }) {
   );
 }
 
-export function FollowButton({ userId: friendId, size = "large", code }: { userId: string; size?: "small" | "large"; code?: string }) {
+export function FollowButton({ userId: friendId, size = "large", code, ask }: { userId: string; size?: "small" | "large"; code?: string; ask?: boolean }) {
   const { userId } = useAuth();
   const { getString, language } = useStrings();
-  const { state, since, isPending, busy, add, remove, refuse, error } = useFriendRelationship(friendId, code);
+  const { state, since, isPending, busy, add, remove, refuse, error } = useFriendRelationship(friendId, code, ask);
   const [asking, setAsking] = useState(false);
   if (error || userId === friendId) return null;
   const run = async (what: () => Promise<unknown>) => { try { await what(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); } };

@@ -3,9 +3,8 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import { getMember } from "./lib/auth";
-import { viewer } from "./lib/buddies";
+import { broughtIn, viewer } from "./lib/buddies";
 import { beanFor, COLOURS, hasCoilaCap } from "./lib/caps";
-import { byNum } from "./lib/ids";
 import { capColour } from "./schema";
 
 /** The Coilà bean: an editor's, and an admin's. Not while they're stopped. */
@@ -18,10 +17,18 @@ export const isEditor = query({
   },
 });
 
-/**
- * One for each café, the most roasted first. Someone who may not see their visits only gets the gold ones, without saying
- * which café they're for: `num` and `name` are null.
- */
+/** The golden bean, for everyone to see, and on your own how many of the people you invited are friends so far. */
+export const golden = query({
+  args: { user: v.id("users") },
+  returns: v.object({ has: v.boolean(), n: v.union(v.number(), v.null()) }),
+  handler: async (ctx, { user }) => {
+    const me = await getMember(ctx), u = me ? await ctx.db.get("users", user) : null;
+    if (!me || !u) return { has: false, n: null };
+    return { has: !!u.goldBean, n: user === me._id && !u.goldBean ? await broughtIn(ctx, user) : null };
+  },
+});
+
+/** One for each café, the most roasted first. None to someone who may not see their visits. */
 export const of = query({
   args: { user: v.id("users") },
   returns: v.array(v.object({ num: v.union(v.number(), v.null()), name: v.union(v.string(), v.null()), colour: capColour, visits: v.number() })),
@@ -33,17 +40,10 @@ export const of = query({
     for (const x of await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", user)).order("desc").take(5000)) {
       if (await who.sees(x)) days.set(x.locationId, (days.get(x.locationId) ?? new Set()).add(x.expires));
     }
-    const gold = new Set<Id<"locations">>();
-    for (const e of await ctx.db.query("edits").withIndex("by_user", (q) => q.eq("userId", user).eq("status", "approved")).take(2000)) {
-      const l = e.kind === "place" ? await byNum(ctx, "locations", e.num) : null;
-      if (l) gold.add(l._id);
-    }
     const out = [];
-    for (const id of new Set([...days.keys(), ...gold])) {
-      const l = await ctx.db.get("locations", id), visits = days.get(id)?.size ?? 0, colour = beanFor(visits, gold.has(id));
-      if (!l || l.special || !colour) continue;
-      const known = visits > 0 || user === who.me._id;
-      out.push({ num: known ? l.num : null, name: known ? l.name : null, colour, visits });
+    for (const [id, { size: visits }] of days) {
+      const l = await ctx.db.get("locations", id), colour = beanFor(visits);
+      if (l && !l.special && colour) out.push({ num: l.num, name: l.name, colour, visits });
     }
     return out.sort((a, b) => COLOURS.indexOf(b.colour) - COLOURS.indexOf(a.colour) || b.visits - a.visits);
   },

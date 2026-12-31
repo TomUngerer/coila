@@ -12,3 +12,7 @@ export const useEditsLive = () => useIsEditor(useAuth().userId ?? "")
 /** Someone's coffee beans, one for each café, the most roasted first. Who sees what: convex/caps.ts. */
 export const useCaps = (user: string) =>
 	useQuery({ queryKey: ["caps", "beans", user], queryFn: () => q(api.caps.of, { user: user as any }), enabled: !!user })
+
+/** The golden bean: whether someone has it and, on your own, how many of the people you invited are friends so far. */
+export const useGolden = (user: string) =>
+	useQuery({ queryKey: ["caps", "golden", user], queryFn: () => q(api.caps.golden, { user: user as any }), enabled: !!user })

@@ -32,8 +32,8 @@ export const useBuddies = (id: string | null) => {
 	return { ...lists, isPending: yes.isPending || theirs.isPending, error: yes.error ?? theirs.error }
 }
 
-/** You and them. `code`: from their invite link (people.ts, follow). */
-export const useFriendRelationship = (friendId: string, code?: string) => {
+/** You and them. `code`: from their invite link, `ask`: from their invite picture (people.ts, follow). */
+export const useFriendRelationship = (friendId: string, code?: string, ask?: boolean) => {
 	const { userId } = useAuth()
 	const queryClient = useQueryClient()
 	const { buddies, sent, asked, isPending, error } = useBuddies(userId)
@@ -41,8 +41,8 @@ export const useFriendRelationship = (friendId: string, code?: string) => {
 	const buddy = has(buddies)
 	const state: "buddies" | "sent" | "asked" | "none" = buddy ? "buddies" : has(sent) ? "sent" : has(asked) ? "asked" : "none"
 	// What you may see of each other changes with it.
-	const onSettled = () => Promise.all(["friends", "followers", "friends_out", "last_person_by_place", "user_visits", "user_visit_drinks", "user_visit_stats"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
-	const add = useMutation({ mutationFn: () => m(api.people.follow, { friendId: friendId as any, ...(code ? { code } : {}) }), onSettled })
+	const onSettled = () => Promise.all(["caps", "friends", "followers", "friends_out", "last_person_by_place", "user_visits", "user_visit_drinks", "user_visit_stats"].map((k) => queryClient.invalidateQueries({ queryKey: [k] })))
+	const add = useMutation({ mutationFn: () => m(api.people.follow, { friendId: friendId as any, ...(code ? { code } : {}), ...(ask ? { ask } : {}) }), onSettled })
 	const remove = useMutation({ mutationFn: () => m(api.people.unfollow, { friendId: friendId as any }), onSettled })
 	const refuse = useMutation({ mutationFn: () => m(api.people.decline, { friendId: friendId as any }), onSettled })
 	return { state, since: buddy?.created_at, isPending, busy: add.isPending || remove.isPending || refuse.isPending, add: add.mutateAsync, remove: remove.mutateAsync, refuse: refuse.mutateAsync, error }

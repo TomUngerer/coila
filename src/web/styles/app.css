@@ -4353,6 +4353,7 @@ body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .editor-acts { display: flex; gap: 8px; }
 .capped { position: relative; flex: none; display: block; line-height: 0; }
 .capped > .cap { position: absolute; left: -5px; top: -7px; }
+.invite-bean { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 310px; margin: 0 auto; font: 400 16px/1.25 var(--font); color: var(--ink); text-align: left; }
 .cap-coila { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
 .cap-stacks { display: flex; align-items: flex-end; gap: 6px; }
 @media (max-width: 400px) { .cap-stacks { zoom: 0.82; } } /* five stacks and a long total, on a narrow phone */

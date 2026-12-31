@@ -7,6 +7,13 @@ const saidYes = async (ctx: QueryCtx, who: Id<"users">, to: Id<"users">) =>
   !!(await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", who).eq("friendId", to)).first());
 export const areBuddies = async (ctx: QueryCtx, a: Id<"users">, b: Id<"users">) => (await saidYes(ctx, a, b)) && (await saidYes(ctx, b, a));
 
+/** How many people who joined from their invite are their friends now. */
+export async function broughtIn(ctx: QueryCtx, userId: Id<"users">) {
+  let n = 0;
+  for (const guest of await ctx.db.query("users").withIndex("by_invited_by", (q) => q.eq("invitedBy", userId)).take(50)) if (await areBuddies(ctx, userId, guest._id)) n++;
+  return n;
+}
+
 /**
  * What the signed-in person may see. A visit says where someone is, what they drink and with whom: only for them, for
  * their buddies, and for whoever was there with them. A hidden one is theirs alone, as is every one of someone in ninja

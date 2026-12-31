@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
-import { useCaps, useIsEditor } from "@/api/caps";
+import { useCaps, useGolden, useIsEditor } from "@/api/caps";
 import { useSetEditor } from "@/api/edits";
 import { useLocationCount } from "@/api/locations";
 import { useIsAdmin } from "@/api/me";
 import { router } from "../router";
-import { COLOURS, EDITOR_CHANGES, ROASTS, type CapColour } from "../../../convex/lib/caps";
+import { COLOURS, EDITOR_CHANGES, GOLD_INVITES, ROASTS, type CapColour } from "../../../convex/lib/caps";
 import { beanName, beanNext, visitsOf } from "./beans";
 import CoilaCap from "./CoilaCap";
 import Button from "./Button";
@@ -75,11 +75,12 @@ export function PlaceBean({ num, userId }: { num: number; userId: string }) {
 export default function CapPile({ userId, username, own }: { userId: string; username?: string; own?: boolean }) {
   const { data: caps } = useCaps(userId);
   const { data: editor = false } = useIsEditor(userId);
+  const { data: golden } = useGolden(userId);
+  const gold = !!golden?.has;
   const { data: isAdmin } = useIsAdmin();
   const { data: cafes } = useLocationCount();
   const [open, setOpen] = useState(false);
-  if (!caps || (!caps.length && !editor && !own && !isAdmin)) return null;
-  // The gold ones of someone whose visits you can't see come without their café.
+  if (!caps || (!caps.length && !gold && !editor && !own && !isAdmin)) return null;
   const named = caps.filter((b) => b.num !== null).length;
   return (
     <>
@@ -87,14 +88,20 @@ export default function CapPile({ userId, username, own }: { userId: string; use
         {caps.length ? (
           <>
             <Pile caps={caps} />
+            {gold ? <Cap colour="gold" size={SIZE} /> : null}
             {editor ? <CoilaCap size={SIZE} /> : null}
             <span className="cap-points"><b>{nf(caps.length)}</b> {own && cafes ? t("of %{n}", { n: nf(cafes) }) : t(caps.length === 1 ? "café" : "cafés")}</span>
-            <span className="sr-only">{t(caps.length === 1 ? "%{n} coffee bean" : "%{n} coffee beans", { n: caps.length })}{editor ? `, ${t("The Coilà bean")}` : ""}</span>
+            <span className="sr-only">{t(caps.length === 1 ? "%{n} coffee bean" : "%{n} coffee beans", { n: caps.length })}{gold ? `, ${beanName("gold")}` : ""}{editor ? `, ${t("The Coilà bean")}` : ""}</span>
           </>
         ) : editor && !own ? (
           <>
             <CoilaCap size={46} />
             <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{t("Their corrections go live straight away")}</span></span>
+          </>
+        ) : gold ? (
+          <>
+            <Cap colour="gold" size={46} />
+            <span className="cap-start"><b>{beanName("gold")}</b><span className="muted">{t(own ? "%{n} friends joined thanks to you" : "%{n} friends joined thanks to them", { n: GOLD_INVITES })}</span></span>
           </>
         ) : (
           <>
@@ -113,10 +120,10 @@ export default function CapPile({ userId, username, own }: { userId: string; use
             {named === 1 ? t(own ? "See your café" : "See their café") : t(own ? "See your %{n} cafés" : "See their %{n} cafés", { n: nf(named) })}
           </Button>
         ) : null}
-        {/* These two are for improving pages, not for visits. */}
+        {/* These two aren't for visits: friends brought in, and pages improved. */}
         <p className="cap-coila">
           <Cap colour="gold" size={52} />
-          <span className="cap-start"><b>{beanName("gold")}</b><span className="muted">{t("For a café whose page you improved: something you added or corrected was approved")}</span></span>
+          <span className="cap-start"><b>{beanName("gold")}</b><span className="muted">{gold ? t(own ? "%{n} friends joined thanks to you" : "%{n} friends joined thanks to them", { n: GOLD_INVITES }) : t("Once %{n} people you invited have joined and are your friends", { n: GOLD_INVITES })}{own && golden?.n ? <> <b>{t("%{n} so far", { n: golden.n })}</b></> : null}</span></span>
         </p>
         <p className="cap-coila">
           <CoilaCap size={52} />

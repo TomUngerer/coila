@@ -1,5 +1,5 @@
 /** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
-import { EDITOR_CHANGES } from "./lib/caps";
+import { EDITOR_CHANGES, GOLD_INVITES } from "./lib/caps";
 import { opensAt } from "./lib/opens";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -45,7 +45,7 @@ function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   // The ones that aren't places: "at home", not "at Home".
   const where = at === "Home" ? (fr ? "à la maison" : "at home") : at === "Work" ? (fr ? "au boulot" : "at work") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
-  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
+  switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "gold" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme ami.` : `${who} wants to add you as a friend.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant amis !` : `You and ${who} are now friends!`;
     case "cheers": return fr ? `${who} te dit Santé !` : `${who} says Cheers!`;
@@ -57,6 +57,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
     case "cap": return fr ? `Ton grain est maintenant doré. Merci pour l'ajout : ${at}` : `Your bean is now gold. Thanks for adding: ${at}`;
+    case "invited": return fr ? `${who} a rejoint Coilà grâce à toi, et vous êtes amis !` : `${who} joined Coilà thanks to you, and you're friends!`;
+    case "gold": return fr ? `Tu as reçu le grain doré ! ${GOLD_INVITES} amis ont rejoint Coilà grâce à toi.` : `You've got the golden bean! ${GOLD_INVITES} friends joined Coilà thanks to you.`;
     case "editor": return fr ? "Tu as reçu le grain Coilà ! Tes corrections sont maintenant en ligne tout de suite." : "You've got the Coilà bean! Your corrections now go live straight away.";
     case "live_edit": return fr ? `${who} a modifié ${at}. C'est déjà en ligne.` : `${who} changed ${at}. It's already live.`;
     case "live_add": return fr ? `${who} a ajouté ${at}. C'est déjà en ligne.` : `${who} added ${at}. It's already live.`;

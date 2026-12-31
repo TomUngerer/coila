@@ -18,7 +18,6 @@ export default function BeanList({ userId, own, title }: { userId: string; own?:
   const { data, isPending } = useCaps(userId);
   const [query, setQuery] = useState("");
   const searchBox = useAboveKeyboard();
-  // The gold ones of someone whose visits you can't see come without their café.
   const cafes = (data ?? []).filter((b) => b.num !== null);
   const search = cafes.length >= SEARCH_FROM, find = search ? normalizeString(query) : "";
   const found = find ? cafes.filter((b) => normalizeString(b.name ?? "").includes(find)) : cafes;
@@ -36,7 +35,7 @@ export default function BeanList({ userId, own, title }: { userId: string; own?:
                 <li key={b.num}>
                   <Link href={`/places/${b.num}`}>
                     <b>{b.name}</b>
-                    <span className="muted">{[b.visits ? visitsOf(b.visits) : null, own && colour !== "gold" && colour !== "dark" ? beanNext(b) : null].filter(Boolean).join(" · ")}</span>
+                    <span className="muted">{[b.visits ? visitsOf(b.visits) : null, own && colour !== "dark" ? beanNext(b) : null].filter(Boolean).join(" · ")}</span>
                   </Link>
                 </li>
               ))}

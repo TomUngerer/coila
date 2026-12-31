@@ -7,7 +7,7 @@ import { Link, router } from "../../../router";
 import { useCheers, useFriendRelationship } from "@/api/friends";
 import { useJoin, useOutings } from "@/api/outings";
 import { opensAt } from "../../../../../convex/lib/opens";
-import { EDITOR_CHANGES } from "../../../../../convex/lib/caps";
+import { EDITOR_CHANGES, GOLD_INVITES } from "../../../../../convex/lib/caps";
 import Button from "../../../ui/Button";
 import Cap from "../../../ui/Cap";
 import CoilaCap from "../../../ui/CoilaCap";
@@ -47,7 +47,7 @@ export default function Notifications() {
             : { label: t("Mark read"), name: t("Mark as read"), icon: "envelope-open", run: () => read.mutate(n.id) }}
             remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
             <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
-              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap ? <Cap colour={n.cap} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
+              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap || n.kind === "gold" ? <Cap colour={n.cap ?? "gold"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
               <span className="visit-row-body">
                 <span className="note-text"><Body n={n} /></span>
                 <span className="muted">{formatDistance(new Date(n.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
@@ -117,12 +117,14 @@ function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; chi
 function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_ok") return <>{t("Your change is live, thanks:")} <b>{n.place}</b></>;
   if (n.kind === "cap") return <>{t("Your bean is now gold. Thanks for adding:")} <b>{n.place}</b></>;
+  if (n.kind === "gold") return <><b>{t("You've got the golden bean!")}</b> {t("%{n} friends joined thanks to you", { n: GOLD_INVITES })}</>;
   if (n.kind === "editor") return <><b>{t("You've got the Coilà bean!")}</b> {t("Your corrections now go live straight away.")}</>;
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
   if (n.kind === "editor_ask") return <>{who} {t("has %{n} approved changes. Do they get the Coilà bean?", { n: EDITOR_CHANGES })}</>;
   if (n.kind === "follow") return <>{who} {t("wants to add you as a friend.")}</>;
+  if (n.kind === "invited") return <>{who} {t("joined Coilà thanks to you, and you're friends!")}</>;
   if (n.kind === "buddies") return <>{who} {t("and you are now friends!")}</>;
   if (n.kind === "cheers") return <>{who} {t("says")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "cheers_back") return <>{who} {t("answers")} <span className="note-cheers">{t("Cheers!")}</span></>;

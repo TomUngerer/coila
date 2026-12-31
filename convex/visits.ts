@@ -326,11 +326,8 @@ async function roasted(ctx: QueryCtx, userId: Id<"users">, place: Doc<"locations
   if (place.special) return null;
   const all = (await ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", userId)).order("desc").take(5000)).filter((x) => x.locationId === place._id);
   const days = (rows: typeof all) => new Set(rows.map((x) => x.expires)).size;
-  const now = beanFor(days(all), false);
-  if (!now || now === beanFor(days(all.filter((x) => x._id !== visitId)), false)) return null;
-  // Gold already: nothing beats it.
-  const edits = await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", place.num)).take(500);
-  return edits.some((e) => e.userId === userId && e.status === "approved") ? null : { colour: now, name: place.name };
+  const now = beanFor(days(all));
+  return !now || now === beanFor(days(all.filter((x) => x._id !== visitId))) ? null : { colour: now, name: place.name };
 }
 
 export const insertVisit = mutation({

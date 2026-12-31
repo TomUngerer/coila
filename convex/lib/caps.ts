@@ -1,6 +1,6 @@
 /**
  * Coffee beans ("caps" in the code, as in Boilà): one for each café someone goes to, and it roasts as they go back. Never for
- * how many coffees: a café counts once a day. Gold is for an approved addition or correction there. Used by the app too:
+ * how many coffees: a café counts once a day. The golden one is for bringing friends in. Used by the app too:
  * nothing from the server in here.
  */
 export const COLOURS = ["green", "blonde", "medium", "dark", "gold"] as const;
@@ -10,13 +10,16 @@ export type CapColour = (typeof COLOURS)[number];
 export const ROASTS = { green: 1, blonde: 3, medium: 5, dark: 10 } as const;
 const STEPS = Object.entries(ROASTS) as [keyof typeof ROASTS, number][];
 
-/** The bean for a café. Null: never been, and nothing approved there. */
-export const beanFor = (visits: number, gold: boolean): CapColour | null => (gold ? "gold" : STEPS.findLast(([, n]) => visits >= n)?.[0] ?? null);
+/** The bean for a café. Null: never been. */
+export const beanFor = (visits: number): CapColour | null => STEPS.findLast(([, n]) => visits >= n)?.[0] ?? null;
 /** The next roast, and how many more visits it takes. Null once it's dark. */
 export const nextRoast = (visits: number) => {
   const next = STEPS.find(([, n]) => visits < n);
   return next ? { colour: next[0], more: next[1] - visits } : null;
 };
+
+/** The golden bean: this many people joined with your invite and are your friends. Kept once earned. */
+export const GOLD_INVITES = 5;
 
 /** With this many approved changes, the admins are asked if someone gets the Coilà bean. */
 export const EDITOR_CHANGES = 10;

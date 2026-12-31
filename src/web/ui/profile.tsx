@@ -27,7 +27,7 @@ import { FollowButton } from "./rows";
 import { t } from "./i18n";
 
 /** Someone else's header: Me's slanted top and photo, moving the same way, with the button to buddy up. It holds the way back: the page has no bar. */
-export function ProfileHeader({ user, code }: { user: any; code?: string }) {
+export function ProfileHeader({ user, code, ask }: { user: any; code?: string; ask?: boolean }) {
   const { language } = useStrings();
   const { head } = useSlant();
   const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
@@ -43,7 +43,7 @@ export function ProfileHeader({ user, code }: { user: any; code?: string }) {
       <dl className="profile-counts">
         <Count userId={user.user_id} username={user.username} type="friends" />
       </dl>
-      <FollowButton userId={user.user_id} code={code} />
+      <FollowButton userId={user.user_id} code={code} ask={ask} />
       <LastSeen userId={user.user_id} />
     </header>
   );

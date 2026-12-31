@@ -155,6 +155,7 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page invite">
       <div className="qr-card"><Box h={292} w={292} /><p className="invite-name"><Word w={150} /></p></div>
       <p className="muted"><Say en="People you know can open this link to become your friend. They'll be able to see where you're out, so only share it with people you trust." /></p>
+      <p className="invite-bean"><Box h={44} w={44} round /> <span className="sk-lines" style={{ width: 230 }}><Bar w={90} /><Bar w={70} /></span></p>
       <div className="invite-more">
         <span className="big" data-tone="grey"><span><Icon name="link" size={15} /> <Say en="Copy link" /></span></span>
         <span className="big" data-tone="grey"><span><Icon name="download" size={15} /> <Say en="Download" /></span></span>

@@ -7,8 +7,8 @@ import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { hasCoilaCap } from "./lib/caps";
-import { areBuddies } from "./lib/buddies";
+import { GOLD_INVITES, hasCoilaCap } from "./lib/caps";
+import { areBuddies, broughtIn } from "./lib/buddies";
 import { getMember, requireMember } from "./lib/auth";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, nextNum } from "./lib/ids";
@@ -323,12 +323,22 @@ export const relationships = query({
   },
 });
 
+/** Joined with an invite, not just opened one: the account is no older than this. */
+const JUST_JOINED = 24 * 3600_000;
+
+/** Someone they invited is now a friend: with enough of them, the golden bean. */
+async function reward(ctx: MutationCtx, inviter: Doc<"users">) {
+  if (inviter.goldBean || (await broughtIn(ctx, inviter._id)) < GOLD_INVITES) return;
+  await ctx.db.patch("users", inviter._id, { goldBean: Date.now() });
+  await notify(ctx, { userId: inviter._id, kind: "gold", body: `${GOLD_INVITES} friends joined Coilà thanks to you. The golden bean is yours!` });
+}
+
 /**
  * Ask someone to be buddies, or say yes to them. `code`: from their own invite link, which is their yes in advance,
- * so you're buddies at once.
+ * so you're buddies at once. `ask`: from an invite picture, which only asks.
  */
 export const follow = mutation({
-  args: { friendId: v.id("users"), code: v.optional(v.string()) },
+  args: { friendId: v.id("users"), code: v.optional(v.string()), ask: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     const self = await requireMember(ctx);
     if (self._id === args.friendId) return null;
@@ -338,14 +348,22 @@ export const follow = mutation({
     const mine = await row(self._id, other._id);
     let theirs = !!(await row(other._id, self._id));
     if (mine && theirs) return null;
-    if (!theirs && args.code && other.inviteCode === args.code) {
+    const invited = !!args.code && other.inviteCode === args.code;
+    if (!theirs && invited) {
       await ctx.db.insert("friends", { userId: other._id, friendId: self._id });
       theirs = true;
     } else if (mine) return null;
     if (!mine) await ctx.db.insert("friends", { userId: self._id, friendId: other._id });
-    await notify(ctx, theirs
+    // Just signed up, and from their invite: it counts for whoever sent it, once they're friends.
+    const brought = (invited || !!args.ask) && !self.invitedBy && Date.now() - self._creationTime < JUST_JOINED;
+    if (brought) await ctx.db.patch("users", self._id, { invitedBy: other._id });
+    await notify(ctx, theirs && brought
+      ? { userId: other._id, body: `@${self.username} joined Coilà with your link and is now your buddy.`, kind: "invited", actor: self.username }
+      : theirs
       ? { userId: other._id, body: `You and @${self.username} are buddies.`, kind: "buddies", actor: self.username }
       : { userId: other._id, body: `@${self.username} wants to buddy up with you.`, kind: "follow", actor: self.username });
+    if (theirs && (brought || self.invitedBy === other._id)) await reward(ctx, other);
+    if (theirs && other.invitedBy === self._id) await reward(ctx, self);
     return null;
   },
 });
@@ -463,7 +481,7 @@ export const notifications = query({
     // "@mate is having a…" says where they were: gone while that mate is a ninja.
     const ninjas = new Set<string>();
     const ids = new Map<string, Id<"users">>();
-    for (const name of new Set(rows.flatMap((n) => (n.actor && (n.kind === "nearby" || n.kind === "cheers" || n.kind === "cheers_back") ? [n.actor] : [])))) {
+    for (const name of new Set(rows.flatMap((n) => (n.actor && (n.kind === "nearby" || n.kind === "follow" || n.kind === "cheers" || n.kind === "cheers_back") ? [n.actor] : [])))) {
       const u = await ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", name)).first();
       if (u) ids.set(name, u._id);
       if (u?.ninja) ninjas.add(name);

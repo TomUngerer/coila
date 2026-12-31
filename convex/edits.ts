@@ -236,17 +236,15 @@ async function waitingEdit(ctx: MutationCtx, id: Id<"edits">) {
   return e;
 }
 
-/** `gold`: it turned their bean for this café gold. */
-async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, { reason, gold }: { reason?: string; gold?: boolean } = {}) {
+async function tell(ctx: MutationCtx, e: Doc<"edits">, ok: boolean, reason?: string) {
   const row = await find(ctx, e.kind, e.num);
-  // It was live already: only news if it turned a bean gold.
-  if (!row || (ok && e.added && !gold)) return;
+  // What they added was live already: no news.
+  if (!row || (ok && e.added)) return;
   // Someone who was stopped isn't told of it, so not of a refusal either.
   if (!ok && (await ctx.db.get("users", e.userId))?.noEdits) return;
-  const added = e.added && !e.live;
   await notify(ctx, {
-    userId: e.userId, kind: ok ? (added ? "cap" : "edit_ok") : "edit_no", place: row.name, reason, ...(gold ? { cap: "gold" as const } : {}),
-    body: ok ? (added ? `Your bean for ${row.name} is now gold. Thanks for adding it!` : `Your change to ${row.name} is live. Thanks!`) : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
+    userId: e.userId, kind: ok ? "edit_ok" : "edit_no", place: row.name, reason,
+    body: ok ? `Your change to ${row.name} is live. Thanks!` : `Your change to ${row.name} wasn't kept.${reason ? ` ${reason}` : ""}`,
     ...(e.kind === "place" ? { placeNum: e.num } : { drinkNum: e.num }),
   });
 }
@@ -267,7 +265,7 @@ async function undo(ctx: MutationCtx, e: Doc<"edits">) {
   if (now) await apply(ctx, e.kind, e.num, e.changes.filter((c) => same(now[c.field], c.to)).map((c) => ({ ...c, to: c.from })));
 }
 
-/** Put it live: it turns their bean for that café gold. `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
+/** Put it live. `at`: the version that was on screen, so nobody can swap it for something else while it's being read. */
 export const approve = mutation({
   args: { id: v.id("edits"), at: v.number() },
   returns: v.null(),
@@ -276,9 +274,8 @@ export const approve = mutation({
     const e = await waitingEdit(ctx, id);
     if (e.at !== at) throw new ConvexError({ code: "CHANGED", message: "Changed while you were reading." });
     if (!e.live) await apply(ctx, e.kind, e.num, e.changes);
-    const gold = e.kind === "place" && !(await approvedBy(ctx, e.userId)).some((o) => o.kind === "place" && o.num === e.num);
     await ctx.db.patch("edits", id, { status: "approved", reviewedBy: me._id });
-    await tell(ctx, e, true, { gold });
+    await tell(ctx, e, true);
     await askEditor(ctx, e.userId);
     return null;
   },
@@ -294,7 +291,7 @@ export const refuse = mutation({
     if (e.live) await undo(ctx, e);
     const why = reason?.trim().slice(0, 200) || undefined;
     await ctx.db.patch("edits", id, { status: "refused", reviewedBy: me._id, reason: why });
-    await tell(ctx, e, false, { reason: why });
+    await tell(ctx, e, false, why);
     return null;
   },
 });
