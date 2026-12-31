@@ -1,5 +1,5 @@
 /**
- * Theme preference, per device: "system", until another is chosen, follows the phone or
+ * Theme preference, per device: "light" until another is chosen. "system" follows the phone or
  * computer, "light" and "dark" force one. Saved in localStorage and applied as <html data-theme>, which the
  * dark styles key on (see postcss.config.mjs). The page head applies it before the
  * first paint (src/layouts/AppPage.astro), so there's no flash of the other theme.
@@ -12,9 +12,9 @@ const BAR = { light: "#ffffff", dark: "#1d1e21" }; // the browser / status bar c
 export function getTheme(): Theme {
   try {
     const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" ? v : "system";
+    return v === "system" || v === "dark" ? v : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 

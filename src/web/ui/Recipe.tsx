@@ -11,7 +11,7 @@ export default function Recipe({ name }: { name: string }) {
   return (
     <section className="recipe" aria-label={t("What's in it")}>
       <div className="recipe-top">
-        <span className="recipe-cup" aria-hidden="true">
+        <span className="recipe-cup" data-iced={coffee.iced || undefined} aria-hidden="true">
           <CoffeeArt coffee={coffee} shade ink="#1f1f1f" />
         </span>
         {/* In the order they're seen: the top of the cup first. */}

@@ -25,6 +25,10 @@ for (const p of files) {
   for (const m of s.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) if (!fr.has(m[1])) missing.set(m[1], p.replace(root, ""));
   for (const m of s.matchAll(/options=\{\{[^}]*\btitle:\s*"([^"]+)"/g)) if (!fr.has(m[1]) && m[1] !== "Coilà") missing.set(m[1], p.replace(root, "") + " (title)");
 }
+// The labels of cafés and coffees come from the backend: their names and what they mean.
+const seed = readFileSync(new URL("../convex/seed.ts", import.meta.url).pathname, "utf8");
+const labels = new Set([...dict.slice(dict.indexOf("const FR:")).matchAll(/"((?:[^"\\]|\\.)*)":\s*"/g)].map((m) => m[1])); // some share a line
+for (const m of seed.matchAll(/name: "([^"]+)", icon: "[^"]+", description: "([^"]+)"/g)) for (const s of [m[1], m[2]]) if (!labels.has(s)) missing.set(s, "convex/seed.ts");
 if (missing.size) {
   console.log(`${missing.size} text(s) with no French translation:`);
   for (const [k, f] of missing) console.log(`  ${JSON.stringify(k)}  ←  ${f}`);

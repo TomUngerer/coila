@@ -19,15 +19,15 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <!-- Light-only app: the bar matches the white top bar. -->
+    <!-- The bar matches the top bar. -->
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1d1e21" />
     <meta name="color-scheme" content="light dark" />
     <!-- Theme preference (Settings → Theme), before the first paint: see src/web/ui/theme.ts. -->
     <script is:inline>
       try {
-        // The phone's or computer's until another is chosen (src/web/ui/theme.ts).
-        var theme = "system";
+        // Light until another is chosen (src/web/ui/theme.ts).
+        var theme = "light";
         try { theme = localStorage.getItem("coila-theme") || theme; } catch (e) {}
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAttributeByIds } from "@/api/attributes/attributes";
 import { useDrink } from "@/api/drinks";
 import { useMatesLike, useSetTaste, useTastedAt, type MatesLike, type TastedAt } from "@/api/tastes";
 import { ago } from "../../../../../ui/ago";
@@ -45,6 +46,7 @@ export default function DrinkPage() {
   const logged = useVisitListByDrink(num), logs = logged.data ?? [];
   const places = useTastedAt(num), mates = useMatesLike(num);
   const usual = useUsuals();
+  const labels = useAttributeByIds((drink?.attributes ?? []) as any); // asked for here, so they don't push the page down
   const queryClient = useQueryClient();
   // Checked in somewhere: log this drink there in one tap. Otherwise check in first, with it already chosen.
   const { data: current, isPending: looking } = useUserVisitCurrent(userId);
@@ -100,10 +102,11 @@ export default function DrinkPage() {
           </Sheet>
           <Recipe name={drink.name} />
 
-          {coming(asked, logged, places, mates, usual) ? <SkBelow rows /> : <>
+          {coming(asked, logged, places, mates, usual, labels) ? <SkBelow rows /> : <>
+          {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
           <div className="split split--drink">
             <aside><HadAt drink={num} places={places.data ?? []} /></aside>
-            {mates.data?.length || others || drink.attributes?.length ? <div className="stack">
+            {mates.data?.length || others ? <div className="stack">
               {mates.data?.length ? <MatesLikeIt places={mates.data} /> : null}
               {others ? (
                 <Stats items={[
@@ -112,7 +115,6 @@ export default function DrinkPage() {
                   { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("drink.your_logs"), value: mine.length },
                 ]} />
               ) : null}
-              {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
               {recent.length ? (
                 <Card title={getString("drink.recent_activities.title")}>
                   <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} />)}</ul>

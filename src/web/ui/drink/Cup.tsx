@@ -44,7 +44,7 @@ function Drawn({ it = CUP, fill, size, steam }: { it?: typeof CUP | typeof TAKEA
   if (was !== lid) { setWas(lid); setHop(lid === "off"); }
   const top = "paper" in it ? <path className="cup-lid" data-open={full || undefined} data-hop={(full && hop) || undefined} d={it.shape[1]} fill="#1f1f1f" /> : null;
   return (
-    <span className="glass glass-in" data-lid={lid} style={box}>
+    <span className="glass glass-in" data-lid={lid} style={{ ...box, translate: "nudge" in it ? `${it.nudge * size}px` : undefined }}>
       {/* The shadow stays put while the cup rocks (clink.ts). */}
       <span className="glass-shadow" style={{ width: foot * 1.1, height: size * 0.047, left: (side - foot * 1.1) / 2 + (it.middle - middle) * px, top: size * 1.275 }} />
       {/* It comes up from behind the rim, never seen through the glass. It goes where the rim goes, and trails behind (clink.ts). */}

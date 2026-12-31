@@ -154,7 +154,8 @@ async function run(line) {
     }
     case "verify": {
       const out = execFileSync("npx", ["convex", "run", "devEmail:latest"], { cwd: UNIT, encoding: "utf8" });
-      const link = JSON.parse(out.slice(out.indexOf("{"))).links[0];
+      const sent = new URL(JSON.parse(out.slice(out.indexOf("{"))).links[0]);
+      const link = url(sent.pathname + sent.search + sent.hash); // the copy being tested, whatever SITE_URL says
       await page.goto(link); await rendered(); await page.waitForTimeout(1500);
       return `${link} -> ${page.url()}`;
     }

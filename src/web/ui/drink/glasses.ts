@@ -13,6 +13,8 @@ export const CUP = {
   middle: 39.4,
   /** How wide it stands, and how tall next to its circle's size. */
   foot: 44, tall: 0.78,
+  /** To the left on its circle, for its size, so the body looks centred and not the handle too: 3px on Today. */
+  nudge: -0.0366,
 };
 
 /** How many coffees fill it to the brim. */

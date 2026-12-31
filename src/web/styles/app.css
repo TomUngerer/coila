@@ -3614,7 +3614,8 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .recipe p { margin: 0; }
 .recipe-top { display: flex; align-items: center; justify-content: center; gap: 22px; }
 .recipe-cup { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 50%; background: var(--line); }
-.recipe-cup svg { width: 88px; height: auto; translate: -6px; } /* the body in the middle, not the handle */
+.recipe-cup svg { width: 88px; height: auto; translate: -4px; } /* the body near the middle, not the handle */
+.recipe-cup[data-iced] svg { translate: none; } /* a glass has no handle */
 .recipe-parts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: left; font-size: 17px; }
 .recipe-parts li { display: flex; align-items: center; gap: 8px; }
 .recipe-parts i { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(31, 31, 31, 0.25); }
@@ -3638,7 +3639,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .regular-round { --face: #ebebec; --edge-c: #cbcbce; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--face); box-shadow: 0 5px 0 var(--edge-c); color: #222222; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out, background-color 0.12s ease-out; }
 .regular-round[data-icon="coffee-cup"] > * { translate: -2px 1px; } /* its body in the middle, not its handle, and its foot level with the others' */
 .regular-pick:active .regular-round { transform: translateY(5px); box-shadow: 0 0 0 var(--edge-c); }
-.regular-pick[aria-pressed="true"] .regular-round { --face: var(--tint); box-shadow: inset 0 5px 0 rgba(70, 40, 10, 0.32); }
+.regular-pick[aria-pressed="true"] .regular-round { --face: var(--tint); transform: translateY(5px); box-shadow: none; }
 .regular-pick:focus-visible { outline: none; }
 .regular-pick:focus-visible .regular-round { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-color-scheme: dark) { .regular-pick:not([aria-pressed="true"]) .regular-round { --face: #dcdde0; --edge-c: #8d9096; } }
