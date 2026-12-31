@@ -138,13 +138,8 @@ export function UserPicker({ search: s, inStep, children }: InStep & { search: R
       ) : null}
       {s.query.trim() ? null : children}
       {s.error ? <ErrorNotice error={s.error} /> : s.isLoading ? <SkeletonList /> : s.query.trim() ? (
-        list(getString("search.search_results"), s.searchResults) ?? <Empty title={getString("search.no_results")} />
-      ) : s.buddies.length || s.suggestions.length ? (
-        <>
-          {list(t("Your mates"), s.buddies)}
-          {list(s.buddies.length ? t("Other people") : getString("search.users.suggestions"), s.suggestions)}
-        </>
-      ) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Add people as mates from Explore and they'll show up here.")}</Empty>}
+        (s.searchResults.length ? <>{list(getString("search.search_results"), s.searchResults)}{s.searchResults.some((u: any) => !u.isFriends) ? <p className="step-note">{t("Someone who isn't your friend is told you added them, and can see that visit.")}</p> : null}</> : null) ?? <Empty title={getString("search.no_results")} />
+      ) : s.buddies.length ? list(t("Your friends"), s.buddies) : s.selectedUsers.length ? null : <Empty title={t("No one to add yet")}>{t("Your friends show up here. Someone else is with you? Search for their name.")}</Empty>}
     </>
   );
 }

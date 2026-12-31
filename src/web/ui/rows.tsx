@@ -1,6 +1,6 @@
 import { howFar, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { LOCATION_HOME_ID, LOCATION_WORK_ID, NOT_PLACES } from "@/constants/Data";
@@ -15,6 +15,7 @@ import Icon from "./Icon";
 import { Cheers } from "./StepArt";
 import CoilaCap from "./CoilaCap";
 import Button from "./Button";
+import Sheet from "./Sheet";
 import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
 import { toast } from "./toast";
@@ -142,16 +143,19 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
   const { userId } = useAuth();
   const { getString, language } = useStrings();
   const { state, since, isPending, busy, add, remove, refuse, error } = useFriendRelationship(friendId, code);
+  const [asking, setAsking] = useState(false);
   if (error || userId === friendId) return null;
   const run = async (what: () => Promise<unknown>) => { try { await what(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); } };
   const large = size === "large";
   // Their link is their yes: even if you had only asked before, one tap finishes it.
   const open = state === "none" || state === "asked" || (state === "sent" && !!code);
   const label = state === "buddies" ? getString("user.following") : open && (code || state === "asked") ? t("Accept") : state === "sent" ? t("Asked") : large ? getString("user.follow") : t("Add"); // in a list, the name needs the room
+  // In a list it only says so: it ends on their profile, once you've said yes.
+  if (!large && state === "buddies") return <span className="friend-mark"><Icon name="check" size={13} /> {label}</span>;
   return (
     <span className="stack-sm" style={{ alignItems: "center" }}>
       <span className="ask">
-        <Button size={size} variant={open ? "default" : "light"} loading={isPending || busy} onClick={() => run(open ? () => add() : () => remove())} aria-pressed={!open}>
+        <Button size={size} variant={open && (large || state === "asked") ? "default" : "light"} loading={isPending || busy} onClick={() => (state === "buddies" ? setAsking(true) : run(open ? () => add() : () => remove()))} aria-haspopup={state === "buddies" ? "dialog" : undefined}>
           {label}
           {large ? <Icon name={state === "buddies" ? "check" : state === "sent" && !open ? "clock" : "user-plus"} size={14} /> : null}
         </Button>
@@ -162,9 +166,16 @@ export function FollowButton({ userId: friendId, size = "large", code }: { userI
         <span className="tiny muted ask-note">
           {state === "buddies" && since ? <>{getString("user.following_since")} {format(new Date(since), "PPP", { locale: language === "fr" ? fr : undefined })}</>
             : state === "sent" && !open ? t("Waiting for their yes.")
-            : isPending ? null : t("Your mates can see where you are and what you're drinking. You can see theirs too.")}
+            : isPending ? null : t("Your friends can see where you are and what you're drinking. You can see theirs too.")}
         </span>
       ) : null}
+      <Sheet open={asking} onClose={() => setAsking(false)} title={t("Stop being friends?")}>
+        <p>{t("You won't see each other's visits any more, and they aren't told. To be friends again, one of you asks and the other accepts.")}</p>
+        <div className="btn-row">
+          <Button variant="light" press={() => setAsking(false)}>{t("Stay friends")}</Button>
+          <Button variant="danger" loading={busy} onClick={async () => { await run(() => remove()); setAsking(false); }}>{t("Remove")}</Button>
+        </div>
+      </Sheet>
     </span>
   );
 }

@@ -12,15 +12,15 @@ import { toast } from "./toast";
 
 /**
  * Leaves for Today, undoing the check-in made on the way here, once you've said yes: it deletes it. One that was already
- * going stays: only this step is dropped, so nothing is asked.
+ * going stays: only this step is dropped, so nothing is asked. `visitId`: on Today, for a check-in with no coffee yet.
  */
-function Cancel() {
+export function Cancel({ visitId }: { visitId?: string }) {
   const queryClient = useQueryClient();
   const remove = useDeleteUserVisit();
   const [asking, setAsking] = useState(false);
-  const made = !!queryClient.getQueryData<string[]>(["selected", "started"])?.length;
+  const made = !!visitId || !!queryClient.getQueryData<string[]>(["selected", "started"])?.length;
   const cancel = async () => {
-    const started = queryClient.getQueryData<string[]>(["selected", "started"]) ?? [];
+    const started = visitId ? [visitId] : queryClient.getQueryData<string[]>(["selected", "started"]) ?? [];
     try {
       for (const id of started) {
         await remove.mutateAsync(id);
@@ -31,7 +31,7 @@ function Cancel() {
       return toast(friendlyError(e as Error, t("Couldn't cancel your check-in. Try again.")), "error");
     }
     setAsking(false);
-    rollAway(router.home, true);
+    if (!visitId) rollAway(router.home, true);
     if (started.length) toast(t("Check-in cancelled"));
   };
   return (

@@ -47,7 +47,7 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
   const send = async () => {
     try {
       const n = await invite.mutateAsync({ place: id, userIds: picked });
-      toast(n === 1 ? t("1 mate invited") : t("%{n} mates invited", { n }), "success");
+      toast(n === 1 ? t("1 friend invited") : t("%{n} friends invited", { n }), "success");
       router.back();
     } catch (e) {
       toast(friendlyError(e, t("Couldn't send. Try again.")), "error");
@@ -68,9 +68,9 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
       {isPending ? <SkeletonList /> : people.length ? (
         <>
           {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
-          {rows(t("Your mates"), people.filter((u) => !picked.includes(u.user_id)), false)}
+          {rows(t("Your friends"), people.filter((u) => !picked.includes(u.user_id)), false)}
         </>
-      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your mates.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
+      ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your friends.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
     </Step>
   );
 }

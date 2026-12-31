@@ -1,7 +1,7 @@
 {
   "name": "Coilà",
   "short_name": "Coilà",
-  "description": "Log your coffees and see where your mates are, in Marseille.",
+  "description": "Log your coffees and see where your friends are, in Marseille.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

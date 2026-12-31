@@ -10,13 +10,22 @@ export function maxDob() {
   return d.toISOString().slice(0, 10);
 }
 
-/** Returns an error message, or null when everything is fine. */
-export function checkProfile(p: ProfileInput, taken: string[] = []): string | null {
-  for (const r of [isValidFirstName(p.firstName.trim()), isValidLastName(p.lastName.trim()), isValidUsername(p.username.trim(), taken)]) if (!r.isValid) return r.message;
-  if (!p.dob) return "Enter your date of birth.";
-  if (p.dob > maxDob()) return "You must be at least 15 years old.";
-  return null;
+export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
+
+/** What's wrong with each field; nothing in it when everything is fine. */
+export function checkProfile(p: ProfileInput): ProfileErrors {
+  const bad: ProfileErrors = {};
+  const first = isValidFirstName(p.firstName.trim()), last = isValidLastName(p.lastName.trim()), user = isValidUsername(p.username.trim());
+  if (!first.isValid) bad.firstName = first.message;
+  if (!last.isValid) bad.lastName = last.message;
+  if (!user.isValid) bad.username = user.message;
+  if (!p.dob) bad.dob = "Enter your date of birth.";
+  else if (p.dob > maxDob()) bad.dob = "You must be at least 15 years old.";
+  return bad;
 }
+
+/** Goes to the first field marked wrong, once it's drawn. */
+export const toFirstError = () => requestAnimationFrame(() => document.querySelector<HTMLElement>("form [aria-invalid='true']")?.focus());
 
 /**
  * A free username made from a name: "Éloïse Le Goff" gives eloiselegoff, then eloiselegoff1, eloiselegoff2…

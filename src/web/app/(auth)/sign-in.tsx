@@ -38,6 +38,8 @@ export default function SignIn() {
   };
   return (
     <AuthCard hero title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
+      {/* First: someone new shouldn't have to scroll to find the way in. */}
+      <nav className="auth-links auth-links--new"><Link href="/sign-up" className="link">{getString("auth.sign_up_link")}</Link></nav>
       <GoogleButton />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.login.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.login.email_placeholder")} required />
@@ -49,7 +51,6 @@ export default function SignIn() {
       </form>
       <nav className="auth-links">
         <Link href="/forgot-password" className="link">{getString("auth.forgot_password_link")}</Link>
-        <Link href="/sign-up" className="link">{getString("auth.sign_up_link")}</Link>
       </nav>
     </AuthCard>
   );

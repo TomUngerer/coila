@@ -3,7 +3,7 @@ const strings_en = {
 	auth: {
 		login: {
 			welcome: "Welcome to Marseille",
-			welcome_sub: "See which mates are out for coffee, join them, and keep an eye on how many you drink.",
+			welcome_sub: "See which friends are out for coffee, join them, and keep an eye on how many you drink.",
 			title: "Log in",
 			email_label: "Email",
 			email_placeholder: "email@address.com",
@@ -62,12 +62,12 @@ const strings_en = {
 				subtitle: "Check in somewhere new",
 			},
 			no_users: {
-				title: "With mates?",
+				title: "With friends?",
 				subtitle: "Add who you're with",
 			},
 			users: {
-				title: "With 1 mate",
-				title_plural: "With %{count} mates",
+				title: "With 1 friend",
+				title_plural: "With %{count} friends",
 				subtitle: "Has anyone else joined?",
 			},
 			drinks: {
@@ -138,7 +138,7 @@ const strings_en = {
 		},
 		users: {
 			title: "Search users",
-			selected: "Selected attendees",
+			selected: "With you",
 			suggestions: "Suggestions",
 		},
 	},
@@ -196,8 +196,8 @@ const strings_en = {
 		stat_places: "places",
 		stat_kind: "kind of coffee",
 		stat_kinds: "kinds of coffee",
-		stat_mate: "mate",
-		stat_mates: "mates",
+		stat_mate: "friend",
+		stat_mates: "friends",
 	},
 	drink: {
 		total_logs: "Times logged",
@@ -225,11 +225,11 @@ const strings_en = {
 		},
 	},
 	user: {
-		following_label: "Mates",
+		following_label: "Friends",
 		last_seen: "Last seen at",
-		follow: "Add as a mate",
-		following: "Mates",
-		following_since: "Mates since",
+		follow: "Add as a friend",
+		following: "Friends",
+		following_since: "Friends since",
 		checkins: "Check-ins",
 		unique_drinks: "Kinds of coffee",
 		unique_venues: "Places",

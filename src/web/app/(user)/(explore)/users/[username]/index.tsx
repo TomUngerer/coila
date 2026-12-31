@@ -31,7 +31,7 @@ export default function UserPage() {
           <div className="split split--profile">
             <aside><ProfileHeader user={user} code={user.invites ? ponsh : undefined} /></aside>
             <div className="stack">
-              <Nights id={user.user_id} own={user.user_id === userId} />
+              <Nights id={user.user_id} username={user.username} own={user.user_id === userId} />
             </div>
           </div>
         </div>
@@ -41,7 +41,7 @@ export default function UserPage() {
 }
 
 /** Their nights are for their buddies: the server sends nothing to anyone else (convex/lib/buddies.ts). */
-function Nights({ id, own }: { id: string; own: boolean }) {
+function Nights({ id, username, own }: { id: string; username: string; own: boolean }) {
   const { state, isPending } = useFriendRelationship(id);
   const known = own || state === "buddies";
   // The cards arrive together, rather than each pushing the next one down.
@@ -50,9 +50,9 @@ function Nights({ id, own }: { id: string; own: boolean }) {
   return (
     <>
       {known ? <UserTotals userId={id} /> : null}
-      <CapPile userId={id} own={own} />
+      <CapPile userId={id} username={username} own={own} />
       <Favourites userId={id} />
-      {known ? <RecentDays userId={id} own={own} /> : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their mates can see their visits.")}</p>}
+      {known ? <RecentDays userId={id} own={own} /> : <p className="buddies-only"><Icon name="lock" size={14} /> {t("Only their friends can see their visits.")}</p>}
     </>
   );
 }

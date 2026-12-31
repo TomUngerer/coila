@@ -15,6 +15,7 @@ import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
 import { SkMap } from "../../../ui/Skeleton";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import BigButton from "../../../ui/BigButton";
+import PressButton from "../../../ui/PressButton";
 import { useComputer } from "../../../ui/computer";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
 import { nearMiss } from "@/api/searches/drinkSearch";
@@ -99,6 +100,7 @@ export default function Explore() {
     <>
       {/* Over the map, the bar fades out into it (from the middle of the tabs down). */}
       <div ref={away} className="page page--wide explore picker slab" data-tab={tab} data-over-map={map && !query.trim() ? "true" : undefined}>
+        <h1 className="sr-only">{getString(tab === "drinks" ? "explore.drinks" : tab === "users" ? "explore.users" : "explore.locations")}</h1>
         {/* Not in the bar: that slides away, and would take the box along. */}
         <div className="explore-search" ref={searchBox}>
           <SearchInput value={query} onChange={setQuery} placeholder={t(tab === "users" ? "Name or username" : tab === "locations" ? "Café, address, type…" : "Flat white, iced, decaf…")} label={t(tab === "users" ? "Search people" : tab === "locations" ? "Search locations" : "Search coffees")} />
@@ -251,7 +253,7 @@ function Locations(p: PaneProps) {
   // Home, Work and Away are check-in choices, not places to explore.
   const real = (l: any) => !NOT_PLACES.includes(Number(l.id));
   // Nearest first, with how far each one is; neither when the phone doesn't say where it is.
-  const { coords: found, isDefault } = useCoordinates();
+  const { coords: found, isDefault, retry: locate } = useCoordinates();
   const coords = isDefault ? null : found;
   const places = useMemo(() => (data ?? []).filter(real).map((l: any) =>
     coords && l.latitude != null && l.longitude != null ? { ...l, distance: metres(coords as any, { latitude: Number(l.latitude), longitude: Number(l.longitude) }) } : l,
@@ -302,6 +304,11 @@ function Locations(p: PaneProps) {
   return (
     <>
     {!p.query.trim() ? <PlaceChips labels={labels} mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
+    {isDefault && !p.query.trim() && navigator.geolocation ? (
+      <PressButton className="slot locate" onClick={async () => { if (!(await locate())) toast(t("Allow location for Coilà in your phone's settings, then try again."), "error"); }}>
+        <i className="fa-solid fa-location-crosshairs" aria-hidden="true" /> {t("Show the cafés near me")}
+      </PressButton>
+    ) : null}
     <Pane {...p} recent={(mine || has.length) && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""} ${has}`}
       recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : names(amenities, has) || (near ? t("Near you") : t("All places"))}
       matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
@@ -322,11 +329,11 @@ function Users(p: PaneProps) {
   const isMate = (u: any) => mates.has(String(u.user_id));
   const others = useMemo(() => (data ?? []).filter((u: any) => u.user_id !== userId), [data, userId]);
   const n = others.filter(isMate).length;
-  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Mates"), n], ["others", t("Not mates yet"), others.length - n]];
+  const chips: [typeof show, string, number][] = [["all", t("All"), others.length], ["buddies", t("Friends"), n], ["others", t("Not friends yet"), others.length - n]];
   const searching = !!p.query.trim();
   const listed = searching || show === "all" ? others : others.filter((u: any) => isMate(u) === (show === "buddies"));
-  // New faces first.
-  const rank = (list: any[]) => [...list].sort((a, b) => Number(isMate(a)) - Number(isMate(b)));
+  // Your friends first.
+  const rank = (list: any[]) => [...list].sort((a, b) => Number(isMate(b)) - Number(isMate(a)));
   return (
     <>
     {!searching && !isPending && !buddiesPending && (n || show !== "all") ? (
@@ -339,7 +346,7 @@ function Users(p: PaneProps) {
       </div>
     ) : null}
     <Pane {...p} recent={searching || show === "all" ? p.recent : []} all={listed} isPending={isPending || buddiesPending} error={error} idKey="user_id" rank={rank} list={`people ${show}`}
-      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your mates") : show === "others" ? t("Not mates yet") : t("Everyone")}
+      recentTitle={getString("explore.recent_users")} suggestedTitle={show === "buddies" ? t("Your friends") : show === "others" ? t("Not friends yet") : t("Everyone")}
       matches={(u, q) => [u.username, u.f_name, u.l_name, `${u.f_name} ${u.l_name}`].some((s) => normalizeString(s ?? "").includes(q))}
       row={(u) => <UserRow user={u} photo={36} press="main" onClick={() => p.open(u)} />} />
     </>

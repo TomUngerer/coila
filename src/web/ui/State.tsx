@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Loading } from "../router";
+import { friendlyError } from "./errors";
 import { t } from "./i18n";
 import { SkRows } from "./Skeleton";
 
@@ -17,12 +19,15 @@ export function Empty({ title, children, action, icon }: { title: ReactNode; chi
   );
 }
 
+/** Something couldn't be loaded, and a way to try again: `retry`, or else whatever failed on this screen. */
 export function ErrorNotice({ error, retry }: { error: unknown; retry?: () => void }) {
-  const msg = error instanceof Error ? error.message : "Something went wrong.";
+  const queryClient = useQueryClient();
+  const msg = useMemo(() => friendlyError(error, t("Something went wrong. Give it another go.")), [error]);
+  const again = retry ?? (() => queryClient.refetchQueries({ type: "active", predicate: (x) => x.state.status === "error" }));
   return (
     <div className="notice notice--error stack-sm" role="alert">
       <p>{msg}</p>
-      {retry ? <button type="button" className="link" onClick={retry}>{t("Try again")}</button> : null}
+      <button type="button" className="link" onClick={() => again()}>{t("Try again")}</button>
     </div>
   );
 }

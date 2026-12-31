@@ -4,7 +4,7 @@ import { fr } from "date-fns/locale";
 import { useDeleteNotification, useMarkNotificationsRead, useNotifications, useReadNotification, useUnreadNotification, useSeeNotifications, type Notification } from "@/api/notifications";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../../../router";
-import { useCheers } from "@/api/friends";
+import { useCheers, useFriendRelationship } from "@/api/friends";
 import { useJoin, useOutings } from "@/api/outings";
 import { opensAt } from "../../../../../convex/lib/opens";
 import { EDITOR_CHANGES } from "../../../../../convex/lib/caps";
@@ -39,7 +39,7 @@ export default function Notifications() {
   useEffect(() => { if (fresh && !see.isPending) see.mutate(); }, [fresh]);
 
   if (isPending) return <div className="page"><SkeletonList /></div>;
-  if (!data.length) return <div className="page"><AlertsOffer /><Empty icon={<Icon name="bell" regular size={28} />} title={t("No notifications yet.")}>{t("When someone adds you as a mate, checks in with you or logs a coffee nearby, you'll see it here.")}</Empty></div>;
+  if (!data.length) return <div className="page"><AlertsOffer /><Empty icon={<Icon name="bell" regular size={28} />} title={t("No notifications yet.")}>{t("When someone adds you as a friend, checks in with you or logs a coffee nearby, you'll see it here.")}</Empty></div>;
   const list = (some: Notification[]) => (
       <ul className="notes" data-read={some[0].read || undefined}>
         {some.map((n) => (
@@ -55,6 +55,8 @@ export default function Notifications() {
             </Row>
             {(n.kind === "cheers" || n.kind === "cheers_back") && n.actor_id && data.find((x) => x.actor_id === n.actor_id && x.kind?.startsWith("cheers"))?.id === n.id
               ? <CheersBack to={n.actor_id} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
+            {n.kind === "follow" && n.actor_id && data.find((x) => x.kind === "follow" && x.actor_id === n.actor_id)?.id === n.id
+              ? <AcceptThem from={n.actor_id} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
             {n.kind === "invite" && data.find((x) => x.kind === "invite" && x.actor === n.actor)?.id === n.id
               ? <JoinThem host={n.actor} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
           </SwipeRow>
@@ -81,6 +83,16 @@ function CheersBack({ to, onDone }: { to: string; onDone: () => void }) {
   return <Button size="small" variant="primary" className="note-act cheers" loading={busy} onClick={run}><Cheers />{t("Cheers back!")}</Button>;
 }
 
+/** Under a friend request, while it's waiting for your yes. */
+function AcceptThem({ from, onDone }: { from: string; onDone: () => void }) {
+  const { state, busy, add } = useFriendRelationship(from);
+  if (state !== "asked") return null;
+  const run = async () => {
+    try { await add(); toast(t("You're friends now")); onDone(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
+  };
+  return <Button size="small" variant="light" className="note-act note-join" loading={busy} onClick={run}>{t("Accept")}</Button>;
+}
+
 /** Under an invitation, until you've said yes or it's over. Today then shows the way there. */
 function JoinThem({ host, onDone }: { host: string | null; onDone: () => void }) {
   const { data } = useOutings();
@@ -90,7 +102,7 @@ function JoinThem({ host, onDone }: { host: string | null; onDone: () => void })
   const run = async () => {
     try { await join.mutateAsync(plan.host_id); onDone(); router.push("/"); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };
-  return <Button size="small" variant="light" className="note-act note-join" loading={join.isPending} onClick={run}>{t("Join")}</Button>;
+  return <Button size="small" variant="light" className="note-act note-join" loading={join.isPending} onClick={run}>{t("I'm coming")}</Button>;
 }
 
 /** Opens what it's about (convex/lib/opens.ts). With nothing to open, a tap marks it read. */
@@ -110,8 +122,8 @@ function Body({ n }: { n: Notification }) {
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
   if (n.kind === "editor_ask") return <>{who} {t("has %{n} approved changes. Do they get the Coilà bean?", { n: EDITOR_CHANGES })}</>;
-  if (n.kind === "follow") return <>{who} {t("wants to add you as a mate.")}</>;
-  if (n.kind === "buddies") return <>{who} {t("and you are now mates!")}</>;
+  if (n.kind === "follow") return <>{who} {t("wants to add you as a friend.")}</>;
+  if (n.kind === "buddies") return <>{who} {t("and you are now friends!")}</>;
   if (n.kind === "cheers") return <>{who} {t("says")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "cheers_back") return <>{who} {t("answers")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;

@@ -9,7 +9,7 @@ const why = (s: AlertState | null) =>
   s === "install" ? t("On iPhone, add Coilà to your home screen first: tap Share, then Add to Home Screen, and open it from there.")
   : s === "blocked" ? t("Notifications are blocked for Coilà. Allow them in your browser's or phone's settings.")
   : s === "none" ? t("This browser can't get notifications.")
-  : t("Invites, mates heading your way and nearby coffees, even when Coilà is closed.");
+  : t("Invites, friends heading your way and nearby coffees, even when Coilà is closed.");
 
 function useAlertSwitch() {
   const alerts = usePhoneAlerts();
@@ -34,7 +34,7 @@ export function AlertsSetting() {
 export function AlertsRow() {
   const { state, busy, set } = useAlertSwitch();
   if (state === null || state === "none") return null;
-  return <MenuSwitch icon="bell" label={t("Phone notifications")} sub={t("Invites and mates on the way")} checked={state === "on" !== busy} onChange={(on) => { if (!busy) set(on); }} />;
+  return <MenuSwitch icon="bell" label={t("Phone notifications")} sub={t("Invites and friends on the way")} checked={state === "on" !== busy} onChange={(on) => { if (!busy) set(on); }} />;
 }
 
 /** Above the list of notifications, until they're on. */

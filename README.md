@@ -1,6 +1,6 @@
 # Coilà
 
-Boilà's sister: log your coffees and see where your mates are, in the cafés of Marseille. Copied from Boilà on 30 December
+Boilà's sister: log your coffees and see where your friends are, in the cafés of Marseille. Copied from Boilà on 30 December
 2026, without strengths, sizes, happy hours or the next day's mood. It has its own database, accounts and address.
 
 The code still says `drinks` (coffees), `caps` (coffee beans) and `glass` (the cup) in places, so that a fix made in Boilà can be
@@ -85,7 +85,7 @@ with `node scripts/email-images.mjs`. Release the site before the backend when p
 
 - **Capitals:** the thing a page is about is set in capitals (a place, coffee or person on its own page, the Calendar month and its totals), as in the Android app. The same names inside lists, rows and sentences stay in normal case.
 - **Amounts:** a number of coffees, nothing else: `coffees(3)` ("3 coffees" / "3 cafés") or `coffeeWord(3)` from `src/web/ui/i18n.ts`.
-- **Words:** "mates" / "potes", never "friends", "buddies" or "followers" on screen. The code still says buddies.
+- **Words:** "friends" / "potes", never "mates" (Boilà's word), "buddies" or "followers" on screen. The code still says buddies.
 - **Language:** the app starts in French until someone picks English. Every string the web screens add goes through `t("English text")` in `src/web/ui/i18n.ts`, with its French in the `FR` table. The Android app's own strings stay in `src/shared/constants/strings`.
 - Every `t("…")` text needs a French entry in `src/web/ui/i18n.ts`. `npm run check:i18n` lists any that are missing (it also runs before `npm run build`). Screen titles in the layouts are translated by the router, so they need entries too.
 - Numbers go through `nf()`. French strings use a narrow no-break space before `? ! ; :`.

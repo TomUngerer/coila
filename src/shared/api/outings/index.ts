@@ -32,7 +32,7 @@ const useOutingMutation = <A, R>(mutationFn: (x: A) => Promise<R>) => {
 	return useMutation({ mutationFn, onSettled: () => queryClient.invalidateQueries({ queryKey: ["outings"] }) })
 }
 export const useJoin = () => useOutingMutation((hostId: string) => m(api.outings.join, { hostId: hostId as any }))
-export const useLeaveOuting = () => useOutingMutation((hostId: string) => m(api.outings.leave, { hostId: hostId as any }))
+export const useLeaveOuting = () => useOutingMutation(({ hostId, undo }: { hostId: string; undo?: boolean }) => m(api.outings.leave, { hostId: hostId as any, undo }))
 export const useInviteOut = () => useOutingMutation((x: { place: number; userIds: string[] }) => m(api.outings.invite, x as any))
 
 /** The plans Today has a card for: three at most, and not for the bar you're already in (`at`). */

@@ -41,14 +41,14 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 		setSelectedUserIds((prev) => prev.filter((uid) => uid !== id))
 	}
 
-	const { searchResults, buddies, suggestions, selectedUsers } = useMemo(() => {
-		if (isLoading || error) return { searchResults: [], buddies: [], suggestions: [], selectedUsers: [] }
+	const { searchResults, buddies, selectedUsers } = useMemo(() => {
+		if (isLoading || error) return { searchResults: [], buddies: [], selectedUsers: [] }
 
 		const buddyIds = new Set(friendsData.map((u) => u.user_id))
 		const free: User[] = (allUsers ?? [])
 			.filter((u) => u.user_id !== userId && !selectedUserIds.includes(u.user_id))
 			.map((u) => ({ user_id: u.user_id, f_name: u.f_name, l_name: u.l_name, username: u.username, isFriends: buddyIds.has(u.user_id) }))
-		// Your buddies, all of them; a few other people only when there's room.
+		// Only your friends are offered; anyone else is found by name.
 		const mates = free.filter((u) => u.isFriends)
 		const others = free.filter((u) => !u.isFriends)
 
@@ -57,7 +57,6 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 		return {
 			searchResults: wanted ? [...mates.filter(found), ...others.filter(found)].slice(0, 10) : [],
 			buddies: mates,
-			suggestions: others.slice(0, Math.max(0, 10 - mates.length)),
 			selectedUsers: (allUsers ?? []).filter((u) => selectedUserIds.includes(u.user_id)),
 		}
 	}, [allUsers, friendsData, isLoading, error, query, selectedUserIds, userId])
@@ -71,7 +70,6 @@ const useUserSearch = (userId: string, initial?: string[]) => {
 		handleRemoveUserId,
 		searchResults,
 		buddies,
-		suggestions,
 		selectedUsers,
 		isLoading,
 		error,

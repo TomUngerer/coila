@@ -20,7 +20,7 @@ export default function Me() {
         <aside className="stack">
           <MeHeader user={{ ...me, user_id: userId }} />
           <div className="btn-row">
-            <Link href="/me/relationships" className="btn btn--light btn--small"><Dancers n={2} /> {t("Mates")}</Link>
+            <Link href="/me/relationships" className="btn btn--light btn--small"><Dancers n={2} /> {t("Friends")}</Link>
             <Link href="/invite" className="btn btn--light btn--grey btn--small"><Icon name="user-plus" size={14} /> {t("Invite friends")}</Link>
             <Link href="/groups" className="btn btn--light btn--small"><Icon name="users" size={14} /> {t("Groups")}</Link>
           </div>

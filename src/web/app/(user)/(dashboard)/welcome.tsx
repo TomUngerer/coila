@@ -22,7 +22,7 @@ function Mates() {
   return (
     <>
       <ul className="menu">
-        <MenuSwitch icon="ninja" label={t("Ninja mode")} sub={t("Only you can see this visit")} checked={ninja} onChange={(on) => update.mutate({ updates: { ninja: on } })} />
+        <MenuSwitch icon="ninja" label={t("Ninja mode")} sub={t("Hides all your visits from everyone")} checked={ninja} onChange={(on) => update.mutate({ updates: { ninja: on } })} />
       </ul>
       <BigButton tone="grey" disabled={!url} onClick={"share" in navigator ? share : copy}><Icon name="user-plus" size={17} /> {t("Invite friends")}</BigButton>
     </>
@@ -36,11 +36,11 @@ export default function Welcome() {
   const [at, setAt] = useState(0);
 
   const pages: { title: string; art: ReactNode; text: string; more?: ReactNode }[] = [
-    { title: t("Check in and log your coffees"), art: <CupDemo label={t("Pour it again")} />, text: t("Choose where you are, then your coffee. One tap and it's counted.") },
+    { title: t("Check in and log your coffees"), art: <CupDemo label={t("Pour it again")} />, text: t("Say where you are, then what you're having. That's it.") },
     { title: t("Sitting in or to go?"), art: <TakeawayArt />, text: t("Coilà learns your usual for each, and at home too. After that, it's one tap.") },
     { title: t("Your coffees, day by day"), art: <Icon name="calendar-check" size={84} />, text: t("The Calendar keeps every café and every coffee. Forgot one? Add it to the day it was.") },
-    { title: t("Find your mates"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your mates are out, and let them see you. Want a coffee in peace? Go ninja."), more: <Mates /> },
-    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your mates are out, and keep Coilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
+    { title: t("Find your friends"), art: me?.ninja ? <Icon name="ninja" size={92} /> : <PeopleArt friends />, text: t("See where your friends are out, and let them see you. Want a coffee in peace? Go ninja."), more: <Mates /> },
+    { title: t("Ready?"), art: <Logo size={120} />, text: t("Know when your friends are out, and keep Coilà one tap away."), more: <ul className="menu"><AlertsRow /><InstallRow /></ul> },
   ];
   const last = at === pages.length - 1;
   const go = (n: number) => { setAt(Math.max(0, Math.min(pages.length - 1, n))); scrollTo(0, 0); };

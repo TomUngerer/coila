@@ -160,7 +160,8 @@ function DeleteVisit({ visit, onClose }: { visit: any; onClose: () => void }) {
 
 function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const queryClient = useQueryClient();
-  const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  // In the order you had them, like the visits.
+  const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   /** Opens the visit to edit it; with a drink, on that drink (Back then shows the visit, to save it). */
   const edit = (one?: any) => {
     queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);

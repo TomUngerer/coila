@@ -25,8 +25,19 @@ function write(next: PendingDrink[]) {
 }
 
 export function enqueue(d: Omit<PendingDrink, "key">) {
-  write([...read(), { ...d, key: newId() }]);
+  const key = newId();
+  write([...read(), { ...d, key }]);
+  return key;
 }
+
+/** Take one back before it's sent. False when it has already gone. */
+export function dequeue(key: string) {
+  if (!read().some((x) => x.key === key)) return false;
+  write(read().filter((x) => x.key !== key));
+  return true;
+}
+/** The same coffee, waiting since less than `ms` ago. */
+export const waitsAlready = (drink: number, now: number, ms: number) => read().some((x) => x.drink_id === drink && now - +new Date(x.timestamp) < ms);
 
 /** Signing out drops them (after asking, in Settings). */
 export const clearPending = () => write([]);

@@ -8,5 +8,5 @@ import { t } from "../../../../ui/i18n";
 export default function MyRelationships() {
   const { userId } = useAuth();
   const { type } = useLocalSearchParams<{ type?: string }>();
-  return userId ? <Relationships id={userId} title={t("Mates")} type={type ?? "friends"} /> : <Loading />;
+  return userId ? <Relationships id={userId} title={t("Friends")} type={type ?? "friends"} /> : <Loading />;
 }

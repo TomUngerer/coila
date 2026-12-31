@@ -29,6 +29,7 @@ import { t } from "../../../../../ui/i18n";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useSetRegular, useUsuals, type When } from "@/api/visits/usuals";
 import BigButton from "../../../../../ui/BigButton";
+import Sheet from "../../../../../ui/Sheet";
 import { Row } from "../../../../../ui/rows";
 import { useLogDrink } from "../../../../../ui/useLogDrink";
 
@@ -48,8 +49,14 @@ export default function DrinkPage() {
   // Checked in somewhere: log this drink there in one tap. Otherwise check in first, with it already chosen.
   const { data: current, isPending: looking } = useUserVisitCurrent(userId);
   const { log, isPending: logging } = useLogDrink();
-  const have = (name: string) => {
-    if (current?.id) return log(current, { id: num, name });
+  // At a café, asked first: which cup it was in counts for your usuals, and on Today.
+  const [asking, setAsking] = useState(false);
+  const have = (name: string, to_go?: boolean) => {
+    if (current?.id) {
+      if (to_go === undefined && hasPage(Number(current.location?.id))) return setAsking(true);
+      setAsking(false);
+      return log(current, { id: num, name, to_go: !!to_go });
+    }
     queryClient.setQueryData(["selected", "location"], null);
     queryClient.setQueryData(["selected", "having"], { id: num, name });
     router.push("/check-in/place");
@@ -85,6 +92,12 @@ export default function DrinkPage() {
           <BigButton className="place-go" loading={logging} disabled={looking} sub={t(current?.id || looking ? "log it" : "check in and log it")} onClick={() => have(drink.name)}>
             {t("Having one now?")}
           </BigButton>
+          <Sheet open={asking} onClose={() => setAsking(false)} title={t("Sitting in or to go?")}>
+            <div className="today-row sit-go-ask">
+              <BigButton tone="tint" onClick={() => have(drink.name, false)}><Icon name="coffee-cup" size={20} /> {t("Sitting in")}</BigButton>
+              <BigButton tone="tint" onClick={() => have(drink.name, true)}><Icon name="takeaway" size={22} /> {t("To go")}</BigButton>
+            </div>
+          </Sheet>
           <Recipe name={drink.name} />
 
           {coming(asked, logged, places, mates, usual) ? <SkBelow rows /> : <>
@@ -157,7 +170,7 @@ function TasteButton({ icon, tone, label, on, onClick }: { icon: string; tone: "
 /** The cafés where your mates like it, and who: the best answer to "where should I have one?". */
 function MatesLikeIt({ places }: { places: MatesLike[] }) {
   return (
-    <Card className="had-at" title={t("Where your mates like it")}>
+    <Card className="had-at" title={t("Where your friends like it")}>
       <StackList items={places} row={(x) => (
         <Row
           press="main" onClick={() => router.push(`/places/${x.id}`)}

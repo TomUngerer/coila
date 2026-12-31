@@ -110,7 +110,7 @@ export default function AddLocation() {
       steps={<Steps at={0} friends={along} onConfirm={unsaved ? (to) => checkIn(Number(picked!.id), to) : undefined} />}
       cancel
       list={!picked}
-      foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : null}
+      foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : hideBox}
     >
       {having ? <p className="step-note">{t("For your coffee:")} <b>{having.name}</b></p> : null}
       {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{placeName(here)}</b>{q}</p> : null}
@@ -123,7 +123,6 @@ export default function AddLocation() {
         </>
       ) : (
         <>
-          {hideBox}
           <LocationPicker inStep exclude={here ? Number(here.id) : undefined} onPick={pick} />
           {canEdit ? <p className="step-note">{getString("home.actions.location.not_in_the_list")} <Link href="/places/new">{getString("home.actions.location.add_it")}</Link></p> : null}
         </>

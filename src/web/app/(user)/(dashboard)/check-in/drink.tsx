@@ -9,8 +9,7 @@ import useStrings from "@/constants/strings";
 import { Link, router } from "../../../../router";
 import BigButton from "../../../../ui/BigButton";
 import { coming } from "../../../../ui/coming";
-import { Segmented } from "../../../../ui/Field";
-import Icon from "../../../../ui/Icon";
+import SitGo from "../../../../ui/SitGo";
 import Step from "../../../../ui/Step";
 import Steps from "../../../../ui/Steps";
 import { rollAway } from "../../../../ui/circle";
@@ -56,16 +55,13 @@ export default function AddDrink() {
     if (!current?.id || isPending) return;
     log(current, { id: d.id, name: d.name, to_go }, { onLogged: () => { choose(null); rollAway(() => router.replace("/")); } });
   };
-  const say = atCafe ? (
-    <Segmented<"sit" | "go"> label={t("Sitting in or to go?")} value={toGo ? "go" : "sit"} onChange={(x) => setToGo(x === "go")}
-      options={[{ value: "sit", label: <><Icon name="coffee-cup" size={17} /> {t("Sitting in")}</> }, { value: "go", label: <><Icon name="takeaway" size={19} /> {t("To go")}</> }]} />
-  ) : null;
+  const say = atCafe ? <SitGo toGo={toGo} onChange={setToGo} /> : null;
   if (added?.id) {
     return (
       <Step title={getString("home.actions.drink.title")} steps={<Steps at={2} />} back={() => choose(null)}
         foot={<BigButton loading={isPending} disabled={!current?.id} onClick={() => submit(added)}>{getString("home.actions.drink.submit")}</BigButton>}>
         <BigButton tone="tint" onClick={() => choose(null)} sub={t("change")}>{added.name}</BigButton>
-        {say ? <div className="slab sit-go">{say}</div> : null}
+        {say}
       </Step>
     );
   }
@@ -75,7 +71,7 @@ export default function AddDrink() {
       {coming(visit, usual) ? <SkeletonList /> : (
         <>
           {/* First how, then your usual for that: the two never disagree. */}
-          {say ? <div className="slab sit-go">{say}</div> : null}
+          {say}
           {yours ? (
             <div className="usuals"><BigButton tone="tint" disabled={isPending} sub={t("your usual")} onClick={() => submit(yours)}>{yours.name}</BigButton></div>
           ) : atCafe && (sit || go) ? (

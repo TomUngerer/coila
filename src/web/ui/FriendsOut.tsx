@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useBuddies } from "@/api/friends";
+import { Link } from "../router";
 import { useFriendsOut } from "@/api/visits";
 import { plansShown, useJoin, useOutings } from "@/api/outings";
 import { hasPage, placeName } from "./placePage";
@@ -40,7 +42,7 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   const shown = all || data.length <= max + 1 ? data : data.slice(0, max);
   return (
     <section className="recent out-now" aria-labelledby="out-now-title">
-      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Mates out today")}</h2>
+      <h2 id="out-now-title"><span className="out-now-dot" aria-hidden="true" /> {t("Friends out today")}</h2>
       <ul>
         {shown.map((f) => (
           <li key={f.user_id}>
@@ -61,6 +63,14 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
       </ul>
     </section>
   );
+}
+
+/** For someone with no friends here yet: what Today would show, and how to get there. */
+export function NoFriendsYet() {
+  const { userId } = useAuth();
+  const { buddies, isPending, error } = useBuddies(userId);
+  if (isPending || error || buddies.length) return null;
+  return <p className="step-note no-friends">{t("When your friends are out, you'll see where here.")} <Link href="/invite">{t("Invite friends")}</Link></p>;
 }
 
 /** "I'm coming": they're told, and Today shows the way there, in a card at the top. */

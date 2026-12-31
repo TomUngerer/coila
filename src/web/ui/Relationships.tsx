@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { useBuddies } from "@/api/friends";
 import { normalizeString } from "@/helpers/normalizeString";
 import { useAuth } from "@/providers/AuthProvider";
-import { Screen } from "../router";
+import { router, Screen } from "../router";
+import BigButton from "./BigButton";
+import Icon from "./Icon";
 import { SearchInput, Segmented } from "./Field";
 import { UserRow } from "./rows";
 import { Empty, SkeletonList } from "./State";
@@ -30,7 +32,7 @@ export default function Relationships({ id, title, type }: { id: string; title: 
   const searchBox = useAboveKeyboard();
   const loading = theirs.isPending || mine.isPending;
   const n = (k: Tab) => loading ? "–" : lists[k].length;
-  const label = (k: Tab) => k === "mutual" ? t("%{n} mutual", { n: n("mutual") }) : k === "asked" ? t(lists.asked.length === 1 ? "%{n} request" : "%{n} requests", { n: n("asked") }) : t(lists.friends.length === 1 ? "%{n} mate" : "%{n} mates", { n: n("friends") });
+  const label = (k: Tab) => k === "mutual" ? t("%{n} mutual", { n: n("mutual") }) : k === "asked" ? t(lists.asked.length === 1 ? "%{n} request" : "%{n} requests", { n: n("asked") }) : t(lists.friends.length === 1 ? "%{n} friend" : "%{n} friends", { n: n("friends") });
   // Any list that long, so the box stays put when you change tab.
   const search = !loading && (!!query || tabs.some((k) => lists[k].length >= SEARCH_FROM));
   const find = search ? normalizeString(query) : "";
@@ -43,7 +45,7 @@ export default function Relationships({ id, title, type }: { id: string; title: 
         <Segmented<Tab> label={t("Show")} value={tab} onChange={setTab} options={tabs.map((k) => ({ value: k, label: label(k) }))} />
         {loading ? <SkeletonList rows={4} /> : rows.length ? (
           <ul className="list list--cards">{rows.map((u) => <li key={u.user_id}><UserRow user={u.user} href={`/@${u.user.username}`} follow={u.user_id !== userId} /></li>)}</ul>
-        ) : <Empty title={find ? t("No one goes by that name.") : tab === "mutual" ? t("No mates in common yet.") : tab === "asked" ? t("No requests.") : t("No mates yet.")} />}
+        ) : <Empty title={find ? t("No one goes by that name.") : tab === "mutual" ? t("No friends in common yet.") : tab === "asked" ? t("No requests.") : t("No friends yet.")} action={!find && isMe && !lists.friends.length ? <div className="empty-acts"><BigButton onClick={() => router.push("/invite")}><Icon name="user-plus" size={17} /> {t("Invite friends")}</BigButton><BigButton tone="grey" onClick={() => router.push("/explore?tab=people")}>{t("Find people")}</BigButton></div> : undefined} />}
       </div>
     </>
   );

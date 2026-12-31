@@ -42,13 +42,13 @@ export default function Settings() {
         <MenuRow href="/settings/account" icon="gear" label={t("My account")} />
         {me?.googleOnly ? null : <MenuRow href="/settings/password" icon="key" label={t("Change password")} />}
       </MenuGroup>
-      <MenuGroup title={t("Privacy")} note={t("Go invisible. Your visits are hidden from everyone, including past ones. Your name is also removed from your mates' visits. Your likes stay visible.")}>
+      <MenuGroup title={t("Privacy")} note={t("Go invisible. Your visits are hidden from everyone, including past ones. Your name is also removed from your friends' visits. Your likes stay visible.")}>
         <MenuSwitch icon="ninja" label={t("Ninja mode")} checked={update.isPending ? !!update.variables?.updates.ninja : !!me?.ninja} onChange={(ninja) => update.mutate({ updates: { ninja } }, { onSuccess: () => toast(t(ninja ? "Ninja mode on" : "Ninja mode off")) })} />
       </MenuGroup>
       <MenuGroup title={t("App")}>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />
         <MenuRow href="/notifications" icon="bell" label={t("Notifications")} />
-        <MenuRow href="/groups" icon="users" label={t("Mate groups")} />
+        <MenuRow href="/groups" icon="users" label={t("Friend groups")} />
         <InstallRow />
       </MenuGroup>
       {isAdmin ? (
@@ -66,9 +66,9 @@ export default function Settings() {
       <MenuGroup>
         <MenuRow onClick={() => setConfirm(true)} icon="arrow-right-from-bracket" label={t("Sign out")} tone="danger" />
       </MenuGroup>
-      <p className="center small muted">Coilà · Marseille · v{VERSION}<br /><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("Maps © OpenStreetMap contributors")}</a></p>
+      <p className="center small muted">Coilà · Marseille · v{VERSION}<br /><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("Maps © OpenStreetMap contributors")}</a><br />{t("an app by")} <a href="https://tomungerer.com" target="_blank" rel="noopener">Tom Ungerer</a></p>
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={t("Sign out?")}>
-        <p>{t("You'll need your email and password to get back in.")}</p>
+        <p>{t(me?.googleOnly ? "Sign in with Google to get back in." : "You'll need your email and password to get back in.")}</p>
         {waiting ? <p className="bold">{t("Coffees not sent yet: %{n}. Signing out deletes them.", { n: waiting })}</p> : null}
         {!online ? <p className="bold">{t("You need a connection to sign out.")}</p> : null}
         <div className="btn-row">

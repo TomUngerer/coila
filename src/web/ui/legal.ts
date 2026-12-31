@@ -12,7 +12,7 @@ export const CONTACT = "hello@coila.app";
 export const PRIVACY: Both = {
   en: [
     { title: "In short", body: [
-      "Coilà keeps what you tell it so it can show you your coffees and where you had them, and show them to the mates you choose. No ads, no trackers, and your data isn't sold.",
+      "Coilà keeps what you tell it so it can show you your coffees and where you had them, and show them to the friends you choose. No ads, no trackers, and your data isn't sold.",
       `Coilà is run by Tom Ungerer, an individual in Marseille, France, who is responsible for your data. Write to ${CONTACT} about anything here.`,
     ] },
     { title: "What Coilà keeps", body: [
@@ -21,29 +21,29 @@ export const PRIVACY: Both = {
         "If you add them: a photo, your gender.",
         "Your visits: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the coffees you log, with whether each was to go. Coilà works out your usual coffee from them, for you alone. If you choose your usual coffees yourself, only you see those too.",
         "The places you like, don't like or have tried, and the cafés where you liked a coffee or didn't.",
-        "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
+        "Your friends, friend groups, invitations, notifications, and when you last sent a friend a cheers.",
         "Places and coffees you add, the changes you suggest or make, and whether you have the Coilà bean. Your coffee beans are worked out from them and from your visits.",
         "If you allow notifications: the address your browser gives us to reach your phone.",
       ],
     ] },
     { title: "Your location", body: [
       "Coilà only uses your location if you allow it, and only while the app is open. It's used to show what's near you.",
-      "If “a mate is having a coffee near you” alerts are on, Coilà also keeps the last place the app was open, rounded to about 100 metres. Only the latest one is kept, it's ignored after two hours, it's never shown to anyone, and turning the alerts off deletes it.",
+      "If “a friend is having a coffee near you” alerts are on, Coilà also keeps the last place the app was open, rounded to about 100 metres. Only the latest one is kept, it's ignored after two hours, it's never shown to anyone, and turning the alerts off deletes it.",
     ] },
     { title: "Who sees what", body: [
       [
-        "Anyone with an account: your username, name, photo, mates, Coilà bean and how many golden coffee beans you have, and the places you like or don't like.",
-        "Your mates, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank, and the coffees you liked there. Mates nearby can be told when you log a coffee.",
+        "Anyone with an account: your username, name, photo, friends, Coilà bean and how many golden coffee beans you have, and the places you like or don't like.",
+        "Your friends, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank, and the coffees you liked there. Friends nearby can be told when you log a coffee.",
         "Coilà's admins: the places and coffees you add or correct, with your username, so they can check them.",
         "Only you: private visits, your email address, date of birth and gender.",
       ],
       "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. The places you like, and invitations you send or accept, still show.",
       "A place's page also tells everyone how many visits and visitors it has had: numbers only, never who. Private visits and people in ninja mode aren't counted.",
-      "A mate is someone you've accepted and who has accepted you. The person who runs Coilà can access the database to keep it working, fix problems and answer requests.",
+      "A friend is someone you've accepted and who has accepted you. The person who runs Coilà can access the database to keep it working, fix problems and answer requests.",
     ] },
     { title: "Why we're allowed to", body: [
       [
-        "To give you the service you signed up for: your account, visits, coffees and mates.",
+        "To give you the service you signed up for: your account, visits, coffees and friends.",
         "Because you agreed: your location, notifications, and your optional details. You can change your mind at any time by turning them off or deleting them.",
         "Because we have a fair reason to: keeping Coilà secure and working.",
       ],

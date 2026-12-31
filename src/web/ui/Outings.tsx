@@ -30,6 +30,11 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
     try { await run(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };
   const mates = p.mates ?? [];
+  // A slip of the thumb: the card can come straight back.
+  const no = () => attempt(async () => {
+    await leave.mutateAsync({ hostId: p.host_id });
+    toast(p.place.name, "info", { label: t(p.going ? "You're not going" : "Invitation declined"), action: { label: t("Undo"), run: () => attempt(() => leave.mutateAsync({ hostId: p.host_id, undo: true })) } });
+  });
   // Checked in with them, and with whoever was with you at the last bar. `pick`: then who else is there, their mates picked to start with.
   const arrive = (pick = false) => attempt(async () => {
     const now = new Date();
@@ -43,19 +48,30 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
     router.push("/check-in/people");
   });
   const { latitude: lat, longitude: lng } = p.place;
+  // Checked in already: one row, so your coffee stays in sight on a small phone.
+  if (visit) return (
+    <section className="outing outing--row" aria-label={p.place.name}>
+      <p>
+        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
+        <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
+      </p>
+      <BigButton tone="tint" loading={join.isPending || insert.isPending} disabled={busy} onClick={() => (p.going ? arrive() : attempt(() => join.mutateAsync(p.host_id)))}>{t(p.going ? "I'm there" : "I'm coming")}</BigButton>
+      <button type="button" className="icon-btn" disabled={busy} aria-label={t(p.going ? "not going" : "not today")} onClick={no}><Icon name="xmark" size={18} /></button>
+    </section>
+  );
   return (
     <section className="outing" aria-label={p.place.name}>
       <p>
         {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
         <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
-        {p.going ? <small>{mates.length ? <>{t("with")} <button type="button" className="link outing-mates" disabled={busy} onClick={() => arrive(true)}>{t("@%{name} and their mates", { name: p.host })}</button></> : t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
+        {p.going ? <small>{mates.length ? <>{t("with")} <button type="button" className="link outing-mates" disabled={busy} onClick={() => arrive(true)}>{t("@%{name} and their friends", { name: p.host })}</button></> : t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
       </p>
       <div className="today-row">
         {p.going ? <BigButton tone="tint" loading={insert.isPending} disabled={busy} onClick={() => arrive()}>{t("I'm there")}</BigButton>
           : <BigButton tone="tint" loading={join.isPending} disabled={busy} onClick={() => attempt(() => join.mutateAsync(p.host_id))}>{t("I'm coming")}</BigButton>}
         {lat != null && lng != null ? <PressLink className="outing-map" href={mapsUrl(p.place.name, lat, lng)} target="_blank" rel="noreferrer" aria-label={t("Open in a map")}><Icon name="map-location-dot" size={20} /></PressLink> : null}
       </div>
-      <button type="button" className="step-cancel" disabled={busy} onClick={() => attempt(() => leave.mutateAsync(p.host_id))}>{t(p.going ? "not going" : "not today")}</button>
+      <button type="button" className="step-cancel" disabled={busy} onClick={no}>{t(p.going ? "not going" : "not today")}</button>
     </section>
   );
 }

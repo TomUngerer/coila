@@ -6,7 +6,7 @@ import { t } from "./i18n";
 import { slashed, toIso } from "./typedDate";
 
 /** A date of birth, typed on the number pad, or picked on the wheels from its button. `onChange` gets "1990-07-14", or nothing until it's a real, whole date. */
-export default function BirthField({ value, onChange, max, label, ...wrap }: Wrap & { label: string; value: string; onChange: (iso: string) => void; max: string }) {
+export default function BirthField({ value, onChange, max, label, error: said, ...wrap }: Wrap & { label: string; value: string; onChange: (iso: string) => void; max: string }) {
   const [shown, setShown] = useState(() => value.split("-").reverse().join("/"));
   const input = useRef<HTMLSpanElement>(null);
   const caret = useRef<number | null>(null);
@@ -16,7 +16,7 @@ export default function BirthField({ value, onChange, max, label, ...wrap }: Wra
     caret.current = null;
   }, [shown]);
   const iso = toIso(shown);
-  const error = shown.length < 10 ? undefined : !iso ? t("That date doesn't exist.") : iso > max ? t("You must be at least 15 years old.") : undefined;
+  const error = shown.length < 10 ? said : !iso ? t("That date doesn't exist.") : iso > max ? t("You must be at least 15 years old.") : undefined;
   return (
     <span ref={input} style={{ display: "contents" }}>
       <TextField {...wrap} label={label} error={error} value={shown} inputMode="numeric" autoComplete="bday" placeholder={t("DD/MM/YYYY")} required

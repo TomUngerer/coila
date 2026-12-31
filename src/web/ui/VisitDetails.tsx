@@ -8,7 +8,7 @@ import { coffees, t } from "./i18n";
 import { DrinkRow, LocationRow, UserRow } from "./rows";
 
 export type Which = "places" | "drinks" | "mates";
-const TITLE = { places: "Places", drinks: "Coffees", mates: "Mates" };
+const TITLE = { places: "Places", drinks: "Coffees", mates: "Friends" };
 /** More than this waits for "Show all". */
 const FIRST = 10;
 

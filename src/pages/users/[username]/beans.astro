@@ -1,0 +1,7 @@
+---
+import AppPage from "../../../layouts/AppPage.astro";
+
+/** One built page for all of them: see src/web/pages.mjs. */
+export const getStaticPaths = () => [{ params: { username: "username" } }];
+---
+<AppPage title="Cafés · Coilà" path="/users/[username]/beans" />

@@ -22,7 +22,7 @@ function kindOf(pathname: string): Kind {
   if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
   if (s[0] === "calendar") return "calendar";
-  if (last === "relationships") return "list";
+  if (last === "relationships" || last === "beans") return "list";
   if (s[0] === "me") return "me";
   if (s[0] === "invite" || ((s[0] === "users" && s.length === 2) || (s[0].startsWith("@") && s.length === 1))) return "profile";
   if (pathname === "/stats") return "tallies";
@@ -33,8 +33,8 @@ function kindOf(pathname: string): Kind {
 }
 /** Titles that are always the same, as their layouts give them. Without a line here, a screen's title is grey while it loads. */
 const TITLES: Record<string, string> = {
-  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Mate groups", "/groups/new": "New mate group", "/stats": "Your stats",
-  "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
+  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Friend groups", "/groups/new": "New friend group", "/stats": "Your stats",
+  "/me/beans": "Your cafés", "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
   "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
 };
 /** The check-in steps, with COILÀ at the top as on Today. */
@@ -114,7 +114,7 @@ const BODY: Record<Kind, () => ReactNode> = {
   me: () => (
     <div className="page page--wide page--me">
       <div className="split split--profile">
-        <aside className="stack"><div className="me-corners"><span className="me-round"><Icon name="chart-simple" size={20} /></span><span className="me-round"><Icon name="gear" size={22} /></span></div><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
+        <aside className="stack"><div className="me-corners"><span className="me-round"><Icon name="chart-simple" size={20} /><small><Say en="Stats" /></small></span><span className="me-round"><Icon name="gear" size={22} /><small><Say en="Settings" /></small></span></div><div className="me-head"><div className="me-top" /><div className="me-photo"><Box h={136} w={136} round /></div><h1 className="me-name"><Word w={150} /></h1><p className="me-user"><Word w={100} /></p></div><Box h={52} /></aside>
         <div className="stack"><Box h={320} /><Lines /></div>
       </div>
     </div>

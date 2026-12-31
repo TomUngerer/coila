@@ -60,7 +60,7 @@ Coilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 - **Pop-ups** go through `src/web/ui/Sheet.tsx`, which holds the page behind still and stands out in the dark.
 - **Buttons** that act or change screen use `usePress` (`PressButton`, `PressLink`, `BigButton`), so a quick tap still shows.
 - **Movement** has a still version for people who ask for less (`motionPrefs.ts`).
-- **Words:** every `t("…")` needs its French in `src/web/ui/i18n.ts`. On screen it's "mates" / "potes", never "buddies". A drink is a "coffee", a cap a
+- **Words:** every `t("…")` needs its French in `src/web/ui/i18n.ts`. On screen it's "friends" / "potes", never "mates" or "buddies". A drink is a "coffee", a cap a
   "coffee bean" / "grain de café"; the code keeps Boilà's names.
   More in `README.md`, under Writing conventions.
 

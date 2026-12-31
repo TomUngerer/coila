@@ -16,7 +16,7 @@ export const KINDS: Record<string, Kind> = {
     img: "confirm",
     link: linkIn,
     fr: { subject: "Bienvenue sur Coilà ! Confirme ton adresse", title: "T'es à Marseille ?", body: ["Bienvenue dans la bande ! Plus qu'une étape avant les bonnes adresses, les potes et les cafés en terrasse.", "Confirme ton adresse e-mail tant que c'est frais :"], button: "Confirmer mon adresse", after: ["Ce lien marche pendant 1 heure, dans le navigateur où tu as créé ton compte. Ce n'était pas toi ? Ignore cet e-mail."] },
-    en: { subject: "Welcome to Coilà! Confirm your email", title: "Welcome to Marseille!", body: ["Welcome to the crew! You're just one step away from good cafés, good mates and coffee in the sun.", "Confirm your email and get the coffee going:"], button: "Confirm my email", after: ["This link works for 1 hour, in the browser where you signed up. Wasn't you? Ignore this email."] },
+    en: { subject: "Welcome to Coilà! Confirm your email", title: "Welcome to Marseille!", body: ["Welcome to the crew! You're just one step away from good cafés, good friends and coffee in the sun.", "Confirm your email and get the coffee going:"], button: "Confirm my email", after: ["This link works for 1 hour, in the browser where you signed up. Wasn't you? Ignore this email."] },
   },
   "Reset your password": {
     img: "reset",

@@ -15,8 +15,6 @@ import { friendlyError } from "./errors";
 import { nf, t } from "./i18n";
 import { toast } from "./toast";
 
-type Bean = NonNullable<ReturnType<typeof useCaps>["data"]>[number];
-
 /** In a row: how wide one is, and how far the next one lies from it. */
 const SIZE = 46, STEP = 34;
 /** How many of one colour its stack shows; the number under it says them all. */
@@ -65,17 +63,6 @@ function GiveCap({ userId, editor }: { userId: string; editor: boolean }) {
   return <Button variant="light" loading={set.isPending} onClick={run}>{t(editor ? "Take the Coilà bean back" : "Give the Coilà bean")}</Button>;
 }
 
-/** A café's bean, in words: its name (when they may know it), how roasted it is, and what the next roast takes on your own. */
-function Line({ bean, own }: { bean: Bean; own?: boolean }) {
-  const about = own ? beanNext(bean) : beanName(bean.colour);
-  return (
-    <>
-      <Cap colour={bean.colour} size={40} />
-      <span className="cap-start"><b>{bean.name}</b><span className="muted small">{[bean.visits ? visitsOf(bean.visits) : null, about].filter(Boolean).join(" · ")}</span></span>
-    </>
-  );
-}
-
 /** On a café's page: your bean for it. Nothing before the first visit. */
 export function PlaceBean({ num, userId }: { num: number; userId: string }) {
   const { data = [] } = useCaps(userId);
@@ -85,7 +72,7 @@ export function PlaceBean({ num, userId }: { num: number; userId: string }) {
 }
 
 /** The pile on a profile, one for each café. Someone with none has no pile; on your own, it says how to start one. */
-export default function CapPile({ userId, own }: { userId: string; own?: boolean }) {
+export default function CapPile({ userId, username, own }: { userId: string; username?: string; own?: boolean }) {
   const { data: caps } = useCaps(userId);
   const { data: editor = false } = useIsEditor(userId);
   const { data: isAdmin } = useIsAdmin();
@@ -93,7 +80,7 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
   const [open, setOpen] = useState(false);
   if (!caps || (!caps.length && !editor && !own && !isAdmin)) return null;
   // The gold ones of someone whose visits you can't see come without their café.
-  const named = caps.filter((b) => b.num !== null);
+  const named = caps.filter((b) => b.num !== null).length;
   return (
     <>
       <PressButton className="card cap-pile" onClick={() => setOpen(true)}>
@@ -119,14 +106,18 @@ export default function CapPile({ userId, own }: { userId: string; own?: boolean
       <Sheet open={open} onClose={() => setOpen(false)} title={t("Coffee beans")}>
         <p>{t("One for each café you go to. It roasts as you go back: a visit a day counts, however many coffees you have.")}</p>
         <ul className="cap-list">
-          {COLOURS.map((c) => <li key={c}><Cap colour={c} size={48} /><span>{c === "gold" ? t("page improved") : visitsOf(ROASTS[c])}</span></li>)}
+          {COLOURS.map((c) => c === "gold" ? null : <li key={c}><Cap colour={c} size={48} /><b>{beanName(c)}</b><span>{visitsOf(ROASTS[c])}</span></li>)}
         </ul>
-        <p className="muted small cap-gold">{t("Gold: something you added or corrected about the café was approved.")}</p>
-        {named.length ? (
-          <ul className="cap-cafes">
-            {named.map((b) => <li key={b.num}><PressButton onClick={() => { setOpen(false); router.push(`/places/${b.num}`); }}><Line bean={b} own={own} /></PressButton></li>)}
-          </ul>
+        {named ? (
+          <Button variant="light" className="cap-all" press={() => { setOpen(false); router.push(own ? "/me/beans" : `/@${username}/beans`); }}>
+            {named === 1 ? t(own ? "See your café" : "See their café") : t(own ? "See your %{n} cafés" : "See their %{n} cafés", { n: nf(named) })}
+          </Button>
         ) : null}
+        {/* These two are for improving pages, not for visits. */}
+        <p className="cap-coila">
+          <Cap colour="gold" size={52} />
+          <span className="cap-start"><b>{beanName("gold")}</b><span className="muted">{t("For a café whose page you improved: something you added or corrected was approved")}</span></span>
+        </p>
         <p className="cap-coila">
           <CoilaCap size={52} />
           <span className="cap-start"><b>{t("The Coilà bean")}</b><span className="muted">{editor ? t(own ? "Your corrections go live straight away" : "Their corrections go live straight away") : t("After %{n} approved changes, we may give you this one: your corrections then go live straight away", { n: EDITOR_CHANGES })}</span></span>

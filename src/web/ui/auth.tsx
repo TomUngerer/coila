@@ -28,10 +28,10 @@ export function AuthCard({ title, sub, children, hero }: { title: string; sub?: 
   );
 }
 
-export function PasswordField({ label, value, onChange, autoComplete, hint, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string; hint?: string; autoFocus?: boolean }) {
+export function PasswordField({ label, value, onChange, autoComplete, hint, error, autoFocus }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string; hint?: string; error?: string; autoFocus?: boolean }) {
   const [shown, setShown] = useState(false);
   return (
-    <TextField label={label} hint={hint} type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} {...EXACT} required
+    <TextField label={label} hint={hint} error={error} type={shown ? "text" : "password"} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} autoFocus={autoFocus} {...EXACT} required
       action={<button type="button" className="field-action" onClick={() => setShown((s) => !s)} aria-pressed={shown}>{shown ? t("Hide") : t("Show")}</button>} />
   );
 }

@@ -5,7 +5,7 @@ import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedLocationQuery, 
 import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
 import BigButton from "../../../ui/BigButton";
-import { Checkbox } from "../../../ui/Field";
+import SitGo from "../../../ui/SitGo";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
@@ -87,7 +87,7 @@ export default function NewVisitDrink() {
         <TimePick value={toLocalInput(date).slice(11)} onChange={onTime} />
       </div>
 
-      {atCafe ? <div className="vf-private"><Checkbox label={t("To go")} icon={<Icon name="takeaway" size={22} />} checked={toGo} onChange={setToGo} /></div> : null}
+      {atCafe ? <SitGo toGo={toGo} onChange={setToGo} /> : null}
 
       <div className="flow-foot step-foot vf-foot">
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}

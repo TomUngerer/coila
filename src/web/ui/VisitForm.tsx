@@ -1,7 +1,10 @@
 import { useMe } from "@/api/me";
 import NinjaNote from "./NinjaNote";
 /** The past-visit form used by "Add visit" and "Edit visit" (from the Calendar). */
+import { useEffect, useRef } from "react";
 import { addDays, differenceInCalendarDays, format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { DAY_STARTS, dayOf } from "@/helpers/night";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
 import { router } from "../router";
@@ -13,7 +16,7 @@ import Icon from "./Icon";
 import PeopleRow from "./PeopleRow";
 import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
-import { t } from "./i18n";
+import { currentLang, t } from "./i18n";
 import { placeName } from "./placePage";
 import { toast } from "./toast";
 import WhereField from "./WhereField";
@@ -46,6 +49,10 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
     queryClient.setQueryData(["selected", "drink"], editId ? drinks.find((d) => d.id === editId)?.drink ?? null : null);
     router.push(editId ? { pathname: "/visits/drink", params: { edit: editId } } : "/visits/drink");
   };
+  // No place yet: said where it's picked, not down by the button.
+  const noPlace = !!error && !location;
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (noPlace) place.current?.querySelector("button")?.focus(); }, [noPlace]);
   const now = toLocalInput(new Date());
   const local = toLocalInput(date);
   // Never in the future: a later time today snaps back to now, with a note.
@@ -65,12 +72,14 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
   const setTime = (v: string) => v && setDate(clamp(fromLocalInput(`${local.slice(0, 10)}T${v}`)));
   return (
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
-      <div className="vf-row vf-place-row">
+      <div className="vf-row vf-place-row" ref={place}>
         <PressButton className="vf-place" onClick={() => router.push("/search/places")} aria-label={getString("edit_visit.location.label")}>
           <span className={location ? "" : "muted"}>{location ? placeName({ id: location.id, name: location.name }) : getString("edit_visit.location.placeholder")}</span>
           <Icon name="caret-down" />
         </PressButton>
       </div>
+
+      {noPlace ? <p className="field-error vf-note" role="alert">{error}</p> : null}
 
       <WhereField />
 
@@ -78,6 +87,8 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
         <DayPick value={local.slice(0, 10)} max={now.slice(0, 10)} onChange={setDay} />
         <TimePick value={local.slice(11)} onChange={setTime} />
       </div>
+
+      {date.getHours() < DAY_STARTS ? <p className="field-hint vf-note">{t("Before 4 in the morning, it counts for %{day}.", { day: format(dayOf(date), "EEEE d", { locale: currentLang() === "fr" ? fr : undefined }) })}</p> : null}
 
       <PeopleRow userIds={attendeeIds} changeLabel={t("Change who was there")} />
 
@@ -114,7 +125,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
       </div>
 
       <div className="flow-foot step-foot vf-foot">
-        {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
+        {error && !noPlace ? <p className="notice notice--error" role="alert">{error}</p> : null}
         <BigButton loading={busy} onClick={onSubmit}>{submitLabel}</BigButton>
         <button type="button" className="step-cancel" onClick={onCancel}>{getString("edit_visit.cancel")}</button>
       </div>

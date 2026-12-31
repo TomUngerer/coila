@@ -15,17 +15,17 @@ Sign-up asks for a date of birth, with a minimum age of 15.
 
 ## Product Purpose
 
-Coilà is for logging your coffees, seeing where your mates are, and finding cafés in Marseille.
+Coilà is for logging your coffees, seeing where your friends are, and finding cafés in Marseille.
 
 The main job is deliberately a mix of three, with no fixed order between them:
 
 1. **Log your coffees:** check in at a café, tap a coffee, look back through the calendar and stats.
-2. **Meet up with mates:** see who is out and where, and hear when one is having a coffee nearby.
+2. **Meet up with friends:** see who is out and where, and hear when one is having a coffee nearby.
 3. **Find a café:** explore cafés, coffee shops, roasteries and tea rooms, and what sets each one apart.
 
 ## Positioning
 
-One check-in serves all three jobs: it fills your own record, tells your mates where you are, and teaches Coilà your usual coffee at home, sitting in and to go.
+One check-in serves all three jobs: it fills your own record, tells your friends where you are, and teaches Coilà your usual coffee at home, sitting in and to go.
 
 Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing is shared between the two.
 
@@ -42,15 +42,15 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 - **Sections:** Today, Explore, Calendar, Me, Settings.
 - **Visits:** place, coffees, who you were with. A visit can be private, and ninja mode hides all of someone's visits from everyone else.
 - **Totals:** a number of coffees, and nothing else. No size, no strength, no caffeine.
-- **Going out together:** Today shows which mates are out and where; say you're on the way, invite mates to a café, or send one a cheers.
-- **Mates** ("Potes" in French): both people say yes, by a request or a personal invite link. Only mates, and people added to a visit, see it. New sign-ups get a mate request from @coilatom.
-- **Nearby alerts:** sent when a mate logs a coffee within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
+- **Going out together:** Today shows which friends are out and where; say you're on the way, invite friends to a café, or send one a cheers.
+- **Friends** ("Potes" in French): both people say yes, by a request or a personal invite link. Only friends, and people added to a visit, see it. New sign-ups get a friend request from @coilatom.
+- **Nearby alerts:** sent when a friend logs a coffee within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.
 - **Coffee crawls:** built but switched off, as in Boilà (`FEATURES.crawls`). Phones need a way in before they come back.
 - **Phone notifications:** off until turned on in Preferences. On iPhone they need Coilà on the home screen.
 - **Corrections:** what members add shows at once; their changes to a place or coffee wait for an admin.
 - **Coffee beans:** one for each café someone goes to. It roasts at 3, 5 and 10 visits, one a day at most, never for how many
-  coffees; gold is for an approved addition or correction there. Like visits, only mates see which cafés they're for.
+  coffees; gold is for an approved addition or correction there. Like visits, only friends see which cafés they're for.
 - **The Coilà bean:** at 10 approved changes the admins are asked, and decide. Whoever has it (an "editor") corrects places and
   coffees live, except a place's name and address; the admins are told of each change and can take the bean back.
 - **Admins:** Settings has what's waiting for review, who has the Coilà bean or could, and whose edits are stopped.
@@ -59,7 +59,7 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 ## Brand Commitments
 
 - The name is **Coilà**, with the accent.
-- Say "mates" / "potes", not "friends", "buddies" or "followers".
+- Say "friends" / "potes", not "mates", "buddies" or "followers".
 - French comes first: the app opens in French until someone picks English.
 
 ## Evidence on Hand
@@ -73,10 +73,10 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 1. **Phone first.** Design for one-handed use while out. Desktop works, but comes second.
 2. **French and English are equal.** Every screen ships complete in both.
 3. **Friends first, public later.** Serve the current circle well, and note where a feature only works if you already know people.
-4. **Keep the three jobs connected.** Logging, mates and discovery should feed each other; don't improve one at the expense of another without deciding to.
+4. **Keep the three jobs connected.** Logging, friends and discovery should feed each other; don't improve one at the expense of another without deciding to.
 
 ## Open Decisions
 
 - When to launch publicly, and what must change first.
-- What someone with no mates on the app should see.
+- What someone with no friends on the app should see.
 - Whether @coilatom keeps asking every new member after a public launch.

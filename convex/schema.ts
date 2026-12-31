@@ -249,6 +249,8 @@ export default defineSchema({
     status: v.union(v.literal("invited"), v.literal("going")),
     at: v.number(),
     expires: v.number(),
+    /** Said no: kept until it's over, so it can be undone. */
+    left: v.optional(v.boolean()),
   })
     .index("by_user", ["userId", "hostId"])
     .index("by_host", ["hostId"]),

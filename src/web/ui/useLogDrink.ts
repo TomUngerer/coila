@@ -6,7 +6,7 @@ import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { toast } from "./toast";
 import { friendlyError } from "./errors";
-import { enqueue, isOfflineError } from "./pendingDrinks";
+import { dequeue, enqueue, isOfflineError, waitsAlready } from "./pendingDrinks";
 
 const REPEAT_MS = 60_000;
 
@@ -70,14 +70,17 @@ export function useLogDrink() {
     opts: { label?: string; onLogged?: () => void } = {},
   ) => {
     const now = Date.now();
-    const repeat = (visit.drinks ?? []).some(
+    const repeat = waitsAlready(Number(drink.id), now, REPEAT_MS) || (visit.drinks ?? []).some(
       (d: any) => String(d.drink_id) === String(drink.id) && now - new Date(d.timestamp).getTime() < REPEAT_MS,
     );
     // No signal: keep it on the phone with its real time, and send it when the connection is back.
     const queue = () => {
-      enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), to_go: drink.to_go, name: drink.name, userId: userId ?? undefined });
-      setTimeout(() => haptic("tick"), 120);
-      toast(drink.name ?? t("Your coffee"), "drink", { label: t("Saved on your phone: it'll be sent when you're back online"), ms: 5000 });
+      const key = enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), to_go: drink.to_go, name: drink.name, userId: userId ?? undefined });
+      setTimeout(() => haptic(repeat ? "thud" : "tick"), 120);
+      toast(drink.name ?? t("Your coffee"), "drink", {
+        label: t(repeat ? "Again within a minute" : "Saved on your phone: it'll be sent when you're back online"), ms: 7000,
+        action: { label: t("Undo"), run: () => (dequeue(key) ? toast(t("Coffee removed"), "success") : toast(t("It's already been sent. Remove it from the Calendar."), "error")) },
+      });
       opts.onLogged?.();
     };
     if (typeof navigator !== "undefined" && navigator.onLine === false) return queue();

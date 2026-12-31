@@ -19,7 +19,7 @@ export default function Invite() {
     try {
       await m(api.people.inviteCode, { fresh: freshCode(), renew: true });
       await refetch(); // not setQueryData: that isn't kept on the phone, and the old link would be back next time
-      toast(t("New link created. Your old links will no longer add people as mates."));
+      toast(t("New link created. Your old links will no longer add people as friends."));
     } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
     setRenewing(false);
   };
@@ -39,7 +39,7 @@ export default function Invite() {
         <QRCode value={url} label={t("QR code for @%{u}'s profile", { u: me.username ?? "" })} />
         <p className="invite-name">@{me.username}</p>
       </div>
-      <p className="muted">{t("People you know can open this link to become your mate. They'll be able to see where you're out, so only share it with people you trust.")}</p>
+      <p className="muted">{t("People you know can open this link to become your friend. They'll be able to see where you're out, so only share it with people you trust.")}</p>
       <div className="invite-more">
         <BigButton tone="grey" onClick={copy}><Icon name="link" size={15} /> {t("Copy link")}</BigButton>
         <BigButton tone="grey" onClick={download}><Icon name="download" size={15} /> {t("Download")}</BigButton>

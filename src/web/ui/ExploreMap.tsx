@@ -17,6 +17,8 @@ import { currentLang, t } from "./i18n";
 import { haptic } from "./haptics";
 import { useLastPersonByPlace, type PlacePerson } from "@/api/visits";
 import TypeChips from "./TypeChips";
+import { useMe } from "@/api/me";
+import { reducedMotion } from "./motionPrefs";
 import LabelFilter, { type Labels } from "./LabelFilter";
 
 type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number };
@@ -173,10 +175,10 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   useEffect(() => {
     const p = cards.find((c) => c.id === selected);
     if (!p || !map.current) return;
-    map.current.panTo([Number(p.latitude), Number(p.longitude)], { animate: true, duration: 0.35 });
+    map.current.panTo([Number(p.latitude), Number(p.longitude)], { animate: !reducedMotion(), duration: 0.35 });
     if (fromPin.current) {
       fromPin.current = false;
-      strip.current?.querySelector<HTMLElement>(`[data-place="${p.id}"]`)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      strip.current?.querySelector<HTMLElement>(`[data-place="${p.id}"]`)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", inline: "center", block: "nearest" });
     }
   }, [selected]);
 
@@ -229,6 +231,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
 
 /** A place as a card, laid out like the list rows: its icon, its name over its type and who was there last, the distance. */
 export function PlaceCard({ place: p, person, on }: { place: Place; person?: PlacePerson; on?: boolean }) {
+  const { data: me } = useMe();
   const far = p.distance != null ? (p.distance >= 1000 ? `${(p.distance / 1000).toLocaleString(currentLang() === "fr" ? "fr-FR" : "en-GB", { maximumFractionDigits: 1 })}\u00a0km` : `${Math.round(p.distance)}\u00a0m`) : null;
   return (
     <Link href={`/places/${p.id}`} className="map-card" data-on={on || undefined}>
@@ -239,7 +242,7 @@ export function PlaceCard({ place: p, person, on }: { place: Place; person?: Pla
           {p.type?.name ?? t("Café")}{p.address ? ` · ${p.address}` : ""}
         </span>
         {person ? (
-          <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{[person.username, ago(person.since)].filter(Boolean).join(" · ")}</span>
+          <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{[person.username === me?.username ? t("You") : person.username, ago(person.since)].filter(Boolean).join(" · ")}</span>
         ) : null}
       </span>
       {far ? <span className="map-card-far">{far}</span> : null}

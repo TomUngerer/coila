@@ -12,7 +12,7 @@ export default function MineChips({ counts, total = counts, value, onChange, don
   const all: [Mine, string, string, string][] = [["liked", "heart", "place-mark--liked", t("Like")], ["not", "face-meh", "place-mark--not", t("Not for me")], ["done", "check", "", done]];
   return all.filter(([m]) => total[m] > 0 || value === m).map(([m, icon, tone, label]) => (
     <button key={m} type="button" className="map-chip" aria-label={`${label} (${counts[m]})`} title={label} aria-pressed={value === m} disabled={!counts[m] && value !== m} onClick={() => { haptic("tick"); onChange(value === m ? null : m); }}>
-      <Icon name={icon} className={`place-mark ${tone}`} /><span className="map-chip-n"><CountUp value={counts[m]} ms={350} /></span>
+      <Icon name={icon} className={`place-mark ${tone}`} />{m === "done" ? <span>{t(done === t("You've had it") ? "Had" : "Been")}</span> : null}<span className="map-chip-n"><CountUp value={counts[m]} ms={350} /></span>
     </button>
   ));
 }

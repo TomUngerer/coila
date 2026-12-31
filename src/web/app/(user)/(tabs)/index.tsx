@@ -24,6 +24,8 @@ import { backdropOn, tapGlass } from "../../../ui/backdropOn";
 import { useTilt } from "../../../ui/useTilt";
 import { useUnreadCount } from "@/api/notifications";
 import { useNearbyLocations } from "@/api/locations/nearby_locations";
+import { Cancel } from "../../../ui/Step";
+import { NoFriendsYet } from "../../../ui/FriendsOut";
 import { Loading, ErrorNotice } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { haptic } from "../../../ui/haptics";
@@ -164,6 +166,7 @@ export default function Today() {
               <BigButton tone="grey" onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
               <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
               </div>
+              {here ? null : <Cancel visitId={visit.id} />}
             </>
           ) : (
             <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
@@ -176,6 +179,7 @@ export default function Today() {
         </div>
         {out ? null : invite}
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
+        <NoFriendsYet />
       </div>
     </>
   );
@@ -205,10 +209,11 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
     setTurns((n) => n + 1);
     log(visit, { id: last.drink_id, name: last.name, to_go: last.to_go }, { label: t("Another one logged") });
   };
+  // What it logs, on the button: at a new café nothing else says so.
   const what = last?.name ?? "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={t("again")}>
-      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}${last?.to_go ? `, ${t("to go")}` : ""}`} sub={what || t("again")}>
+      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />{last?.to_go ? <Icon name="takeaway" size={18} /> : null}
     </BigButton>
   );
 }

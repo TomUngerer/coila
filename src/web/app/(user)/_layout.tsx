@@ -5,7 +5,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useReadNotification, useUnreadCount } from "@/api/notifications";
 import { useMe } from "@/api/me";
 import { Link, Redirect, router, Slot, useCleanPath } from "../../router";
-import { ShellContext } from "../../routing";
+import { matchPath, ShellContext } from "../../routing";
 import OfflineBar from "../../offline/OfflineBar";
 import NewVersion from "../../offline/NewVersion";
 import { api, q } from "@/lib/convex";
@@ -89,7 +89,7 @@ export default function UserLayout() {
   if (!FEATURES.crawls && (path === "/crawls" || path.startsWith("/crawls/"))) return <Redirect href="/" />;
   // A new account starts with what Coilà does; one that came by an invite link sees who invited them first.
   if (me?.welcome && !welcomed() && path === "/" && !invitedBy()) return <Redirect href="/welcome" />;
-  const withMenu = menuOn(path);
+  const withMenu = menuOn(path) || !matchPath(path); // an address that leads nowhere has it too
   return (
     <ShellContext.Provider value={true}>
     <div className="shell">

@@ -103,7 +103,7 @@ const strings_fr = {
 		},
 	},
 	explore: {
-		drinks: "Cafés",
+		drinks: "Boissons",
 		locations: "Lieux",
 		users: "Gens",
 		search_results: "Recherches",
@@ -138,7 +138,7 @@ const strings_fr = {
 		},
 		users: {
 			title: "Sélectionner des utilisateurs",
-			selected: "Potes sélectionnés",
+			selected: "Avec toi",
 			suggestions: "Suggestions",
 		},
 	},

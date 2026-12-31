@@ -120,7 +120,7 @@ export default function LocationPage() {
           {coming(visit) ? <SkButtons /> : (
             <div className="place-top">
               {hereNow
-                ? <BigButton className="place-go" sub={t("Ask your mates to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
+                ? <BigButton className="place-go" sub={t("Ask your friends to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
                 : <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>}
               {map}
             </div>

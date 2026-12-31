@@ -46,8 +46,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
   // The ones that aren't places: "at home", not "at Home".
   const where = at === "Home" ? (fr ? "à la maison" : "at home") : at === "Work" ? (fr ? "au boulot" : "at work") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "editor" ? n.kind : undefined) {
-    case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a mate.`;
-    case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now mates!`;
+    case "follow": return fr ? `${who} veut t'ajouter comme pote.` : `${who} wants to add you as a friend.`;
+    case "buddies": return fr ? `${who} et toi, vous êtes maintenant potes !` : `You and ${who} are now friends!`;
     case "cheers": return fr ? `${who} te dit Santé !` : `${who} says Cheers!`;
     case "cheers_back": return fr ? `${who} te répond Santé !` : `${who} answers Cheers!`;
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
