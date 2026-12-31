@@ -89,11 +89,11 @@ export default function SwipeRow({ children, edit, remove, as: Tag = "li" }: { c
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={end} onPointerCancel={(e) => end(e, true)}
       onClickCapture={onClickCapture} onDragStart={(e) => e.preventDefault()} onFocus={onFocus} onBlur={onBlur}>
       {edit ? <button type="button" className="swipe-action swipe-action--edit" aria-label={edit.name} onClick={() => { haptic(); doEdit(); }}>
-        <span><Icon name={edit.icon} size={18} />{edit.label}</span>
+        <span><Icon name={edit.icon} size={16} />{edit.label}</span>
       </button> : null}
       <div className="swipe-front">{children}</div>
       <button type="button" className="swipe-action swipe-action--remove" aria-label={remove.name} onClick={() => { haptic(); void doRemove(); }}>
-        <span><Icon name={remove.icon} size={18} />{remove.label}</span>
+        <span><Icon name={remove.icon} size={16} />{remove.label}</span>
       </button>
     </Tag>
   );

@@ -2,7 +2,7 @@
  * Visits (check-ins), the drinks logged on them and their attendees:
  * api/visits, api/visit_drinks and api/visits/visit_stats in the app.
  */
-import { arrived } from "./outings";
+import { arrived, joined } from "./outings";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
@@ -230,8 +230,11 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
   // Tell the people newly added that they're on this visit (not for private visits).
   const visitRow = await ctx.db.get("visits", visitId);
   if (!visitRow) return;
-  // Added while you're there: they're no longer on the way.
-  if (visitRow.expires > Date.now()) for (const u of ids) await arrived(ctx, u, visitRow.locationId);
+  // Added while you're there: they're no longer on the way, nor just invited, wherever you'd asked them to.
+  if (visitRow.expires > Date.now()) for (const u of ids) {
+    await arrived(ctx, u, visitRow.locationId);
+    if (!old.some((o) => o.userId === u)) await joined(ctx, u, visitRow.userId);
+  }
   const me = await ctx.db.get("users", visitRow.userId);
   if (visitRow.isPrivate || me?.ninja) return;
   const place = await ctx.db.get("locations", visitRow.locationId);
@@ -797,7 +800,8 @@ export const friendsOut = query({
         .first();
       if (!visitRow || visitRow.isPrivate || !(await stillOut(ctx, visitRow, args.now))) continue;
       const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visitRow.locationId)]);
-      if (!user?.username || user.ninja || !place) continue;
+      // Only a real place is being out: nobody's told you're at home, at work or away.
+      if (!user?.username || user.ninja || !place || place.special) continue;
       out.push({ user_id: user._id, username: user.username, location: placeOf(visitRow, place), since: iso(visitRow.timestamp) });
     }
     return out.sort((a, b) => (a.since < b.since ? 1 : -1));

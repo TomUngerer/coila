@@ -9,6 +9,8 @@ export const useUpdateUserVisitAttendees = () => {
 			await mNow(api.visits.updateAttendees, { visitId: visitId as any, newAttendeeIds: (newAttendeeIds ?? []).map(String) as any })
 		},
 		async onSuccess() {
+			// Whoever you'd invited is there now.
+			void queryClient.invalidateQueries({ queryKey: ["outings"] })
 			await queryClient.invalidateQueries({ queryKey: ["user_visits"] })
 		},
 	})

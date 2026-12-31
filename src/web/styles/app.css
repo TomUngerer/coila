@@ -1436,7 +1436,7 @@ button.item:hover {
 	display: grid;
 	place-content: center;
 	justify-items: center;
-	gap: 14px;
+	gap: 22px;
 }
 .logo { display: block; flex: none; object-fit: contain; }
 /* Its box is the letters'; the accent sticks out above (ui/Logo.tsx). */
@@ -3743,7 +3743,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* The row is a lid: it slides off the action, which sits still in the hollow underneath (ui/SwipeRow.tsx). --x is how far. */
 .swipe-row { position: relative; touch-action: pan-y; }
 .swipe-front { position: relative; z-index: 1; transform: translateX(var(--x)); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); user-select: none; -webkit-user-select: none; }
-.swipe-action { --floor: #2b2b2b; --wall: #000000; position: absolute; inset: 0; padding: 0; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); color: #ffffff; font: 400 14px/1.1 var(--font); cursor: pointer; opacity: 0; transition: opacity 0s 0.22s; }
+.swipe-action { --floor: #2b2b2b; --wall: #000000; position: absolute; inset: 0; padding: 0; border: 0; border-radius: 5px; background: var(--floor); box-shadow: inset 0 4px 0 var(--wall); color: #ffffff; font: 400 12px/1.1 var(--font); cursor: pointer; opacity: 0; transition: opacity 0s 0.22s; }
 .swipe-action--remove { --floor: var(--red-ink); --wall: #8c1529; }
 /* Only the one being uncovered, until the lid is back on. */
 .swipe-row[data-side="edit"] > .swipe-action--edit, .swipe-row[data-side="remove"] > .swipe-action--remove { opacity: 1; transition-delay: 0s; }
@@ -4584,6 +4584,7 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 .invite-foot .place-top { align-self: stretch; }
 .asked-tag { padding-right: 2px; color: var(--muted); font: 400 14px/1.2 var(--font); white-space: nowrap; }
 .asked-tag[data-going] { color: #8a5a2b; }
+button.item > .asked-tag { padding-right: 14px; }
 /* Told already, nothing to press: small, joined, nearly flat. */
 .picker .list--asked.list--asked { gap: 0; padding-bottom: 2px; }
 .picker .list--asked .item { --face: #ebe5db; --edge-c: #d3cabd; min-height: 50px; padding-block: 6px; }
@@ -4591,7 +4592,12 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 .picker .list--asked .item-title { font-size: 16px; }
 .list--asked [data-no] .item > :first-child { opacity: 0.45; }
 .list--asked [data-no] .item-title { color: var(--muted); }
+.list--asked .swipe-action { border-radius: 0; }
+.list--asked li:first-child .swipe-action { border-radius: 5px 5px 0 0; }
+.list--asked li:last-child .swipe-action { border-radius: 0 0 5px 5px; }
+.list--asked li:only-child .swipe-action { border-radius: 5px; }
+.list--asked .swipe-action > span { flex-direction: row; }
 @media (prefers-color-scheme: dark) {
 	.asked-tag[data-going] { color: var(--tint); }
-	.picker .list--asked.list--asked > li > .item:not([aria-current="true"]) { --face: #1f2125; --edge-c: #17181b; }
+	.picker .list--asked.list--asked .item:not([aria-current="true"]) { --face: #1f2125; --edge-c: #17181b; }
 }

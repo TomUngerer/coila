@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useBuddies } from "@/api/friends";
 import { useMe } from "@/api/me";
 import { useLocation } from "@/api/locations";
-import { useInviteOut, useOutings, type Asked } from "@/api/outings";
+import { useClearAsked, useInviteOut, useOutings, type Asked } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
 import { NOT_PLACES } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
@@ -12,6 +12,7 @@ import BigButton from "../../../ui/BigButton";
 import { Link, router, useLocalSearchParams } from "../../../router";
 import Icon from "../../../ui/Icon";
 import Step from "../../../ui/Step";
+import SwipeRow from "../../../ui/SwipeRow";
 import { LocationPicker } from "../../../ui/pickers";
 import { Row, UserRow } from "../../../ui/rows";
 import { names } from "../../../ui/names";
@@ -38,22 +39,28 @@ export default function InviteOut() {
       <LocationPicker inStep home={false} onPick={(l) => choose(String(l.id))} />
     </Step>
   );
-  return <Who key={id} id={id} asked={asked} hidden={(!!visit?.is_private || !!me?.ninja) && id === at} onChange={() => choose("choose")} />;
+  return <Who key={id} id={id} asked={asked} here={(visit?.attendees ?? []).map((u: any) => (typeof u === "string" ? u : u.user_id))} hidden={(!!visit?.is_private || !!me?.ninja) && id === at} onChange={() => choose("choose")} onStay={() => choose(String(id))} />;
 }
 
-function Who({ id, asked, hidden, onChange }: { id: number; asked: Asked[]; hidden: boolean; onChange: () => void }) {
+const ORDER = ["with you", "on the way", "told", "maybe next time"];
+
+/** `here`: who's on your visit already, so not to be asked. `onStay`: keep to this place, even once nobody's been asked to it. */
+function Who({ id, asked, here, hidden, onChange, onStay }: { id: number; asked: Asked[]; here: string[]; hidden: boolean; onChange: () => void; onStay: () => void }) {
   const { userId } = useAuth();
   const { data: place } = useLocation(id);
   const { buddies, isPending } = useBuddies(userId);
   // Asked to another café: picked already, to tell them it's this one now.
   const [moved] = useState(() => asked.filter((x) => !x.no && x.place && x.place !== id));
   const [picked, setPicked] = useState<string[]>(moved.map((x) => x.id));
-  const invite = useInviteOut();
+  const clear = useClearAsked(), invite = useInviteOut();
   const people = buddies.map((r) => r.user).filter((u) => u?.username);
   const told = (u: string) => asked.find((x) => x.id === u && x.place === id);
-  const chosen = people.filter((u) => picked.includes(u.user_id) && !told(u.user_id)), telling = moved.filter((x) => chosen.some((u) => u.user_id === x.id));
-  // On the way first, those who can't last.
-  const done = people.flatMap((u) => { const been = told(u.user_id); return been ? [{ u, been }] : []; }).sort((a, b) => Number(!!a.been.no) - Number(!!b.been.no) || Number(b.been.going) - Number(a.been.going));
+  const chosen = people.filter((u) => picked.includes(u.user_id) && !told(u.user_id) && !here.includes(u.user_id)), telling = moved.filter((x) => chosen.some((u) => u.user_id === x.id));
+  // With you first, then on the way; those who can't last.
+  const done = people.flatMap((u) => {
+    const been = told(u.user_id), tag = here.includes(u.user_id) ? "with you" : !been ? null : been.going ? "on the way" : been.no ? "maybe next time" : "told";
+    return tag ? [{ u, tag }] : [];
+  }).sort((a, b) => ORDER.indexOf(a.tag) - ORDER.indexOf(b.tag));
   const onlyMoved = !!chosen.length && telling.length === chosen.length;
   const toggle = (u: string) => setPicked((all) => (all.includes(u) ? all.filter((x) => x !== u) : [...all, u]));
   const send = async () => {
@@ -64,6 +71,11 @@ function Who({ id, asked, hidden, onChange }: { id: number; asked: Asked[]; hidd
     } catch (e) {
       toast(friendlyError(e, t("Couldn't send. Try again.")), "error");
     }
+  };
+  // Back among your friends, to ask another time.
+  const forget = async (who: string) => {
+    onStay();
+    try { await clear.mutateAsync(who); return true; } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); return false; }
   };
   const row = (u: any, on: boolean) => (
     <UserRow user={u} follow={false} press onClick={() => toggle(u.user_id)} end={on ? <span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><Icon name="xmark" /></span> : undefined} />
@@ -85,18 +97,18 @@ function Who({ id, asked, hidden, onChange }: { id: number; asked: Asked[]; hidd
       {isPending ? <div className="skel" aria-hidden="true"><SkPeople /></div> : people.length ? (
         <>
           {done.length ? (
-            <Section title={t("Already invited")}>
+            <Section title={t(done.every((x) => x.tag === "with you") ? "Already here" : "Already invited")}>
               <ul className="list list--cards list--stack list--asked">
-                {done.map(({ u, been }) => (
-                  <li key={u.user_id} data-no={been.no || undefined}>
-                    <Row media={<Avatar userId={u.user_id} size={34} />} title={u.username} end={<span className="asked-tag" data-going={been.going || undefined}>{t(been.going ? "on the way" : been.no ? "maybe next time" : "told")}</span>} />
-                  </li>
-                ))}
+                {done.map(({ u, tag }) => {
+                  const line = <Row media={<Avatar userId={u.user_id} size={34} />} title={u.username} end={<span className="asked-tag" data-going={tag === "with you" || tag === "on the way" || undefined}>{t(tag)}</span>} />;
+                  if (tag !== "maybe next time") return <li key={u.user_id}>{line}</li>;
+                  return <SwipeRow key={u.user_id} remove={{ label: t("Remove"), name: t("Remove %{name}", { name: u.username }), icon: "xmark", run: () => forget(u.user_id) }}><div data-no>{line}</div></SwipeRow>;
+                })}
               </ul>
             </Section>
           ) : null}
           {rows(t(onlyMoved ? "Invited" : "To invite"), chosen, true)}
-          {rows(t("Your friends"), people.filter((u) => !told(u.user_id) && !picked.includes(u.user_id)), false)}
+          {rows(t("Your friends"), people.filter((u) => !told(u.user_id) && !here.includes(u.user_id) && !picked.includes(u.user_id)), false)}
         </>
       ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your friends.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
     </Step>

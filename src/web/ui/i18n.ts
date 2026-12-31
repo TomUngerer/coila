@@ -553,6 +553,7 @@ const FR: Record<string, string> = {
   "Invite (%{n})": "Inviter (%{n})",
   "Invited": "Invités",
   "Already invited": "Déjà invités",
+  "Already here": "Déjà là",
   "To invite": "À inviter",
   "Your visit is private, but the people you invite will still see this place.": "Ta sortie est privée, mais les personnes que tu invites verront quand même ce lieu.",
   "No one to invite yet": "Personne à inviter pour l'instant",

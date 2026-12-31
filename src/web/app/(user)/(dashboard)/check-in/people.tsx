@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useUpdateUserVisitAttendees } from "@/api/visits/visit_attendees";
+import { useOutings, type Asked } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useSelectedUsersQuery } from "@/api/selected";
 import { useFriendGroupsByUser } from "@/api/groups";
@@ -28,11 +29,12 @@ export default function AddUsers() {
   const { userId } = useAuth();
   const { data: picked } = useSelectedUsersQuery();
   const { data: current, isPending } = useUserVisitCurrent(userId);
-  if (isPending) return <Loading />;
-  return <People visit={current} start={picked ? idsOf(picked as any[]) : idsOf(current?.attendees)} />;
+  const outings = useOutings();
+  if (isPending || (outings.isPending && outings.fetchStatus === "fetching")) return <Loading />;
+  return <People visit={current} asked={outings.data?.asked ?? []} start={picked ? idsOf(picked as any[]) : idsOf(current?.attendees)} />;
 }
 
-function People({ visit, start }: { visit: any; start: string[] }) {
+function People({ visit, asked, start }: { visit: any; asked: Asked[]; start: string[] }) {
   const { direct } = useLocalSearchParams<{ direct?: string }>();
   const { userId } = useAuth();
   const { getString } = useStrings();
@@ -67,7 +69,7 @@ function People({ visit, start }: { visit: any; start: string[] }) {
       list
       foot={<BigButton tone={ids.length ? "ink" : "grey"} loading={update.isPending} onClick={() => save()}>{getString(ids.length || visit?.attendees?.length ? "home.actions.users.button" : "home.actions.users.button_empty")}</BigButton>}
     >
-      <UserPicker search={search} inStep>
+      <UserPicker search={search} inStep asked={asked}>
         <Groups ids={ids} setIds={search.setSelectedUserIds} />
       </UserPicker>
     </Step>

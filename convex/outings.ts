@@ -75,6 +75,18 @@ export const leave = mutation({
   },
 });
 
+/** Someone who can't come: off your list. Anyone else you've asked stays on it. */
+export const clear = mutation({
+  args: { userId: v.id("users") },
+  returns: v.null(),
+  handler: async (ctx, { userId }) => {
+    const me = await requireMember(ctx);
+    const had = await between(ctx, userId, me._id);
+    if (had?.left) await ctx.db.delete("outings", had._id);
+    return null;
+  },
+});
+
 /** Ask people to come to a bar. Buddies only, so nobody hears from strangers. Answers how many were asked. */
 export const invite = mutation({
   args: { place: v.number(), userIds: v.array(v.id("users")) },
@@ -153,4 +165,10 @@ export async function arrived(ctx: MutationCtx, userId: Id<"users">, locationId:
   for (const o of await allOf(ctx, userId)) {
     if (o.locationId === locationId || (await destination(ctx, o, Date.now())) === locationId) await ctx.db.delete("outings", o._id);
   }
+}
+
+/** The host says they're together: the invitation has done its job (visits.ts). */
+export async function joined(ctx: MutationCtx, userId: Id<"users">, hostId: Id<"users">) {
+  const had = await between(ctx, userId, hostId);
+  if (had) await ctx.db.delete("outings", had._id);
 }
