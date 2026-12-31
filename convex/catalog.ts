@@ -9,16 +9,16 @@ import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { tellLive } from "./lib/notify";
-import { byNum, iso, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
+import { byNum, iso, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
 const nul = <T extends ReturnType<typeof v.string>>(x: T) => v.optional(v.union(x, v.null()));
 
 export async function drinkShape(ctx: QueryCtx, d: Doc<"drinks">, language?: string) {
-  const type = d.typeId ? await ctx.db.get("drinkTypes", d.typeId) : null;
+  const type = d.typeId ? await lookUp(ctx, "drinkTypes", d.typeId) : null;
   const attrs = [];
   for (const a of d.attributeIds) {
-    const doc = await ctx.db.get("attributes", a);
+    const doc = await lookUp(ctx, "attributes", a);
     if (doc) attrs.push(doc.num);
   }
   return {

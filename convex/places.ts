@@ -6,15 +6,15 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { requireAdmin, requireEditor } from "./lib/auth";
 import { tellLive } from "./lib/notify";
-import { byNum, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
+import { byNum, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
 const lang = v.optional(v.string());
 
 export async function locationShape(ctx: QueryCtx, l: Doc<"locations">, language?: string, full = true) {
-  const type = l.typeId ? await ctx.db.get("locationTypes", l.typeId) : null;
+  const type = l.typeId ? await lookUp(ctx, "locationTypes", l.typeId) : null;
   const attrs = [];
   for (const a of l.attributeIds) {
-    const doc = await ctx.db.get("attributes", a);
+    const doc = await lookUp(ctx, "attributes", a);
     if (doc) attrs.push(doc.num);
   }
   return {

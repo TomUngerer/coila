@@ -4,7 +4,7 @@
  * people, visits and the rows that hang off them use Convex ids.
  */
 import { ConvexError } from "convex/values";
-import type { Doc, TableNames } from "../_generated/dataModel";
+import type { Doc, Id, TableNames } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 export type NumTable =
@@ -72,3 +72,16 @@ export function parseTime(t: string | number | undefined | null): number {
 }
 
 export type { TableNames };
+
+const looked = new WeakMap<object, Map<string, Promise<unknown>>>();
+/**
+ * A type, a tag…: read once per call, however many drinks or places share it. Every read counts towards
+ * the plan's limit, the same row again too. Not for rows the call itself changes.
+ */
+export function lookUp<T extends "drinkTypes" | "attributes" | "locationTypes">(ctx: QueryCtx, table: T, id: Id<T>) {
+  let rows = looked.get(ctx);
+  if (!rows) looked.set(ctx, (rows = new Map()));
+  let row = rows.get(id);
+  if (!row) rows.set(id, (row = ctx.db.get(table, id as never)));
+  return row as Promise<Doc<T> | null>;
+}

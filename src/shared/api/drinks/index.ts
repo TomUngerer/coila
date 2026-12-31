@@ -1,3 +1,4 @@
+import { LIST_FRESH } from "@/constants/Data"
 import useStrings from "@/constants/strings"
 import { api, mNow, q } from "@/lib/convex"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
@@ -25,19 +26,21 @@ export const useDrink = (id: number | null) => {
 	})
 }
 
+/** The whole list is long and rarely changes: asked for again after an hour, or at once when you add or correct one. */
+const list = (language: string) => ({
+	queryKey: ["drinks", language],
+	queryFn: () => q(api.catalog.drinkList, { language }) as unknown as Promise<Drink[]>,
+	staleTime: LIST_FRESH,
+})
+
 export const useDrinkList = () => {
 	const { language } = useStrings()
-	return useQuery<Drink[], Error>({
-		queryKey: ["drinks", language],
-		queryFn: () => q(api.catalog.drinkList, { language }) as unknown as Promise<Drink[]>,
-	})
+	return useQuery<Drink[], Error>(list(language))
 }
 
 export const useDrinkCount = () => {
-	return useQuery({
-		queryKey: ["drinks", "count"],
-		queryFn: () => q(api.catalog.drinkCount, {}),
-	})
+	const { language } = useStrings()
+	return useQuery({ ...list(language), select: (all) => all.length })
 }
 
 export const useInsertDrink = () => {

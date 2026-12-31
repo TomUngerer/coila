@@ -1,3 +1,4 @@
+import { LIST_FRESH, NOT_PLACES } from "@/constants/Data"
 import useStrings from "@/constants/strings"
 import { api, mNow, q } from "@/lib/convex"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -33,19 +34,29 @@ export const useLocation = (id: number | null) => {
 	})
 }
 
+/** The whole list is long and rarely changes: asked for again after an hour, or at once when you add or correct one. */
+const list = (language: string) => ({
+	queryKey: ["locations", language],
+	queryFn: () => q(api.places.locationList, { language }) as unknown as Promise<Location[]>,
+	staleTime: LIST_FRESH,
+})
+
 export const useLocationList = () => {
 	const { language } = useStrings()
-	return useQuery<Location[], Error>({
-		queryKey: ["locations", language],
-		queryFn: () => q(api.places.locationList, { language }) as unknown as Promise<Location[]>,
-	})
+	return useQuery<Location[], Error>(list(language))
+}
+
+type Mapped = Location & { latitude: number; longitude: number }
+const onTheMap = (all: Location[]) => all.filter((l): l is Mapped => l.latitude !== null && l.longitude !== null)
+/** The same list, without the places that aren't on the map. */
+export const useMappedLocations = () => {
+	const { language } = useStrings()
+	return useQuery({ ...list(language), select: onTheMap })
 }
 
 export const useLocationCount = () => {
-	return useQuery({
-		queryKey: ["locations", "count"],
-		queryFn: () => q(api.places.locationCount, {}),
-	})
+	const { language } = useStrings()
+	return useQuery({ ...list(language), select: (all) => all.filter((l) => !NOT_PLACES.includes(l.id)).length })
 }
 
 export const useLocationListByIds = (locationIds: number[]) => {

@@ -1,20 +1,12 @@
-import { api, q } from "@/lib/convex"
-import { useQuery } from "@tanstack/react-query"
 import {  useMemo } from "react"
 import { orderByDistance, getDistance } from "geolib"
-import { useLocation } from "."
+import { useLocation, useMappedLocations } from "."
 import { useCoordinates } from "../geolocalisation/coords"
-import useStrings from "@/constants/strings"
 
 
 export const useNearbyLocations = (maxLocations = 10, ask = true) => {
   const { coords: userCoordinates, isLoading: locating, isDefault, retry } = useCoordinates(ask);
-  const { language } = useStrings();
-	
-  const { data: geoLocations, isLoading, error: geoLocationsError } = useQuery({
-    queryKey: ["geolocations", language],
-    queryFn: () => q(api.places.locationList, { language, withCoordsOnly: true }) as Promise<any[]>,
-  });
+  const { data: geoLocations, isLoading, error: geoLocationsError } = useMappedLocations();
 
   const nearestLocations = useMemo(() => {
     if (!userCoordinates || !geoLocations) return [];
@@ -40,13 +32,9 @@ export const useNearbyLocations = (maxLocations = 10, ask = true) => {
 
 
 export const useNearbyLocationsByLocation = (locationId: number, maxLocations = 10) => {
-  const { language } = useStrings();
-	
+
   const { data: locationData, isLoading: locationIsLoading, error: locationError } = useLocation(locationId);
-  const { data: geoLocations, isLoading: geoLocationsLoading, error: geoLocationsError } = useQuery({
-    queryKey: ["geolocations", language],
-    queryFn: () => q(api.places.locationList, { language, withCoordsOnly: true }) as Promise<any[]>,
-  });
+  const { data: geoLocations, isLoading: geoLocationsLoading, error: geoLocationsError } = useMappedLocations();
 
   const nearestLocations = useMemo(() => {
     if (!locationData || !locationData.latitude || !locationData.longitude || !geoLocations) return [];

@@ -27,3 +27,5 @@ export const GENDERS = [
   { label: "Prefer not to say", value: "prefer-not-to-say" },
   { label: "Other", value: "other" },
 ];
+/** How long a phone keeps the full lists of drinks and places before asking again. */
+export const LIST_FRESH = 60 * 60 * 1000;

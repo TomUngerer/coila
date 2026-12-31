@@ -15,7 +15,7 @@ function useListed(keys: unknown[][], is: (x: any) => boolean): any {
 }
 export function useListedPlace(num: number) {
   const { language } = useStrings();
-  return useListed([["locations", language], ["geolocations", language]], (l) => Number(l.id) === num);
+  return useListed([["locations", language]], (l) => Number(l.id) === num);
 }
 export function useListedDrink(num: number) {
   const { language } = useStrings();

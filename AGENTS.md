@@ -37,6 +37,10 @@ Coilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
   They wait for the session, and every answer is saved on the phone (`src/web/offline/saved.ts`), so the screen opens
   offline with nothing to add. Answers must survive JSON (no `Date`, `Map` or `Set`). Something that must not stay on a
   phone goes in `SKIP`.
+- **Reading less:** Convex bills every row a query reads, the same one again too. Shared details (type, tags) go
+  through `lookUp` (`convex/lib/ids.ts`), never count by reading a whole table, and the full lists of drinks and places stay
+  an hour on the phone (`LIST_FRESH`): use `useDrinkList` and `useLocationList`, not a query of your own. To see what each
+  request reads: `npx convex logs --success --jsonl` (`databaseReadBytes`). Tests run on the local database only.
 - **Personal data on the phone** is cleared on sign-out (`clearSaved`): a new localStorage key holding any goes there too.
 - **Loading:** return `<Loading />` (or `<SkeletonList />` inside a page already drawn), never a bare spinner. A new
   screen that isn't a plain list gets its shape in `kindOf` in `src/web/ui/Skeleton.tsx`. That file is also drawn at
