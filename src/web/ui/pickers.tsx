@@ -89,9 +89,9 @@ export function DrinkPicker({ onPick, inStep }: InStep & { onPick: (d: { id: any
   const others = suggestions.filter((d) => !tonightIds.has(String(d.id)));
   // By kind, in the seed's order; within one, those you have most first.
   const kinds = [...others.reduce((m, d: any) => m.set(d.type?.id ?? 0, [...(m.get(d.type?.id ?? 0) ?? []), d]), new Map<number, any[]>())].sort(([a], [b]) => (a || 99) - (b || 99));
-  const list = (items: any[], note?: string) => (
+  const list = (items: any[]) => (
     <ul className="list list--cards">
-      {items.filter((d, i) => items.findIndex((x) => x.id === d.id) === i).map((d) => <li key={d.id}><DrinkRow drink={d} note={note} press onClick={() => onPick({ id: d.id, name: d.name })} /></li>)}
+      {items.filter((d, i) => items.findIndex((x) => x.id === d.id) === i).map((d) => <li key={d.id}><DrinkRow drink={d} press onClick={() => onPick({ id: d.id, name: d.name })} /></li>)}
     </ul>
   );
   return (
@@ -104,7 +104,7 @@ export function DrinkPicker({ onPick, inStep }: InStep & { onPick: (d: { id: any
       ) : (
         <>
           {tonight.length ? <Section title={t("Here today")}>{list(tonight)}</Section> : null}
-          {kinds.length ? kinds.map(([id, all]) => <Section key={id} title={all[0].type?.name ?? t("Other coffees")}>{list(all, "") /* its kind is the title */}</Section>) : tonight.length ? null : <Empty title={getString("search.drinks.no_drinks_available")} />}
+          {kinds.length ? kinds.map(([id, all]) => <Section key={id} title={all[0].type?.name ?? t("Other coffees")}>{list(all)}</Section>) : tonight.length ? null : <Empty title={getString("search.drinks.no_drinks_available")} />}
         </>
       )}
     </>

@@ -58,8 +58,8 @@ export default defineSchema({
     googleOnly: v.optional(v.boolean()),
     // Ninja mode: nobody else sees any of their visits, or that they were on someone's (lib/buddies.ts). Off when unset.
     ninja: v.optional(v.boolean()),
-    // The coffees they said are their regulars (visits.setRegular), in place of what Coilà works out. Only for them.
-    regulars: v.optional(v.object({ home: v.optional(v.id("drinks")), sit: v.optional(v.id("drinks")), go: v.optional(v.id("drinks")) })),
+    // The coffees they said are their regulars (visits.setRegular), in place of what Coilà works out (null: none, whatever they log). Only for them.
+    regulars: v.optional(v.object({ home: v.optional(v.union(v.id("drinks"), v.null())), sit: v.optional(v.union(v.id("drinks"), v.null())), go: v.optional(v.union(v.id("drinks"), v.null())) })),
     // Where the app last was, rounded to ~100 m, while open with location allowed.
     // Only for those alerts; ignored after 2 hours, cleared when they're turned off.
     // In their invite link: whoever opens it becomes a buddy without asking (people.ts).

@@ -135,13 +135,15 @@ const names = (all: { id: number; name: string }[], ids: number[]) => all.filter
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, list: listKey }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, kind, list: listKey }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
   rank?: (list: any[]) => any[];
   /** Narrows or orders the results of this search. */
   order?: (results: any[], q: string) => any[];
+  /** The heading each one goes under, instead of `suggestedTitle` for all. */
+  kind?: (x: any) => string;
   /** Names what is listed (its filters too), for how far it had been scrolled. */
   list: string;
 }) {
@@ -158,7 +160,9 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     const found = list.filter((x) => matches(x, q));
     return order ? order(found, q) : found;
   }, [list, query]);
-  const others = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
+  const rest = (rank ? rank(list) : list).filter((x) => !recentIds.has(String(x[idKey])));
+  const kinds = kind ? [...new Set(rest.map(kind))] : [];
+  const others = kind ? kinds.flatMap((k) => rest.filter((x) => kind(x) === k)) : rest;
   const searching = !!query.trim();
   const long = searching ? results : others;
   const { n, end, more } = useMoreRows(searching ? `${listKey} “${query.trim()}”` : listKey, long.length);
@@ -175,7 +179,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   return (
     <>
       {recentNow.length ? <Section title={recentTitle} link={<button type="button" className="section-link" onClick={clear}>{t("Clear")}</button>}>{grid(recentNow)}</Section> : null}
-      {others.length ? <Section title={suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : <Empty title={t("Nothing here yet")} />}
+      {kind && others.length ? <>{kinds.map((k) => { const some = others.slice(0, n).filter((x) => kind(x) === k); return some.length ? <Section key={k} title={k}>{grid(some)}</Section> : null; })}{tail}</> : others.length ? <Section title={suggestedTitle}>{grid(others.slice(0, n))}{tail}</Section> : <Empty title={t("Nothing here yet")} />}
     </>
   );
 }
@@ -235,6 +239,7 @@ function Drinks(p: PaneProps) {
         const real = found.filter((d) => exact(d, q));
         return real.length ? real : found;
       }}
+      kind={type || filtered || heading ? undefined : (d) => d.type?.name ?? t("Other coffees")}
       row={(d) => <DrinkRow drink={d} press onClick={() => p.open(d)} />} />
     </>
   );

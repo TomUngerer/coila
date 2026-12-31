@@ -14,14 +14,14 @@ import { notify } from "./lib/notify";
 import { EDITOR_CHANGES } from "./lib/caps";
 
 /** English, French. */
-const DRINK_TYPES: [name: string, nameFr: string][] = [["Black", "Noir"], ["With milk", "Au lait"], ["Filter", "Filtre"], ["Iced", "Glacé"], ["Sweet", "Gourmand"]];
+const DRINK_TYPES: [name: string, nameFr: string][] = [["Black", "Noir"], ["With milk", "Au lait"], ["Filter coffee", "Filtre"], ["Iced", "Glacé"], ["Sweet", "Gourmand"]];
 const LOCATION_TYPES: [name: string, nameFr: string][] = [["Café", "Café"], ["Coffee shop", "Coffee shop"], ["Roastery", "Torréfacteur"], ["Tea room", "Salon de thé"]];
 
 /** Every coffee, as you'd order it in Marseille: one name for both languages. The English words people search by are in src/shared/helpers/coffeeWords.ts. */
 const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> = {
   Black: ["Espresso", "Ristretto", "Double espresso", "Allongé", "Americano", ["Déca", "Decaf"], "Café turc"],
   "With milk": ["Noisette", "Cortado", "Flat white", "Cappuccino", "Latte", "Latte macchiato", "Café crème", "Café au lait"],
-  Filter: ["Café filtre", "V60", "Café piston"],
+  "Filter coffee": ["Café filtre", "V60", "Café piston"],
   Iced: [["Cold brew", "No milk"], ["Latte glacé"], ["Americano glacé", "No milk"], ["Espresso tonic", "No milk"], "Frappé", "Café vietnamien"],
   Sweet: [["Mocha", "Chocolate"], "Café viennois", "Affogato", "Café gourmand"],
 };
@@ -84,7 +84,7 @@ export const all = internalMutation({
     for (const [type, rows] of Object.entries(COFFEES)) for (const row of rows) {
       const [name, ...has] = [row].flat();
       if (coffees.has(name.toLowerCase())) continue;
-      const attributeIds = [...has, ...(type === "Black" || type === "Filter" ? ["No milk"] : [])].flatMap((x) => traits.get(x) ?? []);
+      const attributeIds = [...has, ...(type === "Black" || type === "Filter coffee" ? ["No milk"] : [])].flatMap((x) => traits.get(x) ?? []);
       await ctx.db.insert("drinks", { num: await nextNum(ctx, "drinks"), name, typeId: types.get(type), attributeIds, favouriteCount: 0 });
       added++;
     }

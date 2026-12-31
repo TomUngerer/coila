@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteVisitDrink, useDeleteVisitDrinks, useInsertUserVisitDrink, useRestoreVisitDrinks, type UserVisitDrink } from "@/api/visit_drinks";
+import { useRate } from "@/api/tastes";
 import { useAuth } from "@/providers/AuthProvider";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
@@ -61,6 +62,7 @@ export function useLogDrink() {
   const queryClient = useQueryClient();
   const insert = useInsertUserVisitDrink();
   const undo = useUndoDrink();
+  const rate = useRate();
 
   const log = (
     visit: { id: string; location?: { id: any }; drinks?: any[] },
@@ -87,7 +89,12 @@ export function useLogDrink() {
           setTimeout(() => haptic(repeat ? "thud" : "tick"), 120);
           toast(drink.name ?? t("Your coffee"), "drink", {
             label: repeat ? t("Again within a minute") : opts.label ?? t(drink.to_go ? "Logged, to go" : "Logged"),
-            ms: repeat ? 7000 : 5000,
+            ms: repeat ? 7000 : res?.rate ? 8000 : 5000,
+            // Asked once for each coffee at each café.
+            rate: res?.rate && !repeat ? (liked) => {
+              haptic("tick");
+              rate.mutateAsync({ drink: Number(drink.id), place: Number(visit.location?.id), liked }).catch((e) => toast(friendlyError(e as Error, t("Couldn't save. Try again.")), "error"));
+            } : undefined,
             action: res?.id
               ? {
                   label: t("Undo"),

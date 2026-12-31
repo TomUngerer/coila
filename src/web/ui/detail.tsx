@@ -1,6 +1,6 @@
 /** Pieces shared by the drink, place and profile pages. */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { formatDistance } from "date-fns";
+import { ago } from "./ago";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
 import useStrings from "@/constants/strings";
@@ -171,7 +171,7 @@ export function Activity({ log }: { log: any }) {
       <p>
         {u ? <Link href={`/@${u.username}`} className="bold">{u.username}</Link> : t("Someone")} {getString("drink.recent_activities.drank")}
         {loc ? notAPlace(loc.id) ? <> {notAPlace(loc.id)}</> : <> {getString("drink.recent_activities.at")} <PlaceLink id={loc.id} className="bold">{loc.name}</PlaceLink></> : null}
-        <span className="activity-time"> · {formatDistance(new Date(log.timestamp), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
+         <span className="activity-time">· {ago(log.timestamp)}</span>
       </p>
     </li>
   );

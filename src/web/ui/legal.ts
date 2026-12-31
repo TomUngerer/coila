@@ -19,7 +19,7 @@ export const PRIVACY: Both = {
       [
         "Your account: email address, password (scrambled, so nobody can read it), name, username, date of birth, language and city.",
         "If you add them: a photo, your gender.",
-        "Your visits: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the coffees you log, with whether each was to go. Coilà works out your usual coffee from them, for you alone. If you choose your regular coffees, only you see those too.",
+        "Your visits: the places you check in to (or what you call somewhere that isn't on the map), when, who was with you, and the coffees you log, with whether each was to go. Coilà works out your usual coffee from them, for you alone. If you choose your usual coffees yourself, only you see those too.",
         "The places you like, don't like or have tried, and the cafés where you liked a coffee or didn't.",
         "Your mates, mate groups, invitations, notifications, and when you last sent a mate a cheers.",
         "Places and coffees you add, the changes you suggest or make, and whether you have the Coilà bean. Your coffee beans are worked out from them and from your visits.",
@@ -88,7 +88,7 @@ export const PRIVACY: Both = {
       [
         "Ton compte : adresse e-mail, mot de passe (brouillé, donc illisible pour tout le monde), nom, nom d'utilisateur, date de naissance, langue et ville.",
         "Si tu les ajoutes : une photo, ton genre.",
-        "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les cafés que tu ajoutes, à emporter ou non. Coilà en déduit ton café habituel, pour toi seulement. Si tu choisis tes cafés attitrés, personne d'autre ne les voit.",
+        "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les cafés que tu ajoutes, à emporter ou non. Coilà en déduit ton café habituel, pour toi seulement. Si tu choisis toi-même tes cafés habituels, personne d'autre ne les voit.",
         "Les lieux que tu aimes, que tu n'aimes pas ou que tu as essayés, et les endroits où un café t'a plu ou non.",
         "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
         "Les lieux et cafés que tu ajoutes, les modifications que tu proposes ou que tu fais, et si tu as le grain Coilà. Tes grains de café sont calculés à partir de ça et de tes sorties.",

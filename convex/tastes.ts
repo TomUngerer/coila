@@ -34,6 +34,38 @@ export const places = query({
   },
 });
 
+/** The cafés where your mates like this coffee, the most liked first. Only what they liked, from a visit you may see (lib/buddies.ts): never what wasn't for them. */
+export const mates = query({
+  args: { drink: v.number(), language: v.optional(v.string()) },
+  handler: async (ctx, { drink, language }) => {
+    const { me, knows, sees } = await viewer(ctx);
+    const d = me && (await byNum(ctx, "drinks", drink));
+    if (!me || !d) return [];
+    const at = new Map<Id<"locations">, { user_id: Id<"users">; username: string }[]>();
+    for (const f of await ctx.db.query("friends").withIndex("by_user", (q) => q.eq("userId", me._id)).take(200)) {
+      const liked = (await ctx.db.query("tastes").withIndex("by_user", (q) => q.eq("userId", f.friendId).eq("drinkId", d._id)).take(100)).filter((r) => r.liked);
+      if (!liked.length || !(await knows(f.friendId))) continue;
+      const mate = await ctx.db.get("users", f.friendId);
+      if (!mate?.username) continue;
+      const logs = (await ctx.db.query("visitDrinks").withIndex("by_user_time", (q) => q.eq("userId", f.friendId)).order("desc").take(500)).filter((x) => x.drinkId === d._id);
+      for (const r of liked) {
+        for (const id of new Set(logs.filter((x) => x.locationId === r.locationId).map((x) => x.visitId))) {
+          const visit = await ctx.db.get("visits", id);
+          if (!visit || !(await sees(visit))) continue;
+          at.set(r.locationId, [...(at.get(r.locationId) ?? []), { user_id: mate._id, username: mate.username }]);
+          break;
+        }
+      }
+    }
+    const out = [];
+    for (const [id, users] of [...at].sort((a, b) => b[1].length - a[1].length).slice(0, 30)) {
+      const l = await ctx.db.get("locations", id);
+      if (l && !l.special) out.push({ id: l.num, location: await locationShape(ctx, l, language, false), users });
+    }
+    return out;
+  },
+});
+
 /** `liked`: true, false (not for me), or null to take it back. */
 export const set = mutation({
   args: { drink: v.number(), place: v.number(), liked: v.union(v.boolean(), v.null()) },

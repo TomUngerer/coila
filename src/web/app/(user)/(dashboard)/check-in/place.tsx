@@ -38,6 +38,7 @@ export default function AddLocation() {
   // Kept outside the screen, so nothing on the way unticks it. A hidden night stays hidden from bar to bar until you untick it.
   const { data: hide } = useQuery<boolean | null>({ queryKey: ["selected", "private"], queryFn: () => null, enabled: false });
   const isPrivate = hide ?? !!current?.is_private;
+  const { data: having } = useQuery<{ id: number; name: string } | null>({ queryKey: ["selected", "having"], queryFn: () => null, enabled: false });
   const { data: selected } = useSelectedLocationQuery();
   const here = current?.location;
   const select = useSetSelectedLocation();
@@ -61,7 +62,7 @@ export default function AddLocation() {
     const company: string[] = current?.attendees ?? [];
     const next = () => {
       queryClient.setQueryData(["selected", "users"], same ? null : company); // same bar: whoever is already on the visit stays
-      queryClient.setQueryData(["selected", "drink"], null);
+      queryClient.setQueryData(["selected", "drink"], having ?? null); // from a coffee's page: only to confirm, two steps on
       queryClient.setQueryData(["selected", "private"], null);
       router.replace(to as any);
     };
@@ -111,6 +112,7 @@ export default function AddLocation() {
       list={!picked}
       foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : null}
     >
+      {having ? <p className="step-note">{t("For your coffee:")} <b>{having.name}</b></p> : null}
       {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{placeName(here)}</b>{q}</p> : null}
       {picked ? (
         <>

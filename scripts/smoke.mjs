@@ -122,7 +122,7 @@ const steps = [
   // Twice the same sitting in: it's the usual now, one tap away. The other box says to go.
   "click .today-log",
   "check",
-  "expect sitting in",
+  "expect your usual",
   "expect Something else?",
   "ss usuals",
   "goto /",
@@ -133,7 +133,7 @@ const steps = [
   "ss logged-calendar",
 
   "# the tabs",
-  ...screen("/explore?tab=drinks", "explore-drinks", "All coffees"),
+  ...screen("/explore?tab=drinks", "explore-drinks", "very short"),
   "click Places",
   "check",
   "sleep 1500",
@@ -166,7 +166,7 @@ const steps = [
   "expect Having one now?",
   "expect milk foam",
   // Liked at that café, not everywhere.
-  "expect Your regular",
+  "expect Is it your usual?",
   "click .taste [data-tone=red]",
   "sleep 800",
   assert(`document.querySelector(".taste [data-tone=red]")?.getAttribute("aria-pressed") === "true"`, "Liking a coffee at a café didn't stay"),

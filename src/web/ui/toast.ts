@@ -7,6 +7,7 @@
  */
 import { CUP } from "./drink/glasses";
 import { faceSvg } from "./faces";
+import { t as say } from "./i18n";
 import { leaveToast, type CarriedToast } from "../carry";
 
 type Kind = "info" | "success" | "error" | "drink";
@@ -15,7 +16,8 @@ type Action = { label: string; run: () => void; undoDrink?: string };
 /** `carried`: shown for exactly `ms`, the time it had left on the page before. */
 /** `face`: the mood just saved, shown in the circle instead of the tick. */
 /** `icon`: a drawing (HTML of ours) in the circle instead. */
-type Opts = number | { face?: number; icon?: string; ms?: number; label?: string; action?: Action; carried?: boolean };
+/** `rate`: asks if it's a good one here, with a heart and a face under the message. */
+type Opts = number | { rate?: (liked: boolean | null) => void; face?: number; icon?: string; ms?: number; label?: string; action?: Action; carried?: boolean };
 
 let host: HTMLDivElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -48,7 +50,7 @@ function stopLeaving() {
 function hide() {
   if (!host || host.dataset.show !== "true" || leaving) return;
   const el = host;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !el.animate) { el.dataset.show = "false"; return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !el.animate || el.dataset.rate) { el.dataset.show = "false"; return; }
   const w = el.offsetWidth;
   const h = el.offsetHeight;
   const shift = w / 2 - h / 2; // the icon's circle, moved to the middle
@@ -98,6 +100,24 @@ export function toast(message: string, kind: Kind = "info", opts: Opts = {}) {
     `<span class="toast-body">${label ? `<span class="toast-label">${esc(label)}</span>` : ""}<span class="toast-msg">${esc(message)}</span></span>` +
     (action ? `<button type="button" class="toast-action">${esc(action.label)}</button>` : "") +
     `<span class="toast-timer" style="animation-duration:${ms}ms"></span>`;
+  host.toggleAttribute("data-rate", !!o.rate);
+  if (o.rate) {
+    const { rate } = o, row = document.createElement("span");
+    host.dataset.rate = "true";
+    row.className = "toast-rate";
+    row.innerHTML = `<span>${esc(say("How is it here?"))}</span>` + ([["true", "red", "heart", "Like"], ["false", "tint", "face-meh", "Not for me"]] as const)
+      .map(([v, tone, icon, name]) => `<button type="button" data-v="${v}" data-tone="${tone}" aria-pressed="false" aria-label="${esc(say(name))}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i></button>`).join("");
+    host.append(row);
+    const both = [...row.querySelectorAll("button")];
+    for (const b of both) b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = b.getAttribute("aria-pressed") !== "true";
+      for (const x of both) x.setAttribute("aria-pressed", String(on && x === b));
+      rate(on ? b.dataset.v === "true" : null);
+      clearTimeout(timer);
+      timer = setTimeout(hide, 1600);
+    });
+  }
   if (action) {
     host.querySelector<HTMLButtonElement>(".toast-action")!.addEventListener("click", (e) => {
       e.stopPropagation();

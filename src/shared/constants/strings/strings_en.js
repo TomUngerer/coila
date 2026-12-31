@@ -49,9 +49,7 @@ const strings_en = {
 	home: {
 		latest_visit: {
 			amount_drunk: "Coffees logged:",
-			amount_drunk_at: "Coffees logged at",
 			nothing: "nothing yet!",
-			total_today: "Total today:",
 			same_again: "Same again",
 		},
 		action_buttons: {

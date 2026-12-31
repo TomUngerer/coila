@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useDrink } from "@/api/drinks";
-import { useSetTaste, useTastedAt, type TastedAt } from "@/api/tastes";
+import { useMatesLike, useSetTaste, useTastedAt, type MatesLike, type TastedAt } from "@/api/tastes";
 import { ago } from "../../../../../ui/ago";
 import { useVisitListByDrink } from "@/api/visits/visits_by_drink";
 import { LOCATION_HOME_ID, LOCATION_WORK_ID } from "@/constants/Data";
@@ -10,6 +11,8 @@ import { Link, router, Screen, useLocalSearchParams } from "../../../../../route
 import EditWaiting from "../../../../../ui/EditWaiting";
 import StackList from "../../../../../ui/StackList";
 import Avatar from "../../../../../ui/Avatar";
+import AvatarGroup from "../../../../../ui/AvatarGroup";
+import { inShort } from "../../../../../ui/inShort";
 import Icon from "../../../../../ui/Icon";
 import { Activity, Amenities, Card, DetailTop, Stats } from "../../../../../ui/detail";
 import { useListedDrink } from "../../../../../ui/known";
@@ -39,18 +42,27 @@ export default function DrinkPage() {
   const listed = useListedDrink(num);
   const drink: typeof asked.data = asked.data ?? listed;
   const logged = useVisitListByDrink(num), logs = logged.data ?? [];
-  const places = useTastedAt(num);
+  const places = useTastedAt(num), mates = useMatesLike(num);
   const usual = useUsuals();
-  // Checked in somewhere: log this drink there in one tap.
-  const { data: current } = useUserVisitCurrent(userId);
+  const queryClient = useQueryClient();
+  // Checked in somewhere: log this drink there in one tap. Otherwise check in first, with it already chosen.
+  const { data: current, isPending: looking } = useUserVisitCurrent(userId);
   const { log, isPending: logging } = useLogDrink();
+  const have = (name: string) => {
+    if (current?.id) return log(current, { id: num, name });
+    queryClient.setQueryData(["selected", "location"], null);
+    queryClient.setQueryData(["selected", "having"], { id: num, name });
+    router.push("/check-in/place");
+  };
 
   if (isError) return <><Screen options={{ title: "Coffee" }} /><div className="page"><Empty title={t("This coffee doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore coffees")}</Link>} /></div></>;
 
   const people = new Set(logs.map((l: any) => l.visit?.user?.user_id)).size;
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);
   const seen = new Set<string>();
-  const recent = logs.filter((l: any) => ![LOCATION_HOME_ID, LOCATION_WORK_ID].includes(Number(l.visit?.location?.id))).filter((l: any) => {
+  // Your own are in “Where you've had it”: the numbers and the latest ones are for when others have it too.
+  const others = logs.some((l: any) => l.visit?.user && l.visit.user.user_id !== userId);
+  const recent = logs.filter((l: any) => l.visit?.user?.user_id !== userId).filter((l: any) => ![LOCATION_HOME_ID, LOCATION_WORK_ID].includes(Number(l.visit?.location?.id))).filter((l: any) => {
     const u = l.visit?.user?.user_id;
     if (seen.has(u)) return false;
     seen.add(u);
@@ -66,37 +78,36 @@ export default function DrinkPage() {
           <header className="place-head">
             <h1 className="me-name">{drink.name}</h1>
             <p className="me-facts">
-              {drink.type?.name ? <span>{drink.type.name}</span> : null}
+              {drink.type?.name ? <span>{[drink.type.name, inShort(drink.name)].filter(Boolean).join(" · ")}</span> : null}
             </p>
             <EditWaiting kind="drink" num={num} />
           </header>
-          {current?.id && current.location?.name ? (
-            <BigButton className="place-go" loading={logging} sub={t("log it")} onClick={() => log(current, { id: num, name: drink.name })}>
-              {t("Having one now?")}
-            </BigButton>
-          ) : null}
+          <BigButton className="place-go" loading={logging} disabled={looking} sub={t(current?.id || looking ? "log it" : "check in and log it")} onClick={() => have(drink.name)}>
+            {t("Having one now?")}
+          </BigButton>
           <Recipe name={drink.name} />
 
-          {coming(asked, logged, places, usual) ? <SkBelow rows /> : <>
-          <Regular drink={num} />
-          {logs.length ? (
-            <Stats items={[
-              { icon: <Icon name="calendar-check" />, label: getString("drink.total_logs"), value: logs.length },
-              { icon: <Icon name="users" />, label: getString("drink.unique_logs"), value: people },
-              { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("drink.your_logs"), value: mine.length },
-            ]} />
-          ) : null}
+          {coming(asked, logged, places, mates, usual) ? <SkBelow rows /> : <>
           <div className="split split--drink">
             <aside><HadAt drink={num} places={places.data ?? []} /></aside>
-            <div className="stack">
+            {mates.data?.length || others || drink.attributes?.length ? <div className="stack">
+              {mates.data?.length ? <MatesLikeIt places={mates.data} /> : null}
+              {others ? (
+                <Stats items={[
+                  { icon: <Icon name="calendar-check" />, label: getString("drink.total_logs"), value: logs.length },
+                  { icon: <Icon name="users" />, label: getString("drink.unique_logs"), value: people },
+                  { icon: userId ? <Avatar userId={userId} size={36} /> : null, label: getString("drink.your_logs"), value: mine.length },
+                ]} />
+              ) : null}
               {drink.attributes?.length ? <Amenities ids={drink.attributes as any} /> : null}
               {recent.length ? (
                 <Card title={getString("drink.recent_activities.title")}>
                   <ul className="list list--divided">{recent.map((l: any) => <Activity key={l.id} log={l} />)}</ul>
                 </Card>
               ) : null}
-            </div>
+            </div> : null}
           </div>
+          <Regular drink={num} />
           </>}
         </div>
       )}
@@ -106,7 +117,10 @@ export default function DrinkPage() {
 
 const WHEN = [["home", "house", "At home"], ["sit", "coffee-cup", "Sitting in"], ["go", "takeaway", "To go"]] as const;
 
-/** Make it your regular at home, sitting in or to go: one coffee for each, so it replaces the one under the button. Tapped again, it's off. */
+/**
+ * Is it your usual at home, sitting in or to go? One coffee for each. What you log most counts without saying so; choosing
+ * another replaces it, and tapping one that's pressed in takes it off.
+ */
 function Regular({ drink }: { drink: number }) {
   const { data } = useUsuals();
   const set = useSetRegular();
@@ -116,15 +130,16 @@ function Regular({ drink }: { drink: number }) {
     catch (e) { toast(friendlyError(e as Error, t("Couldn't save. Try again.")), "error"); }
   };
   return (
-    <Card className="regular" title={t("Your regular")}>
-      <div className="regular-picks" role="group" aria-label={t("Your regular")}>
+    <Card className="regular" title={t("Is it your usual?")}>
+      <p className="muted regular-how">{t("Tap when you usually have this one. It comes first when you log a coffee.")}</p>
+      <div className="regular-picks" role="group" aria-label={t("Is it your usual?")}>
         {WHEN.map(([when, icon, label]) => {
-          const on = data?.chosen?.[when] === drink, now = data?.[when];
+          const now = data?.[when], on = !!now && Number(now.id) === drink, chose = data?.chosen?.[when] === drink;
           return (
             <button key={when} type="button" className="regular-pick" aria-pressed={on} disabled={set.isPending} onClick={() => pick(when, on)}>
-              <span className="regular-round"><Icon name={icon} size={24} /></span>
+              <span className="regular-round" data-icon={icon}><Icon name={icon} size={icon === "coffee-cup" ? 28 : 24} /></span>
               <b>{t(label)}</b>
-              <small>{on ? t("this one") : now ? now.name : t("none yet")}</small>
+              <small>{chose ? t("your usual") : on ? t("you have it most") : now ? t("instead of %{name}", { name: now.name }) : t("tap to choose")}</small>
             </button>
           );
         })}
@@ -137,6 +152,23 @@ function Regular({ drink }: { drink: number }) {
 function TasteButton({ icon, tone, label, on, onClick }: { icon: string; tone: "red" | "tint"; label: string; on: boolean; onClick: () => void }) {
   const [tapped, setTapped] = useState(false); // not for one already chosen when the page opens
   return <button type="button" className="icon-btn" data-tone={tone} data-pop={(on && tapped) || undefined} aria-pressed={on} aria-label={label} title={label} onClick={() => { setTapped(true); onClick(); }}><Icon name={icon} size={18} /></button>;
+}
+
+/** The cafés where your mates like it, and who: the best answer to "where should I have one?". */
+function MatesLikeIt({ places }: { places: MatesLike[] }) {
+  return (
+    <Card className="had-at" title={t("Where your mates like it")}>
+      <StackList items={places} row={(x) => (
+        <Row
+          press="main" onClick={() => router.push(`/places/${x.id}`)}
+          media={<span className="item-media item-media--tile"><Icon name={placeIcon(x.location.type?.name)} size={18} /></span>}
+          title={placeName(x.location)}
+          sub={x.users.length > 2 ? `${x.users[0].username}, ${x.users[1].username} +${x.users.length - 2}` : x.users.map((u) => u.username).join(", ")}
+          end={<AvatarGroup userIds={x.users.map((u) => u.user_id)} size={30} max={3} />}
+        />
+      )} />
+    </Card>
+  );
 }
 
 /** Where you've had it, and whether you liked it there: a flat white isn't good or bad, one café's is. */

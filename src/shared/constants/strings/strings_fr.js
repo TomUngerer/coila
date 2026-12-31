@@ -49,9 +49,7 @@ const strings_fr = {
 	home: {
 		latest_visit: {
 			amount_drunk: "Cafés ajoutés :",
-			amount_drunk_at: "Cafés bus à",
 			nothing: "rien pour l'instant !",
-			total_today: "Total aujourd'hui :",
 			same_again: "Le même",
 		},
 		action_buttons: {

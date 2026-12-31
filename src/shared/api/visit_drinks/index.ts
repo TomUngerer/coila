@@ -33,7 +33,7 @@ export const useInsertUserVisitDrink = () => {
 	const queryClient = useQueryClient()
 	return useMutation({
 		async mutationFn(data: any) {
-			return (await one(data.drink)) as { id: string }
+			return (await one(data.drink)) as { id: string; rate?: boolean }
 		},
 		async onSuccess() {
 			await queryClient.invalidateQueries({ queryKey: ["user_visit_stats"] })

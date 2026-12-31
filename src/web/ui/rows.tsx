@@ -19,6 +19,7 @@ import PressButton from "./PressButton";
 import { friendlyError } from "./errors";
 import { toast } from "./toast";
 import MiniCup from "./MiniCup";
+import { inShort } from "./inShort";
 import { placeIcon } from "./placeIcon";
 import PlaceMark, { DrinkMark } from "./PlaceMark";
 
@@ -96,7 +97,7 @@ export function ActivityRow({ logs, ...act }: Act & { logs: any[] }) {
   );
 }
 
-/** `note`: said instead of its type. `value`: on its right. */
+/** `note`: said instead of what sets it apart. `value`: on its right. */
 export function DrinkRow({ drink, note, value, ...act }: Act & { drink: any; note?: ReactNode; value?: string }) {
   if (!drink) return null;
   return (
@@ -104,7 +105,7 @@ export function DrinkRow({ drink, note, value, ...act }: Act & { drink: any; not
       {...act}
       media={tile(<MiniCup drink={drink} />)}
       title={<span className="marked"><span>{drink.name}</span><DrinkMark id={drink.id} /></span>}
-      sub={note ?? drink.type?.name}
+      sub={note ?? inShort(drink.name) ?? drink.type?.name}
       meta={value}
     />
   );

@@ -76,6 +76,8 @@ export default function Today() {
   // Different bars today, this one included; home, work and away aren't cafés. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && hasPage(id))).size;
   const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
+  // Around the numbers: the first one counts up by itself.
+  const inTotal = (bars > 1 ? t("That's %{total} today, in %{n} places!", { total: "#", n: "#" }) : t("That's %{total} today!", { total: "#" })).split("#");
   const severalBars = (today?.totalLocations ?? 0) > 1;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
@@ -107,7 +109,7 @@ export default function Today() {
   // At home or out of town: "You're at home", not "Drinks logged at".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const out = !!visit || inAll > 0;
-  const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite mates out")}</Link>;
+  const invite = <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite a friend out")}</Link>;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
@@ -120,21 +122,22 @@ export default function Today() {
         <Outings visit={visit} />
         {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
         {!visit ? <FriendsOut max={2} /> : null}
-        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}>
+        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : visit ? `${t("You're at")} ${placeName(visit.location)}` : getString("home.latest_visit.amount_drunk")}>
           {!visit && me?.f_name ? <p className="today-hi">{greeting === undefined ? "\u00a0" : t(greeting === 1 ? "Welcome back, %{name}!" : "Hi %{name}!", { name: me.f_name })}</p> : null}
           <div className="today-where">
-            <p>{arrived ? t("Welcome to") : away ? t("You're") : getString(visit ? "home.latest_visit.amount_drunk_at" : "home.latest_visit.amount_drunk")}</p>
+            <p>{arrived ? t("Welcome to") : away ? t("You're") : visit ? t("You're at") : getString("home.latest_visit.amount_drunk")}</p>
             {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
               // Between two bars, or after the last one: what today adds up to.
               : <p className="today-place">{today ? (inAll ? <>{coffees(inAll)}{places}</> : getString("home.latest_visit.nothing")) : "\u00a0"}</p>}
             {visit && !here ? <p className="today-none">{t(inAll > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
           </div>
           {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass n={visit ? here : inAll} touch={glass} />
+          <TodayGlass n={visit ? here : inAll} toGo={(visit ? here : inAll) > 0 && !!lastDrink?.to_go} touch={glass} />
           {here ? (
             <p className="today-amount">
-              <b><CountUp value={here} pop /> {coffeeWord(here)}</b>
-              {severalBars ? <small>{getString("home.latest_visit.total_today")} <b><CountUp value={inAll} pop /></b>{places}</small> : null}
+              <small>{t("You've had")}</small>
+              <b><CountUp value={here} pop /> {coffeeWord(here)} {t("here")}</b>
+              {severalBars ? <small>{inTotal[0]}<b><CountUp value={inAll} pop /></b>{inTotal[1]}{inTotal.length > 2 ? <><b>{bars}</b>{inTotal[2]}</> : null}</small> : null}
             </p>
           ) : visit && inAll > 0 ? (
             // A new bar, but not the first of the day: what's already been drunk stays in sight.
@@ -178,10 +181,10 @@ export default function Today() {
   );
 }
 
-/** Your cup, on a circle that gives way to the check-in steps'. */
-function TodayGlass({ n, touch }: { n: number; touch: HTMLAttributes<HTMLSpanElement> }) {
+/** Your cup, on a circle that gives way to the check-in steps'. How you had the last one says which: to sit with, or to go. */
+function TodayGlass({ n, toGo, touch }: { n: number; toGo: boolean; touch: HTMLAttributes<HTMLSpanElement> }) {
   const circle = useCircle<HTMLSpanElement>("today");
-  return <div className="glass-bar"><TodayCup ref={circle} n={n} size={82} touch={touch} /></div>;
+  return <div className="glass-bar"><TodayCup ref={circle} toGo={toGo} n={n} size={82} touch={touch} /></div>;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */

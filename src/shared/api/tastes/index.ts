@@ -28,6 +28,28 @@ export const useTastes = (user: string | null, limit = 10) => {
 	})
 }
 
+/** The cafés where your mates like this coffee, and who does. */
+export type MatesLike = { id: number; location: any; users: { user_id: string; username: string }[] }
+export const useMatesLike = (drink: number) => {
+	const { userId } = useAuth()
+	const { language } = useStrings()
+	return useQuery({
+		queryKey: ["tastes", "mates", userId, drink, language],
+		queryFn: () => q(api.tastes.mates, { drink, language }) as Promise<MatesLike[]>,
+		enabled: !!userId && Number.isFinite(drink),
+	})
+}
+
+/** Said in the message after logging one (useLogDrink.ts). */
+export const useRate = () => {
+	const queryClient = useQueryClient()
+	const { userId } = useAuth()
+	return useMutation({
+		mutationFn: (x: { drink: number; place: number; liked: boolean | null }) => m(api.tastes.set, x),
+		onSuccess: () => Promise.all([["tastes"], ["user_visits", userId, "tasted"]].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
+	})
+}
+
 /** Shown at once, and put back if it couldn't be saved. The rows keep their order until the page is opened again. */
 export const useSetTaste = (drink: number) => {
 	const queryClient = useQueryClient()

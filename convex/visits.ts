@@ -194,7 +194,9 @@ export const usuals = query({
     // What you chose comes before what you log most.
     const chosen: Record<"home" | "sit" | "go", number | null> = { home: null, sit: null, go: null };
     const say = async (when: keyof typeof chosen) => {
-      const id = me?.regulars?.[when], d = id ? await ctx.db.get("drinks", id) : null;
+      const id = me?.regulars?.[when];
+      if (id === null) return null; // they said it isn't
+      const d = id ? await ctx.db.get("drinks", id) : null;
       if (!d) return await usual(lists[when]);
       chosen[when] = d.num;
       return await drinkShape(ctx, d, language);
@@ -203,13 +205,13 @@ export const usuals = query({
   },
 });
 
-/** Choose your regular at home, sitting in or to go: it takes the place of the one before. Null: back to what you log most. */
+/** Choose your regular at home, sitting in or to go: it takes the place of the one before. Null: none, whatever you log most. */
 export const setRegular = mutation({
   args: { when: v.union(v.literal("home"), v.literal("sit"), v.literal("go")), drink: v.union(v.number(), v.null()) },
   returns: v.null(),
   handler: async (ctx, { when, drink }) => {
     const me = await requireMember(ctx);
-    await ctx.db.patch("users", me._id, { regulars: { ...me.regulars, [when]: drink === null ? undefined : (await mustNum(ctx, "drinks", drink))._id } });
+    await ctx.db.patch("users", me._id, { regulars: { ...me.regulars, [when]: drink === null ? null : (await mustNum(ctx, "drinks", drink))._id } });
     return null;
   },
 });
@@ -424,7 +426,10 @@ export const insertVisitDrink = mutation({
       toGo: await toGo(ctx, visitRow, args.to_go),
     });
     await notifyNearbyBuddies(ctx, visitRow, me, drink.name, Math.min(parseTime(args.timestamp), Date.now() + 60_000));
-    return { id };
+    // Not said yet whether it's a good one here: the app asks.
+    const place = await ctx.db.get("locations", visitRow.locationId);
+    const rate = !place?.special && !(await ctx.db.query("tastes").withIndex("by_user", (q) => q.eq("userId", me._id).eq("drinkId", drink._id).eq("locationId", visitRow.locationId)).first());
+    return { id, rate };
   },
 });
 

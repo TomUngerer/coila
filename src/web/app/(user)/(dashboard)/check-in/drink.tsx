@@ -22,8 +22,8 @@ import { DrinkPicker } from "../../../../ui/pickers";
 import { useLogDrink } from "../../../../ui/useLogDrink";
 
 /**
- * Step 3: what you're drinking. Your usuals first, one for sitting in and one to go (or the one you have at home), then every
- * coffee. A tap logs it.
+ * Step 3: what you're drinking. Sitting in or to go, your usual for that (or the one you have at home), then every coffee.
+ * A tap logs it.
  */
 export default function AddDrink() {
   const { userId } = useAuth();
@@ -50,7 +50,8 @@ export default function AddDrink() {
   const at = current?.location?.id == null ? null : Number(current.location.id);
   const atCafe = at !== null && hasPage(at);
   const { home, work, sit, go } = usual.data ?? {};
-  const only = at === LOCATION_HOME_ID ? home : at === LOCATION_WORK_ID ? work : null;
+  /** Your usual here, and for how you're having it. */
+  const yours = atCafe ? (toGo ? go : sit) : at === LOCATION_HOME_ID ? home : at === LOCATION_WORK_ID ? work : null;
   const submit = (d: { id: any; name?: string }, to_go = atCafe && toGo) => {
     if (!current?.id || isPending) return;
     log(current, { id: d.id, name: d.name, to_go }, { onLogged: () => { choose(null); rollAway(() => router.replace("/")); } });
@@ -73,15 +74,15 @@ export default function AddDrink() {
       {/* All at once: the buttons never push the list down under your thumb. */}
       {coming(visit, usual) ? <SkeletonList /> : (
         <>
-          {atCafe && (sit || go) ? (
-            <div className="usuals" role="group" aria-label={t("Your usuals")}>
-              {sit ? <BigButton tone="tint" disabled={isPending} sub={t("sitting in")} onClick={() => submit(sit, false)}>{sit.name}</BigButton> : null}
-              {go ? <BigButton tone="tint" disabled={isPending} sub={t("to go")} onClick={() => submit(go, true)}>{go.name}</BigButton> : null}
-            </div>
-          ) : only ? (
-            <div className="usuals"><BigButton tone="tint" disabled={isPending} sub={t("your usual")} onClick={() => submit(only, false)}>{only.name}</BigButton></div>
+          {/* First how, then your usual for that: the two never disagree. */}
+          {say ? <div className="slab sit-go">{say}</div> : null}
+          {yours ? (
+            <div className="usuals"><BigButton tone="tint" disabled={isPending} sub={t("your usual")} onClick={() => submit(yours)}>{yours.name}</BigButton></div>
+          ) : atCafe && (sit || go) ? (
+            // Its place is kept, so the list doesn't move under your thumb when you switch.
+            <p className="step-note usuals usuals--none">{t(toGo ? "No usual to go yet" : "No usual sitting in yet")}</p>
           ) : null}
-          {say ? <div className="slab sit-go">{sit || go ? <p className="step-note">{t("Something else?")}</p> : null}{say}</div> : null}
+          {yours || (atCafe && (sit || go)) ? <p className="step-note usuals-else">{t(yours ? "Something else?" : "Pick one:")}</p> : null}
           <DrinkPicker inStep onPick={(d) => submit(d)} />
         </>
       )}
