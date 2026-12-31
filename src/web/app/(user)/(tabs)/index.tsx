@@ -65,9 +65,8 @@ export default function Today() {
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  const header = <Screen options={{ title: getString("app_name"), headerTitle: () => <h1><Wordmark height={26} /></h1>, headerTitleAlign: "center", headerStyle: { backgroundColor: "var(--bg)" }, headerShadowVisible: false, headerLeft: () => <Link href="/settings" className="icon-btn" aria-label={t("Settings")}><Icon name="gear" /></Link>, headerRight: () => <Bell /> }} />;
-  if (isPending || (!visit && !isError && !waited && mates.isPending && mates.fetchStatus === "fetching")) return <>{header}<Loading /></>;
-  if (isError) return <>{header}<div className="page"><ErrorNotice error={error} retry={refetch} /></div></>;
+  if (isPending || (!visit && !isError && !waited && mates.isPending && mates.fetchStatus === "fetching")) return <Loading />;
+  if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
   const drinks: any[] = visit?.drinks ?? [];
   const attendees: any[] = visit?.attendees ?? [];
@@ -118,75 +117,72 @@ export default function Today() {
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
   return (
-    <>
-      {header}
-      <div className="page today">
-        {/* It's all in the tilting: without it, no coffee. */}
-        {backdrop && tilts ? <CoffeeBackdrop n={inAll} /> : null}
-        <Outings visit={visit} />
-        {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
-        {!visit ? <FriendsOut max={2} /> : null}
-        <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : visit ? `${t("You're at")} ${placeName(visit.location)}` : getString("home.latest_visit.amount_drunk")}>
-          {!visit && me?.f_name ? <p className="today-hi">{greeting === undefined ? "\u00a0" : t(greeting === 1 ? "Welcome back, %{name}!" : "Hi %{name}!", { name: me.f_name })}</p> : null}
-          <div className="today-where">
-            <p>{arrived ? t("Welcome to") : away ? t("You're") : visit ? t("You're at") : getString("home.latest_visit.amount_drunk")}</p>
-            {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
-              // Between two bars, or after the last one: what today adds up to.
-              : <p className="today-place">{today ? (inAll ? <>{coffees(inAll)}{places}</> : getString("home.latest_visit.nothing")) : "\u00a0"}</p>}
-            {visit && !here ? <p className="today-none">{t(inAll > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
-          </div>
-          {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
-          <TodayGlass n={visit ? here : inAll} toGo={(visit ? here : inAll) > 0 && !!lastDrink?.to_go} touch={glass} />
-          {here ? (
-            <p className="today-amount">
-              <small>{t("You've had")}</small>
-              <b><CountUp value={here} pop /> {coffeeWord(here)} {t("here")}</b>
-              {severalBars ? <small>{inTotal[0]}<b><CountUp value={inAll} pop /></b>{inTotal[1]}{inTotal.length > 2 ? <><b>{bars}</b>{inTotal[2]}</> : null}</small> : null}
-            </p>
-          ) : visit && inAll > 0 ? (
-            // A new bar, but not the first of the day: what's already been drunk stays in sight.
-            <p className="today-amount">
-              <small>{t("So far:")}</small>
-              <b>{coffees(inAll)}</b>{places}
-            </p>
-          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined || !today ? "\u00a0" : inAll ? t("Ready for another one?") : greeting === 0 ? say("first.title") : t("Fancy a coffee?")}</p>}
-          <PendingNote />
-          {out ? invite : null}
-          <Coming />
-        </section>
-
-        <div className="today-go">
-          {visit ? (
-            <>
-              <div className="today-row">
-                {/* Orange for the first one; after that, orange is "again". */}
-                <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
-                {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
-              </div>
-              {/* The rest on one line, so it's all in sight above the menu. */}
-              <div className="today-row today-more">
-              <BigButton tone="grey" onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
-              <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
-              </div>
-              {here ? null : <Cancel visitId={visit.id} />}
-            </>
-          ) : (
-            <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
-          )}
-          {nearest ? (
-            <button type="button" className="today-near" onClick={() => { haptic(); moveOn(nearest); }}>
-              <span>{t("Looks like you're at")} <b>{nearest.name}</b>{q}</span>
-            </button>
-          ) : null}
+    <div className="page today">
+      {/* It's all in the tilting: without it, no coffee. */}
+      {backdrop && tilts ? <CoffeeBackdrop n={inAll} /> : null}
+      <Outings visit={visit} />
+      {/* Not out yet: where your mates are helps you choose. At a bar, your glass comes first. */}
+      {!visit ? <FriendsOut max={2} /> : null}
+      <section className="today-glass" aria-label={away ? `${t("You're")} ${away}` : visit ? `${t("You're at")} ${placeName(visit.location)}` : getString("home.latest_visit.amount_drunk")}>
+        {!visit && me?.f_name ? <p className="today-hi">{greeting === undefined ? "\u00a0" : t(greeting === 1 ? "Welcome back, %{name}!" : "Hi %{name}!", { name: me.f_name })}</p> : null}
+        <div className="today-where">
+          <p>{arrived ? t("Welcome to") : away ? t("You're") : visit ? t("You're at") : getString("home.latest_visit.amount_drunk")}</p>
+          {visit ? <PlaceLink id={visit.location.id} className="today-place">{away ?? placeName(visit.location)}</PlaceLink>
+            // Between two bars, or after the last one: what today adds up to.
+            : <p className="today-place">{today ? (inAll ? <>{coffees(inAll)}{places}</> : getString("home.latest_visit.nothing")) : "\u00a0"}</p>}
+          {visit && !here ? <p className="today-none">{t(inAll > 0 ? "nothing drunk here yet" : "nothing drunk yet!")}</p> : null}
         </div>
-        {out ? null : invite}
-        {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
-        <NoFriendsYet />
-        {here && lastDrink ? <GoodChoice key={here} drink={lastDrink} n={here} /> : null}
-        {/* The first day, once there's a coffee: what notifications are for makes sense by then. */}
-        {here && greeting === 0 ? <AlertsOffer once /> : null}
+        {me?.ninja ? <Link href="/settings" className="today-private"><Icon name="ninja" size={16} /> {t("Ninja mode")}</Link> : visit?.is_private ? <p className="today-private"><Icon name="ninja" size={16} /> {t("Private visit")}</p> : null}
+        <TodayGlass n={visit ? here : inAll} toGo={(visit ? here : inAll) > 0 && !!lastDrink?.to_go} touch={glass} />
+        {here ? (
+          <p className="today-amount">
+            <small>{t("You've had")}</small>
+            <b><CountUp value={here} pop /> {coffeeWord(here)} {t("here")}</b>
+            {severalBars ? <small>{inTotal[0]}<b><CountUp value={inAll} pop /></b>{inTotal[1]}{inTotal.length > 2 ? <><b>{bars}</b>{inTotal[2]}</> : null}</small> : null}
+          </p>
+        ) : visit && inAll > 0 ? (
+          // A new bar, but not the first of the day: what's already been drunk stays in sight.
+          <p className="today-amount">
+            <small>{t("So far:")}</small>
+            <b>{coffees(inAll)}</b>{places}
+          </p>
+        ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined || !today ? "\u00a0" : inAll ? t("Ready for another one?") : greeting === 0 ? say("first.title") : t("Fancy a coffee?")}</p>}
+        <PendingNote />
+        {out ? invite : null}
+        <Coming />
+      </section>
+
+      <div className="today-go">
+        {visit ? (
+          <>
+            <div className="today-row">
+              {/* Orange for the first one; after that, orange is "again". */}
+              <BigButton tone={drunk ? "ink" : "tint"} className="today-log" onClick={logDrink} sub={say("drinks.subtitle")}>{say(drunk ? "drinks.title" : "no_drinks.title")}</BigButton>
+              {drunk ? <SameAgain visit={visit} last={lastDrink} /> : null}
+            </div>
+            {/* The rest on one line, so it's all in sight above the menu. */}
+            <div className="today-row today-more">
+            <BigButton tone="grey" onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+            <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
+            </div>
+            {here ? null : <Cancel visitId={visit.id} />}
+          </>
+        ) : (
+          <BigButton className="today-checkin" onClick={() => moveOn()}>{say("first.subtitle")}</BigButton>
+        )}
+        {nearest ? (
+          <button type="button" className="today-near" onClick={() => { haptic(); moveOn(nearest); }}>
+            <span>{t("Looks like you're at")} <b>{nearest.name}</b>{q}</span>
+          </button>
+        ) : null}
       </div>
-    </>
+      {out ? null : invite}
+      {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
+      <NoFriendsYet />
+      {here && lastDrink ? <GoodChoice key={here} drink={lastDrink} n={here} /> : null}
+      {/* The first day, once there's a coffee: what notifications are for makes sense by then. */}
+      {here && greeting === 0 ? <AlertsOffer once /> : null}
+    </div>
   );
 }
 
@@ -230,16 +226,5 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
     <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={what || t("again")}>
       <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
-  );
-}
-
-/** The bell, top right on Today, with a dot while something's unread. */
-function Bell() {
-  const unread = useUnreadCount();
-  return (
-    <Link href="/notifications" className="icon-btn bell" aria-label={unread ? t("Notifications, %{n} unread", { n: unread }) : t("Notifications")}>
-      <Icon name="bell" />
-      {unread ? <span className="bell-dot" aria-hidden="true" /> : null}
-    </Link>
   );
 }
