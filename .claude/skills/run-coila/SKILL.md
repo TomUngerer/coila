@@ -107,7 +107,7 @@ Interactive: run `node .claude/skills/run-coila/driver.mjs` in tmux and send one
 Convex functions run against the local backend without the UI (never add `--prod`):
 
 ```bash
-npx convex run people:usernameTaken '{"username":"coilatom"}'   # -> true
+npx convex run people:usernameTaken '{"username":"tom"}'   # -> true
 npx convex run devEmail:latest      # newest caught auth email: { to, subject, links }
 npx convex run seed:all             # fills an empty deployment; "Already seeded." otherwise
 npx convex env list                 # names only (values are hidden from agents)
