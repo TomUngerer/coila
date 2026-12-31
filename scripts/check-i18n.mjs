@@ -1,4 +1,4 @@
-// Fails when a t("…") text in src/web has no French entry in ui/i18n.ts,
+// Fails when a t("…") text in src/web or src/shared has no French entry in ui/i18n.ts,
 // or when a Stack screen title / settings label is a bare English literal.
 // Run: npm run check:i18n
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -12,13 +12,15 @@ const fr = new Set(keys);
 const dupes = keys.filter((k, i) => keys.indexOf(k) !== i);
 if (dupes.length) { console.log("Duplicate French keys:", dupes); process.exit(1); }
 const files = [];
-(function walk(d) {
+function walk(d) {
   for (const f of readdirSync(d)) {
     const p = join(d, f);
     if (statSync(p).isDirectory()) walk(p);
     else if (/\.(tsx?|ts)$/.test(f) && !p.endsWith("ui/i18n.ts")) files.push(p);
   }
-})(root);
+}
+walk(root);
+walk(new URL("../src/shared/", import.meta.url).pathname);
 const missing = new Map();
 for (const p of files) {
   const s = readFileSync(p, "utf8");

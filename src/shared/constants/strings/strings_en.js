@@ -55,7 +55,7 @@ const strings_en = {
 		action_buttons: {
 			first: {
 				title: "Ready to start?",
-				subtitle: "I'm in a café",
+				subtitle: "Start here",
 			},
 			location: {
 				title: "I've changed café",

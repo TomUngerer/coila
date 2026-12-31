@@ -5,7 +5,7 @@ const strings_fr = {
 			welcome: "T'es à Marseille ?",
 			welcome_sub: "Vois quels amis prennent un café, retrouve-les et souviens-toi de tous tes cafés.",
 			title: "Connexion",
-			email_label: "Email",
+			email_label: "E-mail",
 			email_placeholder: "ton@email.com",
 			password_label: "Mot de passe",
 			password_error: "Saisis ton mot de passe",
@@ -22,7 +22,7 @@ const strings_fr = {
 			username_placeholder: "Ton pseudo",
 			dob_label: "Date de naissance",
 			dob_instructions: "Tu dois avoir au moins 15 ans pour t'inscrire",
-			email_label: "Email",
+			email_label: "E-mail",
 			email_placeholder: "ton@email.com",
 			password_label: "Mot de passe",
 			password_instructions: "Au moins 10 caractères",
@@ -30,7 +30,7 @@ const strings_fr = {
 		},
 		forgot_password: {
 			title: "Mot de passe oublié ?",
-			email_label: "Email",
+			email_label: "E-mail",
 			email_placeholder: "ton@email.com",
 		},
 		forgot_password_link: "Mot de passe oublié ?",
@@ -55,7 +55,7 @@ const strings_fr = {
 		action_buttons: {
 			first: {
 				title: "On commence ?",
-				subtitle: "Je suis dans un café",
+				subtitle: "Commence ici",
 			},
 			location: {
 				title: "J'ai changé de café",
@@ -239,7 +239,7 @@ const strings_fr = {
 		first_name_label: "Prénom",
 		last_name_label: "Nom",
 		username_label: "Pseudo",
-		email_label: "Email",
+		email_label: "E-mail",
 		button: "Sauvegarder",
 		profile_updated: "Profil mis à jour",
 	},
