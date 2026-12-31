@@ -36,7 +36,8 @@ link, a refresh, offline) with its title and placeholder. Each one is a frame (`
 around the whole app, so from there moving between screens happens in place: nothing reloads, and the menu
 stays put. An address with a part that varies (`/drinks/12`) is served by one built page
 (`src/pages/drinks/[id]`). `src/web/pages.mjs` lists them for the dev server, the service worker and
-`dist/_redirects` (Cloudflare Pages). What a flow must keep through a refresh (the place picked, a form
+`dist/_redirects` (Cloudflare Pages). `functions/` runs there too, for `/@…` addresses only (`public/_routes.json`):
+an invite link shared in a chat says who it's from. What a flow must keep through a refresh (the place picked, a form
 half filled) is in `src/web/carry.ts`.
 
 ## Release
@@ -55,7 +56,7 @@ it all. Rules for new code are in `AGENTS.md`.
 
 ## Email
 
-Sign-up, password reset and sign-in links are emailed through Resend. On a dev backend,
+Sign-up, password reset and sign-in links are emailed through Resend. The sign-up email also has a 6-digit code (`convex/emailCodes.ts`), since its link only works in the browser that signed up. On a dev backend,
 `npx convex env set DEV_EMAIL_INBOX 1` keeps them in the `devEmails` table instead; read the
 newest with `npx convex run devEmail:latest`. Never set it on the live deployment.
 

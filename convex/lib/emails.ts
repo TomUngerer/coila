@@ -10,13 +10,16 @@ export type Lang = "fr" | "en";
 const HELP = "hello@coila.app";
 const linkIn = (text: string) => text.match(/https?:\/\/\S+/)?.[0] ?? null;
 
+/** The library's subject for the email that confirms an address. */
+export const SIGN_UP = "Validate your email address";
+
 /** By the library's own subject. Changed a title or a button's words? Draw them again: `node scripts/email-images.mjs`. */
 export const KINDS: Record<string, Kind> = {
-  "Validate your email address": {
+  [SIGN_UP]: {
     img: "confirm",
     link: linkIn,
-    fr: { subject: "Bienvenue sur Coilà ! Confirme ton adresse", title: "T'es à Marseille ?", body: ["Bienvenue dans la bande ! Plus qu'une étape avant les bonnes adresses, les amis et les cafés en terrasse.", "Confirme ton adresse e-mail tant que c'est frais :"], button: "Confirmer mon adresse", after: ["Ce lien marche pendant 1 heure, dans le navigateur où tu as créé ton compte. Ce n'était pas toi ? Ignore cet e-mail."] },
-    en: { subject: "Welcome to Coilà! Confirm your email", title: "Welcome to Marseille!", body: ["Welcome to the crew! You're just one step away from good cafés, good friends and coffee in the sun.", "Confirm your email and get the coffee going:"], button: "Confirm my email", after: ["This link works for 1 hour, in the browser where you signed up. Wasn't you? Ignore this email."] },
+    fr: { subject: "Bienvenue sur Coilà ! Confirme ton adresse", title: "T'es à Marseille ?", body: ["Bienvenue dans la bande ! Plus qu'une étape avant les bonnes adresses, les amis et les cafés en terrasse.", "Tape ce code là où tu t'es inscrit :"], button: "Confirmer mon adresse", after: ["Le code et le bouton marchent pendant 1 heure. Le bouton, seulement dans le navigateur où tu t'es inscrit. Ce n'était pas toi ? Ignore cet e-mail."] },
+    en: { subject: "Welcome to Coilà! Confirm your email", title: "Welcome to Marseille!", body: ["Welcome to the crew! You're just one step away from good cafés, good friends and coffee in the sun.", "Type this code where you signed up:"], button: "Confirm my email", after: ["The code and the button work for 1 hour. The button, only in the browser where you signed up. Wasn't you? Ignore this email."] },
   },
   "Reset your password": {
     img: "reset",
@@ -38,8 +41,8 @@ export const KINDS: Record<string, Kind> = {
   },
 };
 const COMMON = {
-  fr: { bye: "À bientôt,", from: "Tom", copy: "Le bouton ne marche pas ? Copie ce lien :" },
-  en: { bye: "Cheers,", from: "Tom", copy: "Button not working? Copy this link:" },
+  fr: { bye: "À bientôt,", from: "Tom", copy: "Le bouton ne marche pas ? Copie ce lien :", or: "Ou, si c'est dans le même navigateur :" },
+  en: { bye: "Cheers,", from: "Tom", copy: "Button not working? Copy this link:", or: "Or, if it's the same browser:" },
 };
 
 /** French puts a space before ? ! and :, which mustn't end up starting a line. */
@@ -52,11 +55,14 @@ const p = (style: string, words: string) => `<p style="margin:0 0 16px;${style}"
 
 export type Email = { subject?: string; text?: string; html?: string };
 
-export function dress(email: Email, site: string, lang: Lang = "fr"): Email {
+/** `digits`: the code to type, for an email that has one. It is in the subject too: seen without opening anything. */
+export function dress(email: Email, site: string, lang: Lang = "fr", digits?: string): Email {
   const kind = KINDS[email.subject ?? ""];
   const link = kind?.link(email.text ?? "", site);
   if (!kind || !link) return email;
   const w = kind[lang], c = COMMON[lang];
+  const code = digits?.replace(/(\d{3})(?=\d)/, "$1 ");
+  const subject = code ? `${code}${lang === "fr" ? ", ton code Coilà" : ", your Coilà code"}` : w.subject;
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(w.subject)}</title>
 <style>@font-face{font-family:'Squada One';src:url(https://coila.app/fonts/SquadaOne-Regular.ttf) format('truetype');}</style></head>
@@ -68,6 +74,7 @@ export function dress(email: Email, site: string, lang: Lang = "fr"): Email {
 <tr><td style="padding:30px 28px 14px;">
   <h1 style="margin:0 0 14px;font:400 30px/1.15 ${FONT};color:#222222;"><img src="${IMAGES}/email-${kind.img}-title-${lang}.png" alt="${esc(w.title)}" width="310" style="display:block;width:310px;max-width:100%;height:auto;border:0;"></h1>
   ${w.body.map((x) => p(TEXT, x)).join("\n  ")}
+  ${code ? `<p style="margin:22px 0;padding:14px 0;border-radius:5px;background:#f5f0e9;font:400 40px/1.1 ${FONT};letter-spacing:4px;color:#222222;text-align:center;">${code.replace(" ", "&nbsp;")}</p>${p(TEXT, c.or)}` : ""}
   <p style="margin:26px 0 28px;text-align:center;"><a href="${esc(link)}" style="display:inline-block;border-radius:5px;border-bottom:5px solid #8d653f;background:#c89b72;color:#222222;text-decoration:none;"><img src="${IMAGES}/email-${kind.img}-${lang}.png" alt="${esc(w.button)}" width="240" height="54" style="display:block;border:0;border-radius:5px 5px 0 0;font:400 20px/54px ${FONT};color:#222222;text-align:center;"></a></p>
   <p style="margin:0 0 16px;${TEXT}">${esc(c.bye)}<br>${esc(c.from)}</p>
 </td></tr>
@@ -79,6 +86,6 @@ export function dress(email: Email, site: string, lang: Lang = "fr"): Email {
 <img src="${IMAGES}/email-logo.png" alt="Coilà" width="96" style="display:block;margin:26px auto 0;border:0;font:400 24px/1.2 ${FONT};color:#222222;text-align:center;">
 <p style="margin:10px 0 0;${SMALL}font-size:12px;text-align:center;">Marseille · <a href="mailto:${HELP}" style="color:#5e5e5e;">${HELP}</a></p>
 </td></tr></table></body></html>`;
-  const text = [w.title, ...w.body, `${w.button}: ${link}`, `${c.bye}\n${c.from}`, ...w.after, `Coilà · Marseille · ${HELP}`].join("\n\n");
-  return { subject: w.subject, text, html };
+  const text = [w.title, ...w.body, ...(code ? [code, c.or] : []), `${w.button}: ${link}`, `${c.bye}\n${c.from}`, ...w.after, `Coilà · Marseille · ${HELP}`].join("\n\n");
+  return { subject, text, html };
 }

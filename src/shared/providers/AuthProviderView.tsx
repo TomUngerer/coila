@@ -8,6 +8,7 @@
  * Only the component lives here (so Fast Refresh can hot-swap it); the hooks
  * are in authContext.ts. Import both from "@/providers/AuthProvider".
  */
+import { awaitCode } from "../../web/ui/awaitingCode"
 import { useAuthActions } from "@convex-dev/auth/react"
 import {
 	useSignInWithEmailPassword,
@@ -57,6 +58,7 @@ export default function AuthProvider({ children }: PropsWithChildren) {
 		await signOut()
 		clearSaved()
 		clearPending()
+		awaitCode(null)
 		queryClient.removeQueries()
 		router.replace("/sign-in")
 	}

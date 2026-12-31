@@ -3,7 +3,7 @@ const strings_fr = {
 	auth: {
 		login: {
 			welcome: "T'es à Marseille ?",
-			welcome_sub: "Vois quels amis prennent un café, retrouve-les et garde un œil sur ta consommation.",
+			welcome_sub: "Vois quels amis prennent un café, retrouve-les et souviens-toi de tous tes cafés.",
 			title: "Connexion",
 			email_label: "Email",
 			email_placeholder: "ton@email.com",
@@ -55,7 +55,7 @@ const strings_fr = {
 		action_buttons: {
 			first: {
 				title: "On commence ?",
-				subtitle: "Ajoute ton emplacement",
+				subtitle: "Je suis dans un café",
 			},
 			location: {
 				title: "J'ai changé de café",

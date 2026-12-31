@@ -18,6 +18,7 @@ import { CountUp } from "../../../ui/motion";
 import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
 import FriendsOut from "../../../ui/FriendsOut";
+import { AlertsOffer } from "../../../ui/PhoneAlerts";
 import Outings, { Coming } from "../../../ui/Outings";
 import CoffeeBackdrop from "../../../ui/CoffeeBackdrop";
 import { backdropOn, tapGlass } from "../../../ui/backdropOn";
@@ -182,6 +183,8 @@ export default function Today() {
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
         <NoFriendsYet />
         {here && lastDrink ? <GoodChoice key={here} drink={lastDrink} n={here} /> : null}
+        {/* The first day, once there's a coffee: what notifications are for makes sense by then. */}
+        {here && greeting === 0 ? <AlertsOffer once /> : null}
       </div>
     </>
   );

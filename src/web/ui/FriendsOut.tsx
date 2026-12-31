@@ -68,8 +68,11 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
 /** For someone with no friends here yet: what Today would show, and how to get there. */
 export function NoFriendsYet() {
   const { userId } = useAuth();
-  const { buddies, isPending, error } = useBuddies(userId);
+  const { buddies, sent, isPending, error } = useBuddies(userId);
   if (isPending || error || buddies.length) return null;
+  // Asked someone already, from their invite picture say: that's what they're waiting for.
+  const asked = sent[0]?.user as { f_name?: string; username?: string } | undefined;
+  if (asked) return <p className="step-note no-friends">{t("%{who} hasn't answered yet. Once you're friends, you'll see where they're out here.", { who: asked.f_name || `@${asked.username}` })}</p>;
   return <p className="step-note no-friends">{t("When your friends are out, you'll see where here.")} <Link href="/invite">{t("Invite friends")}</Link></p>;
 }
 

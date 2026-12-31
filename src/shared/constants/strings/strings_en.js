@@ -3,7 +3,7 @@ const strings_en = {
 	auth: {
 		login: {
 			welcome: "Welcome to Marseille",
-			welcome_sub: "See which friends are out for coffee, join them, and keep an eye on how many you drink.",
+			welcome_sub: "See which friends are out for coffee, join them, and remember every café you've been to.",
 			title: "Log in",
 			email_label: "Email",
 			email_placeholder: "email@address.com",
@@ -55,7 +55,7 @@ const strings_en = {
 		action_buttons: {
 			first: {
 				title: "Ready to start?",
-				subtitle: "Add your location",
+				subtitle: "I'm in a café",
 			},
 			location: {
 				title: "I've changed café",

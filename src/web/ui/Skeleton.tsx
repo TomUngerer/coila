@@ -12,7 +12,7 @@ import { Wordmark } from "./Logo";
 import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "tallies" | "detail" | "drink" | "form" | "visit-drink" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
+type Kind = "joined" | "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "tallies" | "detail" | "drink" | "form" | "visit-drink" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -20,6 +20,7 @@ function kindOf(pathname: string): Kind {
   const last = s.at(-1) ?? "";
   if (!s.length) return "today";
   if (s[0] === "check-in" || s[0] === "welcome") return "step";
+  if (s[0] === "joined") return "joined";
   if (s[0] === "invite" || s[0] === "invite-out") return s[0];
   if (pathname === "/visits/drink") return "visit-drink";
   if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "password" || pathname === "/settings/profile") return "form";
@@ -141,6 +142,14 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page today">
       <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
       <div className="today-go"><span className="big" data-down /></div>
+    </div>
+  ),
+  // Who it is, and whether they're friends yet, is to come.
+  joined: () => (
+    <div className="page flow step joined">
+      <div className="joined-faces"><Box h={104} w={104} round /></div>
+      <div className="step-title"><Box h={26} w={220} /></div>
+      <div className="step-body"><div className="sk-lines sk-mid"><Box h={20} w={250} /><Box h={20} w={180} /></div></div>
     </div>
   ),
   step: () => (

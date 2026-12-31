@@ -62,6 +62,7 @@ const ctx = await chromium.launchPersistentContext(join(OUT, "profile"), {
 if (process.env.COILA_LANG !== "fr") await ctx.addInitScript(() => { try { localStorage.getItem("coila-lang") ?? localStorage.setItem("coila-lang", "en"); } catch { /* about:blank */ } });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 page.setDefaultTimeout(10000);
+let signedUp = null; // whose email `verify` opens
 const errors = [];
 page.on("console", async (m) => {
   if (m.type() !== "error") return;
@@ -130,16 +131,19 @@ async function run(line) {
     case "sleep": await page.waitForTimeout(+arg); return "ok";
     case "signup": {
       const [email, password, username] = rest;
+      signedUp = email;
       await page.goto(url("/sign-up")); await rendered();
       await field("First name").fill("Test");
       await field("Last name").fill("Driver");
       await field("Username").fill(username);
       await field("birth").pressSequentially("01011990"); // the slashes come by themselves
+      await page.locator("form button[type=submit]").click();
+      await field("Email").waitFor({ timeout: 15000 });
       await field("Email").fill(email);
       await page.locator("input[autocomplete=new-password]").fill(password);
       await page.locator("form button[type=submit]").click();
-      // Done = the "Check your email" card, or the form's error notice.
-      const done = page.getByText("Check your email").or(page.locator(".notice--error"));
+      // Done = the "Type your code" card, or the form's error notice.
+      const done = page.getByText("Type your code").or(page.locator(".notice--error"));
       await done.first().waitFor({ timeout: 20000 });
       // Several test accounts in a few minutes hit the sign-up limit: wait as long as it says, then send it again.
       for (let i = 0; i < 3; i++) {
@@ -153,7 +157,7 @@ async function run(line) {
       return (await done.first().innerText()).trim();
     }
     case "verify": {
-      const out = execFileSync("npx", ["convex", "run", "devEmail:latest"], { cwd: UNIT, encoding: "utf8" });
+      const out = execFileSync("npx", ["convex", "run", "devEmail:latest", JSON.stringify(signedUp ? { to: signedUp } : {})], { cwd: UNIT, encoding: "utf8" });
       const sent = new URL(JSON.parse(out.slice(out.indexOf("{"))).links[0]);
       const link = url(sent.pathname + sent.search + sent.hash); // the copy being tested, whatever SITE_URL says
       await page.goto(link); await rendered(); await page.waitForTimeout(1500);

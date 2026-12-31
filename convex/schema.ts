@@ -27,6 +27,9 @@ export default defineSchema({
   /** Auth emails caught on a local dev backend (DEV_EMAIL_INBOX=1). */
   devEmails: defineTable({ to: v.array(v.string()), subject: v.optional(v.string()), text: v.optional(v.string()), html: v.optional(v.string()) }),
 
+  /** The six digits in a sign-up email, and the link's own code they stand for (emailCodes.ts). Gone within the hour. */
+  emailCodes: defineTable({ email: v.string(), digits: v.string(), code: v.string(), tries: v.number() }).index("by_email", ["email"]),
+
   /** Next numeric id per table (the app's ids are integers). */
   counters: defineTable({ table: v.string(), next: v.number() }).index("by_table", ["table"]),
 

@@ -5,7 +5,8 @@
  */
 import { v } from "convex/values";
 import { components } from "./_generated/api";
-import { dress, type Lang } from "./lib/emails";
+import { dress, SIGN_UP, type Lang } from "./lib/emails";
+import { digitsFor } from "./emailCodes";
 import { env, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 
 /** The language on the account with that address. Without one, the screen's, which its link carries (auth.ts). */
@@ -21,7 +22,10 @@ async function langOf(ctx: MutationCtx, email: { to?: string[]; text?: string })
 export const send = internalMutation({
   args: v.any(),
   handler: async (ctx, raw) => {
-    const args = { ...raw, ...dress(raw, env.SITE_URL ?? "https://coila.app", await langOf(ctx, raw)) };
+    // Signing up: digits to type too, for whoever reads the email elsewhere.
+    const code = raw.subject === SIGN_UP && raw.to?.[0] ? raw.text?.match(/[?&]code=([\w-]+)/)?.[1] : undefined;
+    const digits = code ? await digitsFor(ctx, raw.to[0], code) : undefined;
+    const args = { ...raw, ...dress(raw, env.SITE_URL ?? "https://coila.app", await langOf(ctx, raw), digits) };
     if (env.DEV_EMAIL_INBOX === "1") {
       await ctx.db.insert("devEmails", { to: args.to, subject: args.subject, text: args.text, html: args.html });
       return "dev-inbox" as any;
@@ -30,13 +34,13 @@ export const send = internalMutation({
   },
 });
 
-/** The newest caught email's links (dev only). */
+/** The newest caught email's links and code (dev only); `to`: that person's, when several test runs go on at once. */
 export const latest = internalQuery({
-  args: {},
-  handler: async (ctx) => {
-    const e = await ctx.db.query("devEmails").order("desc").first();
+  args: { to: v.optional(v.string()) },
+  handler: async (ctx, { to }) => {
+    const e = (await ctx.db.query("devEmails").order("desc").take(20)).find((x) => !to || x.to.includes(to));
     if (!e) return null;
     const body = `${e.text ?? ""} ${e.html ?? ""}`;
-    return { to: e.to, subject: e.subject, links: [...new Set(body.match(/https?:\/\/[^\s"'<>]+/g) ?? [])] };
+    return { to: e.to, subject: e.subject, digits: e.text?.match(/\b\d{3} \d{3}\b/)?.[0] ?? null, links: [...new Set(body.match(/https?:\/\/[^\s"'<>]+/g) ?? [])] };
   },
 });

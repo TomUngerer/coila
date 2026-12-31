@@ -16,6 +16,7 @@ import type * as cheers from "../cheers.js";
 import type * as crawls from "../crawls.js";
 import type * as devEmail from "../devEmail.js";
 import type * as edits from "../edits.js";
+import type * as emailCodes from "../emailCodes.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_buddies from "../lib/buddies.js";
 import type * as lib_caps from "../lib/caps.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   crawls: typeof crawls;
   devEmail: typeof devEmail;
   edits: typeof edits;
+  emailCodes: typeof emailCodes;
   "lib/auth": typeof lib_auth;
   "lib/buddies": typeof lib_buddies;
   "lib/caps": typeof lib_caps;

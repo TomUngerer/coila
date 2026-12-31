@@ -34,12 +34,13 @@ export const PRIVACY: Both = {
       [
         "Anyone with an account: your username, name, photo, friends, Coilà bean and golden coffee bean if you have them, and the places you like or don't like.",
         "Your friends, and people you add to a visit: where you were (with the name you gave it, if it isn't on the map), when, with whom and what you drank, and the coffees you liked there. Friends nearby can be told when you log a coffee.",
+        "Anyone with your personal invite link, even without an account: your first name, username and photo, so they know who's inviting them. The link's preview in a chat shows your first name. You can replace the link whenever you like.",
         "Coilà's admins: the places and coffees you add or correct, with your username, so they can check them.",
         "Only you: private visits, your email address, date of birth and gender.",
       ],
       "Ninja mode, in Settings, hides all your visits from everyone else, past ones too, for as long as it's on. If someone adds you to their visit, only they can see you were there. The places you like, and invitations you send or accept, still show.",
       "A place's page also tells everyone how many visits and visitors it has had: numbers only, never who. Private visits and people in ninja mode aren't counted.",
-      "A friend is someone you've accepted and who has accepted you. The person who runs Coilà can access the database to keep it working, fix problems and answer requests.",
+      "A friend is someone you've accepted and who has accepted you. Sending your personal invite link is accepting in advance whoever signs up with it, and signing up with one is accepting whoever sent it. The person who runs Coilà can access the database to keep it working, fix problems and answer requests.",
     ] },
     { title: "Why we're allowed to", body: [
       [
@@ -103,12 +104,13 @@ export const PRIVACY: Both = {
       [
         "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes amis, ton grain Coilà et ton grain doré si tu les as, et les lieux que tu aimes ou n'aimes pas.",
         "Tes amis, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les amis à proximité peuvent être prévenus quand tu ajoutes un café.",
+        "Toute personne qui a ton lien d'invitation personnel, même sans compte : ton prénom, ton pseudo et ta photo, pour savoir qui l'invite. L'aperçu du lien dans une discussion montre ton prénom. Tu peux changer de lien quand tu veux.",
         "Les admins de Coilà : les lieux et cafés que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, ton adresse e-mail, ta date de naissance et ton genre.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Les lieux que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
       "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
-      "Un ami, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
+      "Un ami, c'est quelqu'un que tu as accepté et qui t'a accepté. Envoyer ton lien d'invitation personnel, c'est accepter d'avance qui s'inscrit avec, et s'inscrire avec un lien, c'est accepter la personne qui l'a envoyé. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
       [

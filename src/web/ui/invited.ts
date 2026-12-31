@@ -18,8 +18,13 @@ function read(): string | null {
   } catch { return null; }
 }
 
-/** Who invited them, for the sign-up page. */
-export const invitedBy = () => read()?.match(/^\/@([^/?]+)/)?.[1] ?? null;
+export type Invite = { username: string; code: string | null };
+/** Who invited them, and their link's code; none from a picture, which anyone may see: that one only asks. */
+export function invite(): Invite | null {
+  const to = read(), username = to?.match(/^\/@([^/?]+)/)?.[1];
+  return to && username ? { username: decodeURIComponent(username), code: new URLSearchParams(to.split("?")[1]).get("ponsh") } : null;
+}
+export const invitedBy = () => invite()?.username ?? null;
 
 export function takeInvite() {
   const to = read();

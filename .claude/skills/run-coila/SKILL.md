@@ -61,7 +61,7 @@ errors
 EOF
 ```
 
-This ran end to end. `signup` returns `Check your email`, and `verify` opens the newest link in the
+This ran end to end. `signup` returns `Type your code`, and `verify` opens that user's link in the
 dev inbox and lands signed in on the welcome screens (`/welcome`), which a new account sees once: `click Next`
 through them, or `goto /` after they finish. Then **open the PNGs with Read
 and look at them.** Each command echoes `> cmd` and then its result (a URL, a file path, `ok`

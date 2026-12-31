@@ -1,3 +1,4 @@
+import { useState } from "react";
 import BigButton from "./BigButton";
 import { MenuGroup, MenuSwitch } from "./Menu";
 import { friendlyError } from "./errors";
@@ -37,14 +38,19 @@ export function AlertsRow() {
   return <MenuSwitch icon="bell" label={t("Phone notifications")} sub={t("Invites and friends on the way")} checked={state === "on" !== busy} onChange={(on) => { if (!busy) set(on); }} />;
 }
 
-/** Above the list of notifications, until they're on. */
-export function AlertsOffer() {
+/** Above the list of notifications, until they're on. `once`: after a first coffee, where "Not now" puts it away. */
+const NO = "coila-alerts-no";
+const saidNo = () => { try { return !!localStorage.getItem(NO); } catch { return false; } };
+export function AlertsOffer({ once }: { once?: boolean }) {
   const { state, busy, set } = useAlertSwitch();
-  if (state !== "off" && state !== "install") return null;
+  const [no, setNo] = useState(() => !!once && saidNo());
+  if (no || (state !== "off" && state !== "install")) return null;
+  const notNow = () => { setNo(true); try { localStorage.setItem(NO, "1"); } catch { /* blocked storage: asked again next time */ } };
   return (
     <section className="outing alerts-offer">
-      <p>{state === "off" ? <span className="outing-place">{t("Get them on your phone?")}</span> : null}{why(state)}</p>
+      <p>{once || state === "off" ? <span className="outing-place">{once ? t("Know when your friends are out?") : t("Get them on your phone?")}</span> : null}{why(state)}</p>
       {state === "off" ? <BigButton tone="tint" loading={busy} onClick={() => set(true)}>{t("Turn on")}</BigButton> : null}
+      {once ? <button type="button" className="step-cancel" onClick={notNow}>{t("Not now")}</button> : null}
     </section>
   );
 }
