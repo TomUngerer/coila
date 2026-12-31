@@ -258,6 +258,8 @@ export default defineSchema({
     expires: v.number(),
     /** Said no: kept until it's over, so it can be undone. */
     left: v.optional(v.boolean()),
+    /** The host has taken that no off their list. Kept, so they can't be asked again before tomorrow. */
+    cleared: v.optional(v.boolean()),
   })
     .index("by_user", ["userId", "hostId"])
     .index("by_host", ["hostId"]),

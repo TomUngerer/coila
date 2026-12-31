@@ -16,7 +16,7 @@ export type Plan = {
 }
 
 /** Someone you've asked out, or who's on the way to you. A copy saved on the phone from before has none. */
-export type Asked = { id: string; name: string; going: boolean; no?: boolean; place?: number | null; where?: string | null; at?: number }
+export type Asked = { id: string; name: string; going: boolean; no?: boolean; cleared?: boolean; place?: number | null; where?: string | null; at?: number }
 
 /** Where you're going, who asked you out, who's on the way to you and who you've asked; refreshed every minute. */
 export const useOutings = () => {

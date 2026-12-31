@@ -3352,6 +3352,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .picker .list--cards { gap: 14px; }
 .picker .list--cards:last-child { padding-bottom: 6px; }
 .picker .item, .picker .tile { --lip: 4px; --face: var(--surface); --edge-c: #d9cdbd; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 var(--lip) 0 var(--edge-c); transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; -webkit-tap-highlight-color: transparent; }
+.picker button.item:hover, .picker a.item:hover { background: var(--face); } /* a picked one keeps its colour */
 .picker button.item:active, .picker .tile:active, .picker .item[data-down], .picker .tile[data-down] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); transition-duration: 0.04s; }
 /* Home and Away: the grey of .big[data-tone="grey"], so they stand apart from the white places below. */
 .picker .tile { --face: #646668; --edge-c: #414345; color: #ffffff; }

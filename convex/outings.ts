@@ -70,19 +70,19 @@ export const leave = mutation({
   handler: async (ctx, { hostId, undo }) => {
     const me = await requireMember(ctx);
     const had = await between(ctx, me._id, hostId);
-    if (had) await ctx.db.patch("outings", had._id, { left: undo ? undefined : true });
+    if (had) await ctx.db.patch("outings", had._id, { left: undo ? undefined : true, cleared: undefined });
     return null;
   },
 });
 
-/** Someone who can't come: off your list. Anyone else you've asked stays on it. */
+/** Someone who can't come: off your list, and not to be asked again before tomorrow. Anyone else you've asked stays on it. */
 export const clear = mutation({
   args: { userId: v.id("users") },
   returns: v.null(),
   handler: async (ctx, { userId }) => {
     const me = await requireMember(ctx);
     const had = await between(ctx, userId, me._id);
-    if (had?.left) await ctx.db.delete("outings", had._id);
+    if (had?.left) await ctx.db.patch("outings", had._id, { cleared: true });
     return null;
   },
 });
@@ -102,9 +102,11 @@ export const invite = mutation({
       if (userId === me._id || !(await areBuddies(ctx, userId, me._id))) continue;
       const had = await between(ctx, userId, me._id);
       // Asked already, or coming: not twice for the same bar.
-      if (had && !had.left && had.expires > now && had.locationId === place._id) { asked++; continue; }
+      // A no is for the day, wherever it is.
+      if (had?.left && had.expires > now) continue;
+      if (had && had.expires > now && had.locationId === place._id) { asked++; continue; }
       // Asked to another place: you've moved on. Whoever was on the way still is, to the new one.
-      if (had && !had.left && had.expires > now) {
+      if (had && had.expires > now) {
         await ctx.db.patch("outings", had._id, { locationId: place._id, at: now, expires: expiresAfter(now) });
         await notify(ctx, { userId, body: `@${me.username} has moved on: meet at ${place.name}.`, kind: "moved", actor: me.username, place: place.name, placeNum: place.num });
         asked++;
@@ -144,8 +146,8 @@ export const mine = query({
       });
     }
     const coming: string[] = [];
-    // `no`: they can't make it, or no longer. Today says so; no notification.
-    const asked: { id: Id<"users">; name: string; going: boolean; no: boolean; place: number | null; where: string | null; at: number }[] = [];
+    // `no`: they can't make it, or no longer. Today says so; no notification. `cleared`: not even there any more, but still not to be asked.
+    const asked: { id: Id<"users">; name: string; going: boolean; no: boolean; cleared: boolean; place: number | null; where: string | null; at: number }[] = [];
     for (const o of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", me._id)).take(100)) {
       const going = o.status === "going" && !o.left;
       if (o.expires <= now) continue;
@@ -153,7 +155,7 @@ export const mine = query({
       if (!user?.username) continue;
       if (going) coming.push(user.username);
       const place = await ctx.db.get("locations", o.locationId);
-      asked.push({ id: user._id, name: user.firstName || `@${user.username}`, going, no: !!o.left, place: place?.num ?? null, where: place?.name ?? null, at: o.at });
+      asked.push({ id: user._id, name: user.firstName || `@${user.username}`, going, no: !!o.left, cleared: !!o.left && !!o.cleared, place: place?.num ?? null, where: place?.name ?? null, at: o.at });
     }
     // Where you're going first, then the latest invitation.
     return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming, asked };

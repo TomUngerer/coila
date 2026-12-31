@@ -79,7 +79,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
 
 /** In the link to ask someone out, under its words: who's on the way to you, who's been told, and who can't. `out`: you're in a café, so "joining you" says where. */
 export function AskedOut({ asked, out }: { asked: Asked[]; out: boolean }) {
-  const going = asked.filter((x) => x.going), told = asked.filter((x) => !x.going && !x.no), no = asked.filter((x) => x.no);
+  const going = asked.filter((x) => x.going), told = asked.filter((x) => !x.going && !x.no), no = asked.filter((x) => x.no && !x.cleared);
   const where = out ? null : going[0]?.where;
   return (
     <>
