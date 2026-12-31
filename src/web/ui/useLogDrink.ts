@@ -4,6 +4,7 @@ import { useRate } from "@/api/tastes";
 import { useAuth } from "@/providers/AuthProvider";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
+import { sayKeptBean } from "./beans";
 import { toast } from "./toast";
 import { friendlyError } from "./errors";
 import { dequeue, enqueue, isOfflineError, waitsAlready } from "./pendingDrinks";
@@ -81,6 +82,7 @@ export function useLogDrink() {
         label: t(repeat ? "Again within a minute" : "Saved on your phone: it'll be sent when you're back online"), ms: 7000,
         action: { label: t("Undo"), run: () => (dequeue(key) ? toast(t("Coffee removed"), "success") : toast(t("It's already been sent. Remove it from the Calendar."), "error")) },
       });
+      sayKeptBean(visit.id);
       opts.onLogged?.();
     };
     if (typeof navigator !== "undefined" && navigator.onLine === false) return queue();
@@ -106,6 +108,7 @@ export function useLogDrink() {
                 }
               : undefined,
           });
+          sayKeptBean(visit.id);
           opts.onLogged?.();
         },
         onError(e: any) {

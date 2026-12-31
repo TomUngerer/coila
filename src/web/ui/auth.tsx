@@ -11,16 +11,18 @@ import Flag from "./Flag";
 import { Cup } from "./drink/Cup";
 import { t } from "./i18n";
 
-export function AuthCard({ title, sub, children, hero, photo }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean; photo?: ReactNode }) {
+/** `from`: who it's from, above the title; the tab is then named after it. */
+export function AuthCard({ title, sub, children, hero, photo, from }: { title: string; sub?: ReactNode; children: ReactNode; hero?: boolean; photo?: ReactNode; from?: string }) {
   // The tab's title: in the page's HTML it's in English. Signing in has a greeting for a heading, so it's named here.
   const { getString } = useStrings();
-  const tab = hero ? getString("auth.login.title") : title;
+  const tab = hero ? getString("auth.login.title") : from ?? title;
   useEffect(() => { document.title = `${tab} · Coilà`; }, [tab]);
   return (
     <div className="auth">
       <div className="auth-card">
         {hero ? <span className="auth-hero"><Cup n={3} size={88} steam /></span> : null}
         {photo ? <span className="auth-photo">{photo}</span> : null}
+        {from ? <p className="auth-from">{from}</p> : null}
         <h1 className="auth-title">{title}</h1>
         {sub ? <p className="auth-sub">{sub}</p> : null}
         {children}

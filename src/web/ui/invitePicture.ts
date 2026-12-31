@@ -13,7 +13,7 @@ const family = () => getComputedStyle(document.documentElement).getPropertyValue
 export async function invitePicture(url: string, username: string) {
   const logo = new Image();
   logo.src = "/assets/images/invite-logo.svg";
-  const words = t("Come drink some coffee with me!").toUpperCase(), at = `@${username}`;
+  const words = t("What are you up to?\nComing for a coffee?").toUpperCase(), at = `@${username}`;
   await Promise.all([logo.decode(), document.fonts.load(`40px ${family()}`, words + at)]);
   const canvas = document.createElement("canvas"), g = canvas.getContext("2d")!, k = WIDTH / W;
   canvas.width = WIDTH;
@@ -45,10 +45,12 @@ export async function invitePicture(url: string, username: string) {
     g.fillText(said, W / 2, bottom);
   };
   line(at, 900, 27, 440);
-  // In two lines, cut where they come out the most alike.
-  const all = words.split(" "), cuts = all.slice(1).map((_, i) => [all.slice(0, i + 1).join(" "), all.slice(i + 1).join(" ")]);
-  const [one, two] = cuts.sort((a, b) => Math.max(...a.map((part) => part.length)) - Math.max(...b.map((part) => part.length)))[0];
-  line(one, 1009, 35, 700);
-  line(two, 1074, 35, 700);
+  // The slogan's two lines, in one size: the longest one decides.
+  const [one, two] = words.split("\n");
+  g.font = `100px ${family()}`;
+  const wide = Math.max(g.measureText(one).width, g.measureText(two).width);
+  const [a, b] = [one, two].map((said) => (700 * g.measureText(said).width) / wide);
+  line(one, 1009, 35, a);
+  line(two, 1074, 35, b);
   return canvas.toDataURL("image/png");
 }

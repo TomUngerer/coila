@@ -4,6 +4,7 @@ import { Wordmark } from "../../../ui/Logo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDaysOutBefore, useFriendsOut, useUserVisitCurrent, useUserVisitListByPeriod } from "@/api/visits";
 import { useBuddies } from "@/api/friends";
+import { useOutings } from "@/api/outings";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useMe } from "@/api/me";
 import { useAuth } from "@/providers/AuthProvider";
@@ -20,7 +21,7 @@ import { usePendingDrinks } from "../../../ui/pendingDrinks";
 import Icon from "../../../ui/Icon";
 import FriendsOut from "../../../ui/FriendsOut";
 import { AlertsOffer } from "../../../ui/PhoneAlerts";
-import Outings, { Coming } from "../../../ui/Outings";
+import Outings, { AskedOut } from "../../../ui/Outings";
 import CoffeeBackdrop from "../../../ui/CoffeeBackdrop";
 import { backdropOn, tapGlass } from "../../../ui/backdropOn";
 import { useTilt } from "../../../ui/useTilt";
@@ -53,6 +54,7 @@ export default function Today() {
   // Who's out goes first, so give it a moment: arriving late, it would push the buttons down under your thumb.
   const mates = useFriendsOut(userId);
   const known = useBuddies(userId); // nobody to invite out before a first friend
+  const outings = useOutings(), asked = outings.data?.asked ?? [];
   const [waited, setWaited] = useState(false);
   const [backdrop, setBackdrop] = useState(backdropOn);
   const tilts = useTilt();
@@ -67,7 +69,7 @@ export default function Today() {
   });
   useEffect(() => { const id = setTimeout(() => setWaited(true), 700); return () => clearTimeout(id); }, []);
 
-  if (isPending || (!isError && !waited && (known.isPending || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
+  if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
   const drinks: any[] = visit?.drinks ?? [];
@@ -114,7 +116,8 @@ export default function Today() {
   // At home or out of town: "You're at home", not "Drinks logged at".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const out = !!visit || inAll > 0;
-  const invite = known.buddies.length || known.error ? <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite a friend out")}</Link> : null;
+  // Once someone's been asked, what became of it takes the link's place.
+  const invite = asked.length ? <AskedOut asked={asked} /> : known.buddies.length || known.error ? <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite a friend out")}</Link> : null;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 
@@ -151,7 +154,6 @@ export default function Today() {
         ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined || !today ? "\u00a0" : inAll ? t("Ready for another one?") : greeting === 0 ? say("first.title") : t("Fancy a coffee?")}</p>}
         <PendingNote />
         {out ? invite : null}
-        <Coming />
       </section>
 
       <div className="today-go">

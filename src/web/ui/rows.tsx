@@ -13,7 +13,6 @@ import { ago } from "./ago";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import { Cheers } from "./StepArt";
-import CoilaCap from "./CoilaCap";
 import Button from "./Button";
 import Sheet from "./Sheet";
 import PressButton from "./PressButton";
@@ -119,8 +118,8 @@ export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { use
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
-      media={user.editor ? <span className="capped"><Avatar userId={user.user_id} size={photo} /><CoilaCap size={Math.round(photo * 0.6)} /></span> : <Avatar userId={user.user_id} size={photo} />}
-      title={user.editor ? <>{user.username}<span className="sr-only">, {t("The Coilà bean")}</span></> : user.username}
+      media={<Avatar userId={user.user_id} size={photo} />}
+      title={user.username}
       sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
     />
   );

@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useInsertUserVisit } from "@/api/visits";
-import { sayBean } from "./beans";
-import { plansShown, useJoin, useLeaveOuting, useOutings, type Plan } from "@/api/outings";
+import { keepBean } from "./beans";
+import { plansShown, useJoin, useLeaveOuting, useOutings, type Asked, type Plan } from "@/api/outings";
 import { calculateExpireTime } from "@/helpers/calculateExpireTime";
 import { useAuth } from "@/providers/AuthProvider";
 import { Link, router } from "../router";
@@ -40,7 +40,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
     const now = new Date();
     const along = [...new Set([p.host_id, ...((visit?.attendees ?? []) as string[])])];
     const { id, bean } = await insert.mutateAsync({ timestamp: now, location_id: p.place.id, expires: calculateExpireTime(now), is_private_session: !!visit?.is_private, attendee_ids: along, user_id: userId });
-    sayBean(bean);
+    keepBean(id, bean);
     // What "cancel check-in" undoes (ui/Step.tsx).
     queryClient.setQueryData<string[]>(["selected", "started"], (ids) => [...(ids ?? []), id]);
     if (!pick) return router.push("/check-in/drink");
@@ -76,10 +76,18 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   );
 }
 
-/** Who said they're coming to you. */
-export function Coming() {
-  const { data } = useOutings();
-  const names = data?.coming ?? [];
-  if (!names.length) return null;
-  return <p className="coming" role="status"><Icon name="person-walking" size={14} /> {t("On the way:")} {names.map((n) => `@${n}`).join(", ")}</p>;
+/** "Tom", "Tom et Léa", "Tom, Léa +3". */
+const names = (all: Asked[]) => (all.length === 2 ? [all[0].name, t("and"), all[1].name].join(" ") : all.slice(0, 2).map((x) => x.name).join(", ") + (all.length > 2 ? ` +${all.length - 2}` : ""));
+
+/** Who's on the way to you and who's been told, in place of the link to ask them; tapping it asks someone else. */
+export function AskedOut({ asked }: { asked: Asked[] }) {
+  const going = asked.filter((x) => x.going), told = asked.filter((x) => !x.going);
+  return (
+    <div role="status">
+    <Link href="/invite-out" className="asked-out">
+      {going.length ? <span data-going><Icon name="person-walking" size={15} /> {t(going.length > 1 ? "%{who} are on the way" : "%{who} is on the way", { who: names(going) })}</span> : null}
+      {told.length ? <span><Icon name="paper-plane" size={15} /> {t(told.length > 1 ? "%{who} have been told" : "%{who} has been told", { who: names(told) })}</span> : null}
+    </Link>
+    </div>
+  );
 }

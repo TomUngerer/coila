@@ -15,12 +15,15 @@ export type Plan = {
 	place: { id: number; name: string; latitude: number | null; longitude: number | null }
 }
 
-/** Where you're going, who asked you out, and who's on the way to you; refreshed every minute. */
+/** Someone you've asked out, or who's on the way to you. A copy saved on the phone from before has none. */
+export type Asked = { id: string; name: string; going: boolean }
+
+/** Where you're going, who asked you out, who's on the way to you and who you've asked; refreshed every minute. */
 export const useOutings = () => {
 	const { userId } = useAuth()
 	return useQuery({
 		queryKey: ["outings", userId],
-		queryFn: () => q(api.outings.mine, { now: Date.now() }) as Promise<{ plans: Plan[]; coming: string[] }>,
+		queryFn: () => q(api.outings.mine, { now: Date.now() }) as Promise<{ plans: Plan[]; coming: string[]; asked?: Asked[] }>,
 		enabled: !!userId,
 		refetchInterval: 60_000,
 	})

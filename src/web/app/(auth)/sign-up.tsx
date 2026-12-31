@@ -110,7 +110,7 @@ export default function SignUp() {
   );
 
   if (host && !step) return (
-    <AuthCard photo={<HostPhoto host={host} size={112} />} title={host.ready ? t("%{who} invites you for a coffee", { who: host.name }) : "\u00a0"} sub={t("Coilà shows you which friends are out for coffee in Marseille, and where to join them.")}>
+    <AuthCard photo={<HostPhoto host={host} size={112} />} from={host.ready ? t("%{who} invites you to Coilà", { who: host.name }) : "\u00a0"} title={t("What are you up to?\nComing for a coffee?")} sub={t("Coilà shows you which friends are out for coffee in Marseille, and where to join them.")}>
       <p className="invite-terms"><Icon name="user-plus" size={18} /> <span>{host.code
         ? t("When you sign up, you and %{who} become friends: you'll each see where the other goes for coffee.", { who: host.name })
         : t("When you sign up, you ask %{who} to be friends. Friends see where each other goes for coffee.", { who: host.name })}</span></p>

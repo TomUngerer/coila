@@ -100,12 +100,12 @@ export const invite = mutation({
   },
 });
 
-/** For Today: where you're going, who asked you out, and who's on the way to you. */
+/** For Today: where you're going, who asked you out, who's on the way to you, and who you've asked. */
 export const mine = query({
   args: { now: v.number() },
   handler: async (ctx, { now }) => {
     const me = await getMember(ctx);
-    if (!me) return { plans: [], coming: [] };
+    if (!me) return { plans: [], coming: [], asked: [] };
     const plans = [];
     for (const o of await allOf(ctx, me._id)) {
       if (o.expires <= now || o.left) continue;
@@ -125,13 +125,18 @@ export const mine = query({
       });
     }
     const coming: string[] = [];
+    // Someone who said no still counts as asked: you're not told they won't come.
+    const asked: { id: Id<"users">; name: string; going: boolean }[] = [];
     for (const o of await ctx.db.query("outings").withIndex("by_host", (q) => q.eq("hostId", me._id)).take(100)) {
-      if (o.status !== "going" || o.left || o.expires <= now) continue;
+      const going = o.status === "going" && !o.left;
+      if (o.expires <= now || (o.status === "going" && o.left)) continue;
       const user = await ctx.db.get("users", o.userId);
-      if (user?.username) coming.push(user.username);
+      if (!user?.username) continue;
+      if (going) coming.push(user.username);
+      asked.push({ id: user._id, name: user.firstName || `@${user.username}`, going });
     }
     // Where you're going first, then the latest invitation.
-    return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming };
+    return { plans: plans.sort((a, b) => Number(b.going) - Number(a.going) || (a.at < b.at ? 1 : -1)), coming, asked };
   },
 });
 

@@ -36,6 +36,15 @@ const GLASS = `<svg class="toast-cup" viewBox="${CUP.box.join(" ")}" fill="curre
 
 let leaving: Animation | null = null;
 
+/** What to say once the message on screen has gone. Its button (Undo) calls that off. */
+let next: (() => void) | null = null;
+export const afterToast = (run: () => void) => { next = run; };
+function gone() {
+  const run = next;
+  next = null;
+  if (run) setTimeout(run, 250);
+}
+
 function stopLeaving() {
   if (!host) return;
   leaving = null;
@@ -50,7 +59,7 @@ function stopLeaving() {
 function hide() {
   if (!host || host.dataset.show !== "true" || leaving) return;
   const el = host;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !el.animate || el.dataset.rate) { el.dataset.show = "false"; return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !el.animate || el.dataset.rate) { el.dataset.show = "false"; return gone(); }
   const w = el.offsetWidth;
   const h = el.offsetHeight;
   const shift = w / 2 - h / 2; // the icon's circle, moved to the middle
@@ -75,6 +84,7 @@ function hide() {
     stopLeaving();
     void el.offsetWidth;
     el.style.transition = "";
+    gone();
   };
 }
 
@@ -121,6 +131,7 @@ export function toast(message: string, kind: Kind = "info", opts: Opts = {}) {
   if (action) {
     host.querySelector<HTMLButtonElement>(".toast-action")!.addEventListener("click", (e) => {
       e.stopPropagation();
+      next = null;
       action.run();
       hide();
     });
