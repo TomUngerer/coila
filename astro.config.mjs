@@ -93,7 +93,7 @@ const serviceWorker = {
         .filter((f) => f !== "/sw.js")
         .sort();
       const small = (/** @type {string} */ f) => statSync(join(root, f)).size < 40_000;
-      const keep = files.filter((f) => /^\/_astro\/.+\.(js|css|woff2)$/.test(f) || /^\/fonts\/.+\.ttf$/.test(f) || f === "/manifest.webmanifest" || (/\.(svg|png)$/.test(f) && small(f)));
+      const keep = files.filter((f) => /^\/_astro\/.+\.(js|css|woff2)$/.test(f) || /^\/fonts\/.+\.(ttf|woff2)$/.test(f) || f === "/manifest.webmanifest" || (/\.(svg|png)$/.test(f) && small(f)));
       const sw = join(root, "sw.js");
       const src = readFileSync(sw, "utf8");
       const hash = createHash("sha256").update(src);

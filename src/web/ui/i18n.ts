@@ -495,7 +495,7 @@ const FR: Record<string, string> = {
   "No one to invite yet": "Personne à inviter pour l'instant",
   "Invite someone over": "Fais venir quelqu'un",
   "Ask your friends to join you": "Propose à tes potes de te rejoindre",
-  "Invite a friend out": "Invite un pote à sortir",
+  "Invite a friend out": "Invite un pote à te rejoindre",
   "on the way": "en route",
   "Join": "Rejoindre",
   "They're not out any more.": "Cette sortie est finie.",

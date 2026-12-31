@@ -10,10 +10,10 @@
 	src: url("/fonts/SquadaOne-Regular.ttf") format("truetype");
 	font-display: swap;
 }
-/* The numbers, always: in Liquorstore a 1 and a 7 are nearly the same. */
+/* The numbers, always: in Liquorstore a 1 and a 7 are nearly the same. Squada One's, with our own 1 (scripts/number-font.py). */
 @font-face {
 	font-family: "Coila Numbers";
-	src: url("/fonts/SquadaOne-Regular.ttf") format("truetype");
+	src: url("/fonts/CoilaNumbers.woff2") format("woff2");
 	font-display: swap;
 	unicode-range: U+30-39;
 }

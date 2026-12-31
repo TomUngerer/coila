@@ -8,7 +8,7 @@ import { CUP, FULL, TAKEAWAY } from "./glasses";
 /** What was in Today's cup when it was last on screen: it comes back with it, and only what's new is poured. */
 let shown = 0;
 
-/** Today's cup, or the one to go: a third fuller with each coffee. The circle stays when the page changes; only the cup on it moves (clink.ts). */
+/** Today's cup, or the one to go: empty until your first coffee, then full. The circle stays when the page changes; only the cup on it moves (clink.ts). */
 export function TodayCup({ n = 0, toGo, size = 80, ref, touch }: { n?: number; toGo?: boolean; size?: number; ref?: Ref<HTMLSpanElement>; touch?: HTMLAttributes<HTMLSpanElement> }) {
   const poured = useMounted();
   const [before] = useState(() => Math.min(shown, n));

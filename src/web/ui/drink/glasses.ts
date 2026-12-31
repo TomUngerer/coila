@@ -17,8 +17,8 @@ export const CUP = {
   nudge: -0.0366,
 };
 
-/** How many coffees fill it to the brim. */
-export const FULL = 3;
+/** How many coffees fill it: a cup is empty or full. */
+export const FULL = 1;
 
 /** The cup to go: its body, its lid and the sleeve around it. The icon is without the shade. */
 export const TAKEAWAY = {
