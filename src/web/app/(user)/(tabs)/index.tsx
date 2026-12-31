@@ -116,8 +116,12 @@ export default function Today() {
   // At home or out of town: "You're at home", not "Drinks logged at".
   const away = visit && !visit.location.label ? notAPlace(visit.location.id) : null;
   const out = !!visit || inAll > 0;
-  // Once someone's been asked, what became of it takes the link's place.
-  const invite = asked.length ? <AskedOut asked={asked} /> : known.buddies.length || known.error ? <Link href="/invite-out" className="invite-out"><Icon name="paper-plane" size={15} /> {t("Invite a friend out")}</Link> : null;
+  const invite = known.buddies.length || known.error || asked.length ? (
+    <Link href="/invite-out" className="invite-out">
+      <Icon name="paper-plane" size={15} />
+      <span>{t("Invite a friend out")}<AskedOut asked={asked} out={!!visit && !away} /></span>
+    </Link>
+  ) : null;
   const say = (key: string) => getString(`home.action_buttons.${key}`);
   const withWho = attendees.length === 0 ? say("no_users.title") : attendees.length === 1 ? say("users.title") : (getString as any)("home.action_buttons.users.title_plural", { count: attendees.length });
 

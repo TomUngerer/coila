@@ -47,7 +47,7 @@ export default function Notifications() {
             : { label: t("Mark read"), name: t("Mark as read"), icon: "envelope-open", run: () => read.mutate(n.id) }}
             remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
             <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
-              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap || n.kind === "gold" ? <Cap colour={n.cap ?? "gold"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || n.kind === "invite" ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
+              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap || n.kind === "gold" ? <Cap colour={n.cap ?? "gold"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || asks(n) ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
               <span className="visit-row-body">
                 <span className="note-text"><Body n={n} /></span>
                 <span className="muted">{formatDistance(new Date(n.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
@@ -57,7 +57,7 @@ export default function Notifications() {
               ? <CheersBack to={n.actor_id} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
             {n.kind === "follow" && n.actor_id && data.find((x) => x.kind === "follow" && x.actor_id === n.actor_id)?.id === n.id
               ? <AcceptThem from={n.actor_id} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
-            {n.kind === "invite" && data.find((x) => x.kind === "invite" && x.actor === n.actor)?.id === n.id
+            {asks(n) && data.find((x) => asks(x) && x.actor === n.actor)?.id === n.id
               ? <JoinThem host={n.actor} onDone={() => { if (!n.read) read.mutate(n.id); }} /> : null}
           </SwipeRow>
         ))}
@@ -105,10 +105,13 @@ function JoinThem({ host, onDone }: { host: string | null; onDone: () => void })
   return <Button size="small" variant="light" className="note-act note-join" loading={join.isPending} onClick={run}>{t("I'm coming")}</Button>;
 }
 
+/** Wants you somewhere: there, or now at another café. */
+const asks = (n: Notification) => n.kind === "invite" || n.kind === "moved";
+
 /** Opens what it's about (convex/lib/opens.ts). With nothing to open, a tap marks it read. */
 function Row({ n, onOpen, children }: { n: Notification; onOpen: () => void; children: ReactNode }) {
   const { data: out } = useOutings();
-  const on = n.kind === "invite" ? !!out?.plans.some((p) => p.host === n.actor) : !!n.actor && !!out?.coming.includes(n.actor);
+  const on = asks(n) ? !!out?.plans.some((p) => p.host === n.actor) : !!n.actor && !!out?.coming.includes(n.actor);
   const href = opensAt({ kind: n.kind, actor: n.actor, place: n.place_id && hasPage(n.place_id) ? n.place_id : null, drink: n.drink_id }, on);
   if (href) return <Link href={href} className="visit-row" data-unread={!n.read || undefined} onClick={onOpen}>{children}</Link>;
   return n.read ? <div className="visit-row">{children}</div> : <PressButton className="visit-row" data-unread onClick={onOpen}>{children}</PressButton>;
@@ -129,7 +132,8 @@ function Body({ n }: { n: Notification }) {
   if (n.kind === "cheers") return <>{who} {t("says")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "cheers_back") return <>{who} {t("answers")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;
-  if (n.kind === "invite") return <>{who} {t("wants you at")} <b>{n.place}</b></>;
+  if (n.kind === "invite") return <>{who} {t("asked you to join them at")} <b>{n.place}</b></>;
+  if (n.kind === "moved") return <>{who} {t("has moved on: meet at")} <b>{n.place}</b></>;
   if (n.kind === "live_edit" || n.kind === "live_add") return <>{who} {t(n.kind === "live_add" ? "added" : "changed")} <b>{n.place}</b>. {t("It's already live.")}</>;
   if (n.kind === "review") return <>{who} {t("suggested a change to")} <b>{n.place}</b></>;
   if (n.kind === "nearby") return <>{who} {t("is having a %{drink} at", { drink: n.drink ?? t("drink") })} <b>{n.place}</b>, {t("%{m} m from you.", { m: n.metres ?? "" })}</>;

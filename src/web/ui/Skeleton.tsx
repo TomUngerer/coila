@@ -178,7 +178,7 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page flow step step--list picker">
       <div className="step-title"><Word w={150} /></div>
       <div className="step-body">
-        <span className="big invite-place" data-tone="tint" data-down />
+        <span className="big invite-place" data-down />
         <section className="section"><h2 className="section-title"><Word w={80} /></h2>
           <SkPeople />
         </section>

@@ -4229,9 +4229,13 @@ p.small .link { font-size: inherit; }
 .outing .today-row .big { flex: 1; min-width: 0; }
 .outing-map { display: grid; place-items: center; flex: none; width: 62px; border-radius: 5px; background: var(--key); box-shadow: 0 6px 0 #000000; color: #ffffff; }
 .outing-map:is(:active, [data-down]) { transform: translateY(6px); box-shadow: none; }
-.asked-out { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 12px; color: var(--muted); font: 400 15px/1.2 var(--font); text-align: center; text-decoration: none; }
-.asked-out > span { display: inline-flex; align-items: center; gap: 8px; }
-.asked-out > [data-going] { color: var(--ink); }
+.invite-out:has(small) { align-items: flex-start; padding-block: 8px; }
+.invite-out > span { text-align: left; }
+.invite-out small { position: relative; display: block; margin-top: 6px; font-size: 13px; line-height: 1.2; }
+.invite-out small[data-going] { color: #8a5a2b; font-size: 15px; }
+/* Under the plane: its width, and the gap. */
+.invite-out small i { position: absolute; top: 50%; right: calc(100% + 8px); width: 15px; text-align: center; translate: 0 -50%; }
+@media (prefers-color-scheme: dark) { .invite-out small[data-going] { color: var(--tint); } }
 .invite-out { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: 400 15px/1.1 var(--font); text-decoration: none; cursor: pointer; }
 /* Once your own past mornings say so, the way home stands out. */
 .step-title + .step-body { margin-top: 14px; }
@@ -4578,3 +4582,16 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 @media (prefers-reduced-motion: reduce) { .joined-faces .avatar + .avatar { animation: none; } }
 .place > .invite-foot { z-index: 3; margin-bottom: calc(-1 * var(--s5)); } /* over the space under the page, so it stays put at the very end */
 .invite-foot .place-top { align-self: stretch; }
+.asked-tag { padding-right: 2px; color: var(--muted); font: 400 14px/1.2 var(--font); white-space: nowrap; }
+.asked-tag[data-going] { color: #8a5a2b; }
+/* Told already, nothing to press: small, joined, nearly flat. */
+.picker .list--asked.list--asked { gap: 0; padding-bottom: 2px; }
+.picker .list--asked .item { --face: #ebe5db; --edge-c: #d3cabd; min-height: 50px; padding-block: 6px; }
+.list--asked.list--stack.list--stack > li:last-child .item.item { box-shadow: 0 2px 0 var(--edge-c); }
+.picker .list--asked .item-title { font-size: 16px; }
+.list--asked [data-no] .item > :first-child { opacity: 0.45; }
+.list--asked [data-no] .item-title { color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+	.asked-tag[data-going] { color: var(--tint); }
+	.picker .list--asked.list--asked > li > .item:not([aria-current="true"]) { --face: #1f2125; --edge-c: #17181b; }
+}

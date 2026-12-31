@@ -110,7 +110,7 @@ export default defineSchema({
     seenAt: v.optional(v.number()),
     readAt: v.optional(v.number()),
     // What happened, so the app can phrase it in the reader's language.
-    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("invited"), v.literal("gold"), v.literal("editor"), v.literal("editor_ask"), v.literal("live_edit"), v.literal("live_add"), v.literal("cheers"), v.literal("cheers_back"))),
+    kind: v.optional(v.union(v.literal("follow"), v.literal("buddies"), v.literal("with"), v.literal("nearby"), v.literal("review"), v.literal("join"), v.literal("invite"), v.literal("moved"), v.literal("edit_ok"), v.literal("edit_no"), v.literal("cap"), v.literal("invited"), v.literal("gold"), v.literal("editor"), v.literal("editor_ask"), v.literal("live_edit"), v.literal("live_add"), v.literal("cheers"), v.literal("cheers_back"))),
     actor: v.optional(v.string()),
     place: v.optional(v.string()),
     // The place's number, when it's about one with a page. "nearby": also the drink, how far it was, and the visit (one alert per visit).

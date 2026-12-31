@@ -4,6 +4,7 @@
  *   npx convex run seed:all
  *   npx convex run seed:cafes        # Marseille's cafés (OpenStreetMap)
  */
+import { go } from "./outings";
 import { v } from "convex/values";
 import { env, internalMutation, type MutationCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -371,6 +372,26 @@ export const fakeInvite = internalMutation({
     await wanted(ctx, me._id, bar);
     await ctx.db.insert("notifications", { userId: me._id, body: "(made up)", kind: "invite", actor: "theo.panier", place: bar.name, placeNum: bar.num });
     return `@theo.panier wants @${to} at ${bar.name}.`;
+  },
+});
+
+/**
+ * One of the made-up friends says yes (or `no`) to an invitation, as with the real buttons. Dev backends only.
+ *   npx convex run seed:fakeYes '{"who":"ines.v60","to":"…"}'
+ */
+export const fakeYes = internalMutation({
+  args: { who: v.string(), to: v.string(), no: v.optional(v.boolean()) },
+  handler: async (ctx, { who, to, no }) => {
+    if (env.DEV_EMAIL_INBOX !== "1" || !FAKE_USERS.some((f) => f.username === who)) throw new Error("Made-up people on dev backends only.");
+    const byName = (username: string) => ctx.db.query("users").withIndex("by_username", (q) => q.eq("username", username)).first();
+    const guest = await byName(who), host = await byName(to);
+    if (!guest || !host) throw new Error("No such user.");
+    const had = await ctx.db.query("outings").withIndex("by_user", (q) => q.eq("userId", guest._id).eq("hostId", host._id)).first();
+    const place = had && !had.left && had.expires > Date.now() ? await ctx.db.get("locations", had.locationId) : null;
+    if (!had || !place) return `@${to} hasn't invited @${who}.`;
+    if (no) { await ctx.db.patch("outings", had._id, { left: true }); return `@${who} said not today.`; }
+    await go(ctx, guest, host._id, place, had.expires, had);
+    return `@${who} is on the way to ${place.name}.`;
   },
 });
 

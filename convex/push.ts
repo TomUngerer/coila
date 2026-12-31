@@ -52,7 +52,8 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "cheers_back": return fr ? `${who} te répond Santé !` : `${who} answers Cheers!`;
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
-    case "invite": return fr ? `${who} veut te voir à ${at}` : `${who} wants you at ${at}`;
+    case "invite": return fr ? `${who} t'invite à ${at}` : `${who} asked you to join them at ${at}`;
+    case "moved": return fr ? `${who} a changé d'endroit : rendez-vous à ${at}` : `${who} has moved on: meet at ${at}`;
     case "nearby": return fr ? `${who} prend un café (${n.drink}) à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
@@ -76,7 +77,7 @@ export const toSend = internalQuery({
     if (!n || !user) return null;
     const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
     // About right now: no use tomorrow.
-    const tonight = n.kind === "invite" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
+    const tonight = n.kind === "invite" || n.kind === "moved" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
     const to = opensAt({ kind: n.kind, actor: n.actor, place: n.placeNum, drink: n.drinkNum }, true) ?? "/notifications";
     return {
       phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),

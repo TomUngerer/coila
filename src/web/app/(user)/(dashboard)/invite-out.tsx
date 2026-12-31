@@ -2,74 +2,101 @@ import { useState } from "react";
 import { useBuddies } from "@/api/friends";
 import { useMe } from "@/api/me";
 import { useLocation } from "@/api/locations";
-import { useInviteOut } from "@/api/outings";
+import { useInviteOut, useOutings, type Asked } from "@/api/outings";
 import { useUserVisitCurrent } from "@/api/visits";
 import { NOT_PLACES } from "@/constants/Data";
 import { useAuth } from "@/providers/AuthProvider";
 import { ButtonLink } from "../../../ui/Button";
+import Avatar from "../../../ui/Avatar";
 import BigButton from "../../../ui/BigButton";
 import { Link, router, useLocalSearchParams } from "../../../router";
 import Icon from "../../../ui/Icon";
 import Step from "../../../ui/Step";
 import { LocationPicker } from "../../../ui/pickers";
-import { UserRow } from "../../../ui/rows";
+import { Row, UserRow } from "../../../ui/rows";
+import { names } from "../../../ui/names";
 import { SkPeople } from "../../../ui/Skeleton";
 import { Empty, Loading, Section } from "../../../ui/State";
 import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 
-/** Ask mates out: the café (the one you're at, or ?place=), then who. Opened from Today or a café's page, and goes back there. */
+/** Ask mates out: the café (the one you're at, the last one you asked people to, or ?place=), then who. Opened from Today or a café's page, and goes back there. */
 export default function InviteOut() {
   const { userId } = useAuth();
   const { place } = useLocalSearchParams<{ place?: string }>();
   const { data: me } = useMe();
   const { data: visit, isPending } = useUserVisitCurrent(userId);
   const at = visit?.location && !NOT_PLACES.includes(Number(visit.location.id)) ? Number(visit.location.id) : null;
-  if (isPending) return <Loading />;
-  const id = place === "choose" ? null : place ? Number(place) : at;
+  const outings = useOutings(), asked = outings.data?.asked ?? [];
+  if (isPending || (outings.isPending && outings.fetchStatus === "fetching")) return <Loading />;
+  const last = [...asked].sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0]?.place;
+  const id = place === "choose" ? null : place ? Number(place) : at ?? last;
   const choose = (to: string) => router.replace({ pathname: "/invite-out", params: { place: to } });
   if (!id) return (
     <Step title={t("Where to?")} steps={null} back={() => router.back()} list>
       <LocationPicker inStep home={false} onPick={(l) => choose(String(l.id))} />
     </Step>
   );
-  return <Who key={id} id={id} hidden={(!!visit?.is_private || !!me?.ninja) && id === at} onChange={() => choose("choose")} />;
+  return <Who key={id} id={id} asked={asked} hidden={(!!visit?.is_private || !!me?.ninja) && id === at} onChange={() => choose("choose")} />;
 }
 
-function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: () => void }) {
+function Who({ id, asked, hidden, onChange }: { id: number; asked: Asked[]; hidden: boolean; onChange: () => void }) {
   const { userId } = useAuth();
   const { data: place } = useLocation(id);
   const { buddies, isPending } = useBuddies(userId);
-  const [picked, setPicked] = useState<string[]>([]);
+  // Asked to another café: picked already, to tell them it's this one now.
+  const [moved] = useState(() => asked.filter((x) => !x.no && x.place && x.place !== id));
+  const [picked, setPicked] = useState<string[]>(moved.map((x) => x.id));
   const invite = useInviteOut();
   const people = buddies.map((r) => r.user).filter((u) => u?.username);
+  const told = (u: string) => asked.find((x) => x.id === u && x.place === id);
+  const chosen = people.filter((u) => picked.includes(u.user_id) && !told(u.user_id)), telling = moved.filter((x) => chosen.some((u) => u.user_id === x.id));
+  // On the way first, those who can't last.
+  const done = people.flatMap((u) => { const been = told(u.user_id); return been ? [{ u, been }] : []; }).sort((a, b) => Number(!!a.been.no) - Number(!!b.been.no) || Number(b.been.going) - Number(a.been.going));
+  const onlyMoved = !!chosen.length && telling.length === chosen.length;
   const toggle = (u: string) => setPicked((all) => (all.includes(u) ? all.filter((x) => x !== u) : [...all, u]));
   const send = async () => {
     try {
-      const n = await invite.mutateAsync({ place: id, userIds: picked });
-      toast(n === 1 ? t("1 friend invited") : t("%{n} friends invited", { n }), "success");
+      const n = await invite.mutateAsync({ place: id, userIds: chosen.map((u) => u.user_id) });
+      toast(onlyMoved ? t(telling.length > 1 ? "%{who} have been told" : "%{who} has been told", { who: names(telling) }) : n === 1 ? t("1 friend invited") : t("%{n} friends invited", { n }), "success");
       router.back();
     } catch (e) {
       toast(friendlyError(e, t("Couldn't send. Try again.")), "error");
     }
   };
+  const row = (u: any, on: boolean) => (
+    <UserRow user={u} follow={false} press onClick={() => toggle(u.user_id)} end={on ? <span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><Icon name="xmark" /></span> : undefined} />
+  );
   const rows = (title: string, list: any[], on: boolean) => list.length ? (
     <Section title={title}>
-      <ul className={`list list--cards${on ? " list--picked" : ""}`}>
-        {list.map((u) => <li key={u.user_id}><UserRow user={u} follow={false} press onClick={() => toggle(u.user_id)} end={on ? <span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><Icon name="xmark" /></span> : undefined} /></li>)}
-      </ul>
+      <ul className={`list list--cards${on ? " list--picked" : ""}`}>{list.map((u) => <li key={u.user_id}>{row(u, on)}</li>)}</ul>
     </Section>
   ) : null;
   return (
     <Step title={t("Who's coming?")} steps={null} back={() => router.back()} list
-      foot={people.length ? <BigButton disabled={!picked.length} loading={invite.isPending} onClick={send}>{picked.length ? t("Invite (%{n})", { n: picked.length }) : t("Invite")}</BigButton> : null}>
-      <BigButton tone="tint" className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
+      foot={people.length ? (
+        <BigButton disabled={!chosen.length} loading={invite.isPending} onClick={send} sub={onlyMoved ? t("tell %{who}", { who: names(telling) }) : undefined}>
+          {onlyMoved ? t("We've moved!") : chosen.length ? t("Invite (%{n})", { n: chosen.length }) : t("Invite")}
+        </BigButton>
+      ) : null}>
+      <BigButton className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
       {hidden ? <p className="step-note">{t("Your visit is private, but the people you invite will still see this place.")}</p> : null}
       {isPending ? <div className="skel" aria-hidden="true"><SkPeople /></div> : people.length ? (
         <>
-          {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
-          {rows(t("Your friends"), people.filter((u) => !picked.includes(u.user_id)), false)}
+          {done.length ? (
+            <Section title={t("Already invited")}>
+              <ul className="list list--cards list--stack list--asked">
+                {done.map(({ u, been }) => (
+                  <li key={u.user_id} data-no={been.no || undefined}>
+                    <Row media={<Avatar userId={u.user_id} size={34} />} title={u.username} end={<span className="asked-tag" data-going={been.going || undefined}>{t(been.going ? "on the way" : been.no ? "maybe next time" : "told")}</span>} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+          {rows(t(onlyMoved ? "Invited" : "To invite"), chosen, true)}
+          {rows(t("Your friends"), people.filter((u) => !told(u.user_id) && !picked.includes(u.user_id)), false)}
         </>
       ) : <Empty title={t("No one to invite yet")} action={<ButtonLink href="/invite" size="small">{t("Invite friends")}</ButtonLink>}>{t("You can invite your friends.")} <Link href="/explore?tab=people">{t("Find people")}</Link></Empty>}
     </Step>

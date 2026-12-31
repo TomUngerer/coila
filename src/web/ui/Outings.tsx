@@ -11,6 +11,7 @@ import { friendlyError } from "./errors";
 import { mapsUrl } from "./mapsUrl";
 import PressLink from "./PressLink";
 import { t } from "./i18n";
+import { names } from "./names";
 import { toast } from "./toast";
 
 /** On Today: where you're going, and who wants you out. `visit`: the one you're on. */
@@ -52,7 +53,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   if (visit) return (
     <section className="outing outing--row" aria-label={p.place.name}>
       <p>
-        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
+        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("asked you to join them at")}</>}
         <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
       </p>
       <BigButton tone="tint" loading={join.isPending || insert.isPending} disabled={busy} onClick={() => (p.going ? arrive() : attempt(() => join.mutateAsync(p.host_id)))}>{t(p.going ? "I'm there" : "I'm coming")}</BigButton>
@@ -62,7 +63,7 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   return (
     <section className="outing" aria-label={p.place.name}>
       <p>
-        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("wants you at")}</>}
+        {p.going ? t("On the way to") : <><Link href={`/@${p.host}`}>@{p.host}</Link> {t("asked you to join them at")}</>}
         <Link href={`/places/${p.place.id}`} className="outing-place">{p.place.name}</Link>
         {p.going ? <small>{mates.length ? <>{t("with")} <button type="button" className="link outing-mates" disabled={busy} onClick={() => arrive(true)}>{t("@%{name} and their friends", { name: p.host })}</button></> : t("with @%{name}", { name: p.host })}{p.moved ? ` · ${t("they moved here")}` : ""}</small> : null}
       </p>
@@ -76,18 +77,16 @@ function Card({ p, visit }: { p: Plan; visit: any }) {
   );
 }
 
-/** "Tom", "Tom et Léa", "Tom, Léa +3". */
-const names = (all: Asked[]) => (all.length === 2 ? [all[0].name, t("and"), all[1].name].join(" ") : all.slice(0, 2).map((x) => x.name).join(", ") + (all.length > 2 ? ` +${all.length - 2}` : ""));
-
-/** Who's on the way to you and who's been told, in place of the link to ask them; tapping it asks someone else. */
-export function AskedOut({ asked }: { asked: Asked[] }) {
-  const going = asked.filter((x) => x.going), told = asked.filter((x) => !x.going);
+/** In the link to ask someone out, under its words: who's on the way to you, who's been told, and who can't. `out`: you're in a café, so "joining you" says where. */
+export function AskedOut({ asked, out }: { asked: Asked[]; out: boolean }) {
+  const going = asked.filter((x) => x.going), told = asked.filter((x) => !x.going && !x.no), no = asked.filter((x) => x.no);
+  const where = out ? null : going[0]?.where;
   return (
-    <div role="status">
-    <Link href="/invite-out" className="asked-out">
-      {going.length ? <span data-going><Icon name="person-walking" size={15} /> {t(going.length > 1 ? "%{who} are on the way" : "%{who} is on the way", { who: names(going) })}</span> : null}
-      {told.length ? <span><Icon name="paper-plane" size={15} /> {t(told.length > 1 ? "%{who} have been told" : "%{who} has been told", { who: names(told) })}</span> : null}
-    </Link>
-    </div>
+    <>
+      {going.length ? <small data-going><Icon name="person-walking" size={14} />{where ? t(going.length > 1 ? "%{who} are joining you at %{place}!" : "%{who} is joining you at %{place}!", { who: names(going), place: where })
+        : t(going.length > 1 ? "%{who} are joining you!" : "%{who} is joining you!", { who: names(going) })}</small> : null}
+      {told.length ? <small><Icon name="check" size={12} />{t(told.length > 1 ? "%{who} have been told" : "%{who} has been told", { who: names(told) })}</small> : null}
+      {no.length ? <small><Icon name="xmark" size={12} />{t(no.length > 1 ? "%{who} can't come today" : "%{who} can't make it today", { who: names(no) })}</small> : null}
+    </>
   );
 }

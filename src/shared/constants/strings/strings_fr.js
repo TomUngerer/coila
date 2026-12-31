@@ -58,7 +58,7 @@ const strings_fr = {
 				subtitle: "Commence ici",
 			},
 			location: {
-				title: "J'ai changé de café",
+				title: "J'ai changé d'endroit",
 			},
 			no_users: {
 				title: "Des amis m'ont rejoint",
