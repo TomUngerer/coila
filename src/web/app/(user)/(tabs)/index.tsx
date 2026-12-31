@@ -41,7 +41,7 @@ export default function Today() {
   const { data: visit, isPending, isError, error, refetch } = useUserVisitCurrent(userId);
   const { data: today } = useUserVisitStatsByPeriod(userId, thisDay(), "day");
   const { data: todays } = useUserVisitListByPeriod(userId, thisDay(), "day");
-  const { data: nearby, isDefault } = useNearbyLocations(2, false);
+  const { at } = useNearbyLocations(1, false);
 
   // The first day out, the second ("round two"), then any other. Blank while it loads, so the words don't change under your eyes.
   const before = useDaysOutBefore(userId);
@@ -102,8 +102,8 @@ export default function Today() {
     }
     rollAway(() => router.push("/check-in/place"));
   };
-  // Not out yet: the nearest bar, as a one-tap start (the check-in screen opens with it picked).
-  const nearest: any = !visit && !isDefault ? ((nearby as any[] | undefined) ?? [])[0] : null;
+  // Not out yet, but in a café by the look of it: a one-tap start (the check-in screen opens with it picked).
+  const nearest: any = visit ? null : at;
   const q = currentLang() === "fr" ? "\u202f?" : "?";
 
   // Just got to a bar, nothing drunk there yet ("Welcome to Home" would be odd).
