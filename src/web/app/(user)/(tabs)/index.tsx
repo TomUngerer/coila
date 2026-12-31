@@ -43,7 +43,8 @@ export default function Today() {
   const { data: todays } = useUserVisitListByPeriod(userId, thisDay(), "day");
   const { at } = useNearbyLocations(1, false);
 
-  // The first day out, the second ("round two"), then any other. Blank while it loads, so the words don't change under your eyes.
+  // The first day out, the second ("welcome back"), then any other. "Another one" is only for a coffee already had today.
+  // Blank while it loads, so the words don't change under your eyes.
   const before = useDaysOutBefore(userId);
   const greeting = before.data ?? (before.fetchStatus === "fetching" ? undefined : 2);
 
@@ -147,7 +148,7 @@ export default function Today() {
               <small>{t("So far:")}</small>
               <b>{coffees(inAll)}</b>{places}
             </p>
-          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined ? "\u00a0" : greeting === 0 ? say("first.title") : t(greeting === 1 ? "Ready for a second one?" : "Ready for another one?")}</p>}
+          ) : visit ? null : <p className="today-amount today-ready">{greeting === undefined || !today ? "\u00a0" : inAll ? t("Ready for another one?") : greeting === 0 ? say("first.title") : t("Fancy a coffee?")}</p>}
           <PendingNote />
           {out ? invite : null}
           <Coming />

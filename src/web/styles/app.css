@@ -3171,18 +3171,28 @@ label.menu-row:is(:active, [data-down]) {
 .sk-lines { display: flex; flex-direction: column; gap: 0.55em; }
 .sk-mid { width: 100%; align-items: center; justify-content: center; }
 .topbar-title.sk-mid { display: flex; }
-.sk-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
-.sk-map { display: none; position: fixed; inset: calc(var(--safe-t) + var(--tabs)) 0 0; z-index: 0; background: #e7d9bf; }
+.sk-week { display: grid; grid-template-columns: repeat(7, 1fr); height: 82px; } /* as tall as the days (.wheel) */
+.sk-week > span { display: grid; grid-template-rows: 34px 38px; place-items: center; font: 400 14px/1.1 var(--font); }
+.skel .cal-nav .sk-word { background: rgba(255, 255, 255, 0.16); font: 400 22px/1.1 var(--font); }
+.skel .cal-nav .icon-btn[data-off] { opacity: 0.3; }
+.sk-map { display: none; position: fixed; inset: calc(var(--safe-t) + var(--tabs)) 0 calc(env(safe-area-inset-bottom, 0px) + var(--bottombar) + 70px); overflow: hidden; z-index: 0; background: #e7d9bf; }
 @media (prefers-color-scheme: dark) { .sk-map { background: #1b1a18; } }
 .sk-map--only { display: block; }
-@media (max-width: 699px) { html:not([data-list]) .sk-map { display: block; } html:not([data-list]) .sk-map + .list { display: none; } }
+@media (max-width: 699px) { html:not([data-list]) .sk-map { display: block; } html:not([data-list]) .sk-map + .sk-tab { display: none !important; } }
 .say::before { content: attr(data-fr); }
 html[lang="en"] .say::before { content: attr(data-en); }
 html[data-mrs] .say::before { content: attr(data-mrs); }
 .sk-day::before { content: var(--day, ""); }
 .sk-word { display: inline-block; vertical-align: top; } /* solid: the bar runs under it */
 .sk-tab { display: none; }
+.sk-hint { flex: 1; min-width: 0; overflow: hidden; padding: 2px 0 0 2px; white-space: nowrap; color: #5a5a5a; font: 400 18px/1.15 var(--font); }
+@media (prefers-color-scheme: dark) { .sk-hint { color: #a6a8ab; } }
+.sk-pane { display: contents; }
+.people .item.item:has(> .sk) { height: 68px; min-height: 0; padding-block: 0; }
+.sk-pane *, .sk-map * { cursor: default; pointer-events: none; }
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) { .sk-pane .map-chip--switch { display: none; } } /* a computer has no map (useComputer) */
 html:not([data-tab]) .sk-tab[data-on="0"], html[data-tab="drinks"] .sk-tab[data-on="1"], html[data-tab="people"] .sk-tab[data-on="2"] { display: flex; }
+.sk-tab.sk-tab--pane:is([data-on]) { flex-direction: column; gap: inherit; }
 .skel :is(.big, .link-tile, .search-go, .me-round, .icon-btn), .skel .segmented button { cursor: default; pointer-events: none; }
 .sk-below { display: flex; flex-direction: column; gap: inherit; }
 .skel { display: contents; }
@@ -4531,3 +4541,8 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 	.toast[data-show="true"][data-bump="true"], .toast[data-show="true"] .toast-icon, .toast[data-show="true"] .toast-tick, .toast[data-show="true"] .toast-liquid { animation-duration: 0.01s; animation-delay: 0s; }
 	.sheet-panel { animation-name: sheet-in; }
 }
+/* The calendar's coffees: the whole row is the button. */
+.visit-row-times { align-content: center; gap: 3px; height: 48px; }
+.visit-row-times b { font: 400 20px/1 var(--font); color: var(--ink); }
+.cal button.visit-row { width: 100%; padding: 0; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal button.visit-row:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }

@@ -81,7 +81,7 @@ export const PRIVACY: Both = {
   ],
   fr: [
     { title: "En bref", body: [
-      "Coilà garde ce que tu lui dis pour te montrer tes sorties, et les montrer aux potes que tu choisis. Pas de pub, pas de traceurs, et tes données ne sont pas vendues.",
+      "Coilà garde ce que tu lui dis pour te montrer tes sorties, et les montrer aux amis que tu choisis. Pas de pub, pas de traceurs, et tes données ne sont pas vendues.",
       `Coilà est géré par Tom Ungerer, un particulier à Marseille, responsable de tes données. Pour toute question, écris à ${CONTACT}.`,
     ] },
     { title: "Ce que Coilà garde", body: [
@@ -90,29 +90,29 @@ export const PRIVACY: Both = {
         "Si tu les ajoutes : une photo, ton genre.",
         "Tes sorties : les lieux où tu passes (ou le nom que tu donnes à un endroit qui n'est pas sur la carte), quand, avec qui, et les cafés que tu ajoutes, à emporter ou non. Coilà en déduit ton café habituel, pour toi seulement. Si tu choisis toi-même tes cafés habituels, personne d'autre ne les voit.",
         "Les lieux que tu aimes, que tu n'aimes pas ou que tu as essayés, et les endroits où un café t'a plu ou non.",
-        "Tes potes, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un pote.",
+        "Tes amis, groupes, invitations, notifications, et la dernière fois que tu as dit santé à un ami.",
         "Les lieux et cafés que tu ajoutes, les modifications que tu proposes ou que tu fais, et si tu as le grain Coilà. Tes grains de café sont calculés à partir de ça et de tes sorties.",
         "Si tu acceptes les notifications : l'adresse que ton navigateur nous donne pour joindre ton téléphone.",
       ],
     ] },
     { title: "Ta position", body: [
       "Coilà n'utilise ta position que si tu l'acceptes, et seulement quand l'appli est ouverte. Elle sert à montrer ce qu'il y a près de toi.",
-      "Si les alertes « un pote prend un café près de toi » sont activées, Coilà garde aussi le dernier endroit où l'appli était ouverte, arrondi à 100 mètres environ. Seul le plus récent est gardé, il est ignoré au bout de deux heures, il n'est jamais montré à personne, et désactiver les alertes l'efface.",
+      "Si les alertes « un ami prend un café près de toi » sont activées, Coilà garde aussi le dernier endroit où l'appli était ouverte, arrondi à 100 mètres environ. Seul le plus récent est gardé, il est ignoré au bout de deux heures, il n'est jamais montré à personne, et désactiver les alertes l'efface.",
     ] },
     { title: "Qui voit quoi", body: [
       [
-        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes potes, ton grain Coilà, combien de grains de café dorés tu as, et les lieux que tu aimes ou n'aimes pas.",
-        "Tes potes, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les potes à proximité peuvent être prévenus quand tu ajoutes un café.",
+        "Toute personne qui a un compte : ton nom d'utilisateur, ton nom, ta photo, tes amis, ton grain Coilà, combien de grains de café dorés tu as, et les lieux que tu aimes ou n'aimes pas.",
+        "Tes amis, et les personnes que tu ajoutes à une sortie : où tu étais (avec le nom que tu as donné, si ce n'est pas sur la carte), quand, avec qui et ce que tu as bu. Les amis à proximité peuvent être prévenus quand tu ajoutes un café.",
         "Les admins de Coilà : les lieux et cafés que tu ajoutes ou corriges, avec ton nom d'utilisateur, pour pouvoir les vérifier.",
         "Toi seulement : les sorties privées, ton adresse e-mail, ta date de naissance et ton genre.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Les lieux que tu aimes, et les invitations que tu envoies ou acceptes, restent visibles.",
       "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
-      "Un pote, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
+      "Un ami, c'est quelqu'un que tu as accepté et qui t'a accepté. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [
       [
-        "Pour te fournir le service demandé : ton compte, tes sorties, tes cafés et tes potes.",
+        "Pour te fournir le service demandé : ton compte, tes sorties, tes cafés et tes amis.",
         "Parce que tu as dit oui : ta position, les notifications et tes infos facultatives. Tu peux changer d'avis à tout moment en les désactivant ou en les supprimant.",
         "Parce qu'on a une raison légitime : garder Coilà sûr et en état de marche.",
       ],

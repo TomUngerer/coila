@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "../router";
 import Icon from "./Icon";
 import { nf } from "./i18n";
+import { SkNumber } from "./Skeleton";
 
 type Props = { href?: string; icon: string; label?: string; n?: number; of?: string };
 
@@ -15,7 +16,7 @@ export function Tally({ href, icon, label, n, of }: Props) {
   return (
     <Block href={href}>
       {label ? <span className="tally-label">{label}</span> : null}
-      <span className="tally-n"><Icon name={icon} size={18} /> {n === undefined ? "–" : nf(n)}{of ? <small>{of}</small> : null}</span>
+      <span className="tally-n"><Icon name={icon} size={18} /> {n === undefined ? <SkNumber /> : nf(n)}{of ? <small>{of}</small> : null}</span>
     </Block>
   );
 }
@@ -27,7 +28,7 @@ export function TallyOf({ href, icon, label, n, total, of, percent }: Props & { 
     <Block href={href} wide>
       {label ? <span className="tally-label">{label}</span> : null}
       <span className="tally-n">
-        <Icon name={icon} size={20} /> {n === undefined ? "–" : nf(n)}
+        <Icon name={icon} size={20} /> {n === undefined ? <SkNumber /> : nf(n)}
         {of ? <small>{of}</small> : null}
         {percent && total ? <small className="tally-percent">{part && part < 1 ? "< 1" : Math.round(part)}{"\u202f"}%</small> : null}
       </span>

@@ -13,7 +13,8 @@ import Icon from "../../../ui/Icon";
 import Step from "../../../ui/Step";
 import { LocationPicker } from "../../../ui/pickers";
 import { UserRow } from "../../../ui/rows";
-import { Empty, Loading, Section, SkeletonList } from "../../../ui/State";
+import { SkPeople } from "../../../ui/Skeleton";
+import { Empty, Loading, Section } from "../../../ui/State";
 import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
@@ -65,7 +66,7 @@ function Who({ id, hidden, onChange }: { id: number; hidden: boolean; onChange: 
       foot={people.length ? <BigButton disabled={!picked.length} loading={invite.isPending} onClick={send}>{picked.length ? t("Invite (%{n})", { n: picked.length }) : t("Invite")}</BigButton> : null}>
       <BigButton tone="tint" className="invite-place" sub={t("change")} onClick={onChange}>{place?.name ?? "…"}</BigButton>
       {hidden ? <p className="step-note">{t("Your visit is private, but the people you invite will still see this place.")}</p> : null}
-      {isPending ? <SkeletonList /> : people.length ? (
+      {isPending ? <div className="skel" aria-hidden="true"><SkPeople /></div> : people.length ? (
         <>
           {rows(t("Invited"), people.filter((u) => picked.includes(u.user_id)), true)}
           {rows(t("Your friends"), people.filter((u) => !picked.includes(u.user_id)), false)}

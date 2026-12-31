@@ -12,7 +12,7 @@ import useStrings from "@/constants/strings";
 import { router, useLocalSearchParams } from "../../../router";
 import { SearchInput, Segmented } from "../../../ui/Field";
 import { DrinkRow, LocationRow, UserRow } from "../../../ui/rows";
-import { SkMap } from "../../../ui/Skeleton";
+import { SkMap, SkPane } from "../../../ui/Skeleton";
 import { Empty, ErrorNotice, Section, SkeletonList } from "../../../ui/State";
 import BigButton from "../../../ui/BigButton";
 import { ButtonLink } from "../../../ui/Button";
@@ -223,6 +223,7 @@ function Drinks(p: PaneProps) {
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const d of marked) if (d.type) c[d.type.id] = (c[d.type.id] ?? 0) + 1; return c; }, [marked]);
   const go = (m: Mine | null, ty: string | null, ticks = has) => router.replace({ pathname: "/explore", params: { tab: ADDRESS.drinks, ...(m ? { mine: m } : {}), ...(ty ? { type: ty } : {}), ...(ticks.length ? { has: ticks.join(",") } : {}) } });
   const searching = !!p.query.trim();
+  if (isPending && !searching) return <SkPane tab="drinks" />;
   const filtered = searching ? null : mine;
   const heading = searching ? "" : names(labels, has);
   return (
@@ -301,6 +302,7 @@ function Locations(p: PaneProps) {
     if (error) return <ErrorNotice error={error} />;
     return <ExploreMap labels={labels} types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }
+  if (isPending && !p.query.trim()) return <SkPane tab="places" />;
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
@@ -333,6 +335,7 @@ function Users(p: PaneProps) {
   const none = searching && !all.some((u) => is(u, normalizeString(p.query)));
   const loading = isPending || (searching ? looking && none : recentLoading);
   const error = listError ?? (none ? findError : null);
+  if (loading && !searching) return <SkPane tab="people" />;
   if (!searching && !loading && !error && !yours.length && !p.recent.length) return <Empty title={t("Know someone here?")} action={<ButtonLink href="/invite" variant="light">{t("Invite friends")}</ButtonLink>}>{t("Search their name or username to add them.")}</Empty>;
   return (
     <Pane {...p} all={all} browse={yours} isPending={loading} error={error} idKey="user_id" list="people"

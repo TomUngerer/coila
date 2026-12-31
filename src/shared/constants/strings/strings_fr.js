@@ -3,7 +3,7 @@ const strings_fr = {
 	auth: {
 		login: {
 			welcome: "T'es à Marseille ?",
-			welcome_sub: "Vois quels potes prennent un café, retrouve-les et garde un œil sur ta consommation.",
+			welcome_sub: "Vois quels amis prennent un café, retrouve-les et garde un œil sur ta consommation.",
 			title: "Connexion",
 			email_label: "Email",
 			email_placeholder: "ton@email.com",
@@ -62,12 +62,12 @@ const strings_fr = {
 				subtitle: "Enregistre-toi au nouvel endroit",
 			},
 			no_users: {
-				title: "Avec des potes ?",
+				title: "Avec des amis ?",
 				subtitle: "Ajoute ceux qui sont avec toi",
 			},
 			users: {
-				title: "Avec 1 pote",
-				title_plural: "Avec %{count} potes",
+				title: "Avec 1 ami",
+				title_plural: "Avec %{count} amis",
 				subtitle: "Quelqu'un d'autre est arrivé ?",
 			},
 			drinks: {
@@ -196,8 +196,8 @@ const strings_fr = {
 		stat_places: "lieux",
 		stat_kind: "sorte de café",
 		stat_kinds: "sortes de café",
-		stat_mate: "pote",
-		stat_mates: "potes",
+		stat_mate: "ami",
+		stat_mates: "amis",
 	},
 	drink: {
 		total_logs: "Fois ajouté",
@@ -225,11 +225,11 @@ const strings_fr = {
 		},
 	},
 	user: {
-		following_label: "Potes",
+		following_label: "Amis",
 		last_seen: "Vu à",
-		follow: "Ajouter comme pote",
-		following: "Potes",
-		following_since: "Potes depuis",
+		follow: "Ajouter comme ami",
+		following: "Amis",
+		following_since: "Amis depuis",
 		checkins: "Sorties",
 		unique_drinks: "Sortes de café",
 		unique_venues: "Lieux",

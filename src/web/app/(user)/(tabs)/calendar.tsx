@@ -7,7 +7,7 @@ import { useDeleteUserVisit, useUserVisitLatest, useUserVisitListByPeriod } from
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
-import { Link, router, Screen, useLocalSearchParams } from "../../../router";
+import { router, Screen, useLocalSearchParams } from "../../../router";
 import AvatarLinks from "../../../ui/AvatarLinks";
 import CalendarIntro from "../../../ui/CalendarIntro";
 import DayWheel from "../../../ui/DayWheel";
@@ -25,7 +25,8 @@ import PlaceMark from "../../../ui/PlaceMark";
 import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
-import { t, coffees, coffeeWord, nf, currentLang } from "../../../ui/i18n";
+import { SkNumber } from "../../../ui/Skeleton";
+import { t, coffeeWord, nf, currentLang } from "../../../ui/i18n";
 
 
 /** Calendar: one day at a time, with its visits and totals. */
@@ -158,24 +159,26 @@ function DeleteVisit({ visit, onClose }: { visit: any; onClose: () => void }) {
   );
 }
 
+/** The visits whose runs are open, so they still are on the way back from a coffee. */
+const unfolded = new Set<string>();
 function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
   const queryClient = useQueryClient();
   // In the order you had them, like the visits.
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-  /** Opens the visit to edit it; with a drink, on that drink (Back then shows the visit, to save it). */
+  /** Opens the visit to edit it; with a drink, that drink alone, which saves by itself and comes back here. */
   const edit = (one?: any) => {
     queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);
     queryClient.setQueryData(["selected", "location"], visit.location);
     queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
     queryClient.setQueryData(["selected", "users"], visit.attendees || []);
     queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, to_go: d.to_go })));
-    router.push(`/visits/${visit.id}/edit`);
-    if (one) router.push({ pathname: "/visits/drink", params: { edit: one.id } });
+    router.push(one ? { pathname: "/visits/drink", params: { edit: one.id, visit: visit.id } } : `/visits/${visit.id}/edit`);
   };
   const remove = useRemoveDrinks();
   const name = visit.location ? placeName(visit.location) : t("Somewhere");
-  // The same coffee several times in a row is one row: "Espresso x4". Its arrow opens the run into single drinks.
-  const [expanded, setExpanded] = useState(false);
+  // The same coffee several times in a row is one row: "Espresso x4". Tapped, it opens into single coffees.
+  const [expanded, setOpen] = useState(() => unfolded.has(visit.id));
+  const setExpanded = (on: boolean) => { if (on) unfolded.add(visit.id); else unfolded.delete(visit.id); setOpen(on); };
   const runs = drinks.reduce((acc: any[][], d: any) => {
     const prev = acc[acc.length - 1];
     if (prev && prev[0].drink_id === d.drink_id && !prev[0].to_go === !d.to_go) prev.push(d);
@@ -209,22 +212,22 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
                   // A group has nothing to edit as a whole: its arrow shows each drink. Removing it removes them all.
                   edit={several ? undefined : { label: t("Edit"), name: t("Edit %{drink}", { drink: d.name }), icon: "pen", run: () => edit(d) }}
                   remove={{ label: t(several ? "Delete all" : "Delete"), name: several ? t("Delete all %{n} %{drink}", { n: run.length, drink: d.name }) : t("Delete %{drink}", { drink: d.name }), icon: "trash", run: () => remove(visit.id, run) }}>
-                  <div className="visit-row">
+                  {/* The whole row: a run opens into its coffees, one coffee opens to be corrected. */}
+                  <PressButton className="visit-row" onClick={() => (several ? setExpanded(true) : edit(d))} aria-expanded={several ? false : undefined}>
                     <span className="visit-row-time">{times.map((x) => <time key={x}>{x}</time>)}</span>
-                    <Link href={`/drinks/${d.drink_id}`} className="visit-row-body">
+                    <span className="visit-row-body">
                       <span className="visit-row-name">{d.name}</span>
-                      <span className="visit-row-sub">{[several ? coffees(run.length) : d.type?.name, d.to_go && t("to go")].filter(Boolean).join(" · ")}</span>
-                    </Link>
-                    {several ? <button type="button" className="visit-row-edit" onClick={() => setExpanded(true)} aria-label={t("Show each %{drink}, to edit one", { drink: d.name })}><Icon name="chevron-down" size={17} /></button> : null}
-                  </div>
+                      <span className="visit-row-sub">{several ? <span className="sr-only">x{run.length} </span> : null}{[d.type?.name, d.to_go && t("to go")].filter(Boolean).join(" · ")}</span>
+                    </span>
+                    {several ? <span className="visit-row-edit visit-row-times" aria-hidden="true"><b>x{run.length}</b><Icon name="chevron-down" size={15} /></span> : null}
+                  </PressButton>
                 </SwipeRow>
               );
             })}
           </ul>
-          {runs.length < drinks.length ? (
-            <button type="button" className="link small visit-expand" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
-              {expanded ? t("Hide") : t("Show each coffee")} ({drinks.length})
-            </button>
+          {/* Tapping the row opens a run; this closes it again. */}
+          {expanded && runs.length < drinks.length ? (
+            <button type="button" className="link small visit-expand" onClick={() => setExpanded(false)}>{t("Hide")}</button>
           ) : null}
         </>
       ) : <p className="muted small">{t("No coffees logged.")}</p>}
@@ -264,8 +267,8 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
     <section className={`total total--${type}`}>
       <h2>{title}</h2>
       <dl>
-        <div><dt>{coffeeWord(data?.totalDrinks ?? 0)}</dt><dd>{isPending ? "–" : nf(data?.totalDrinks ?? 0)}</dd></div>
-        <div><dt>{t((data?.totalUniqueLocations ?? 0) === 1 ? "place" : "places")}</dt><dd>{isPending ? "–" : nf(data?.totalUniqueLocations ?? 0)}</dd></div>
+        <div><dt>{coffeeWord(isPending ? 2 : data?.totalDrinks ?? 0)}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalDrinks ?? 0)}</dd></div>
+        <div><dt>{t((data?.totalUniqueLocations ?? 0) === 1 ? "place" : "places")}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalUniqueLocations ?? 0)}</dd></div>
       </dl>
     </section>
   );

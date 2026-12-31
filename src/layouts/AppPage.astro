@@ -12,7 +12,7 @@ import startCheck from "./startCheck.js?raw";
  */
 interface Props { title: string; path?: string }
 const { title, path } = Astro.props;
-const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur ce que tu bois.";
+const ABOUT = "Vois quels amis sont de sortie, rejoins-les et garde un œil sur ce que tu bois.";
 ---
 <!doctype html>
 <html lang="fr">
@@ -47,7 +47,8 @@ const ABOUT = "Vois quels potes sont de sortie, rejoins-les et garde un œil sur
         var tab = /[?&]tab=(drinks|people)/.exec(location.search);
         if (tab) document.documentElement.dataset.tab = tab[1];
         // Explore's placeholder is a map, unless what opens is a list.
-        if (tab || localStorage.getItem("@places_view_2") === "list") document.documentElement.dataset.list = "";
+        var view = /[?&]view=(map|list)/.exec(location.search);
+        if (tab || (view ? view[1] : localStorage.getItem("@places_view_2")) === "list") document.documentElement.dataset.list = "";
       } catch (e) {}
     </script>
     <script is:inline>

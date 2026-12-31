@@ -139,7 +139,7 @@ const steps = [
   "sleep 1500",
   assert(`!!document.querySelector(".explore-map")`, "The places didn't open as a map"),
   "ss explore-map",
-  "click .map-chip--switch",
+  "click button.map-chip--switch",
   "sleep 800",
   assert(`!document.querySelector(".explore-map")`, "The map didn't switch to the list"),
   "ss explore-locations",

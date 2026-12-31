@@ -2,14 +2,17 @@ import { useMemo, useState } from "react";
 import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedLocationQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
+import { useSaveVisitDrinks } from "@/api/visit_drinks";
 import useStrings from "@/constants/strings";
-import { router, useLocalSearchParams } from "../../../router";
+import { router, useLocalSearchParams, Screen } from "../../../router";
 import BigButton from "../../../ui/BigButton";
 import SitGo from "../../../ui/SitGo";
 import Icon from "../../../ui/Icon";
 import { TimePick } from "../../../ui/Picks";
 import { fromLocalInput, toLocalInput } from "../../../ui/dates";
+import { friendlyError } from "../../../ui/errors";
 import { t } from "../../../ui/i18n";
+import { toast } from "../../../ui/toast";
 import { newId } from "../../../ui/newId";
 import { hasPage } from "../../../ui/placePage";
 
@@ -31,14 +34,15 @@ function nextTime(start: Date, drinks: { date: string }[]): Date {
   return at > now ? (start > now ? start : now) : at;
 }
 
-/** One drink for the visit being added or edited; saved with the visit. */
+/** One drink for the visit being added or edited; saved with the visit. Opened straight from the Calendar (`visit`), it saves by itself. */
 export default function NewVisitDrink() {
   const { getString } = useStrings();
   const queryClient = useQueryClient();
   const { data: picked } = useSelectedDateQuery();
   const { data: drink } = useSelectedDrinkQuery();
   const { data: list } = useSelectedVisitDrinksQuery();
-  const { edit } = useLocalSearchParams<{ edit?: string }>();
+  const { edit, visit } = useLocalSearchParams<{ edit?: string; visit?: string }>();
+  const save = useSaveVisitDrinks();
   const editing: any = edit ? ((list as any[]) ?? []).find((x: any) => x.id === edit) : null;
   // When the visit starts (its day and time).
   const start = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
@@ -54,11 +58,23 @@ export default function NewVisitDrink() {
   // Adding: the same as last time until you pick another.
   const d: any = drink ?? (!editing ? last?.drink : null) ?? null;
 
-  const submit = () => {
+  const submit = async () => {
     if (!d) return setError(getString("edit_drink.drink.error"));
     const row = { id: editing?.id ?? newId(), drink: { id: d.id, name: d.name }, date: date.toString(), to_go: atCafe && toGo };
     const rows = (list as any[]) ?? [];
-    queryClient.setQueryData(["selected", "visit_drinks"], editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row]);
+    const next = editing ? rows.map((x: any) => (x.id === editing.id ? row : x)) : [...rows, row];
+    if (visit && editing) {
+      setError("");
+      try {
+        await save.mutateAsync({ visitId: visit, drinks: next.map((x: any) => ({ id: x.id, drink_id: Number(x.drink.id), timestamp: new Date(x.date ?? start).toISOString(), to_go: !!x.to_go })) });
+      } catch (e) {
+        return setError(friendlyError(e as Error, t("Couldn't save. Try again.")));
+      }
+      // What was picked is dropped once the Calendar shows (carry.ts), not under your eyes.
+      toast(t("Coffee updated"));
+      return router.back();
+    }
+    queryClient.setQueryData(["selected", "visit_drinks"], next);
     queryClient.setQueryData(["selected", "drink"], null);
     router.back();
   };
@@ -72,6 +88,8 @@ export default function NewVisitDrink() {
     setDate(at);
   };
   return (
+    <>
+    {editing ? <Screen options={{ title: t("Edit coffee") }} /> : null}
     <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className="vf-row vf-place-row">
         <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/search/drinks")}>
@@ -91,9 +109,10 @@ export default function NewVisitDrink() {
 
       <div className="flow-foot step-foot vf-foot">
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
-        <BigButton onClick={submit}>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</BigButton>
+        <BigButton loading={save.isPending} onClick={submit}>{getString(editing ? "edit_drink.button" : "edit_drink.title")}</BigButton>
         <button type="button" className="step-cancel" onClick={() => router.back()}>{getString("edit_drink.cancel")}</button>
       </div>
     </form>
+    </>
   );
 }
