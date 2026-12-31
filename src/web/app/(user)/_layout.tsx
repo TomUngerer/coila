@@ -17,7 +17,7 @@ import { Wordmark } from "../../ui/Logo";
 import { t } from "../../ui/i18n";
 import { FEATURES } from "../../ui/features";
 import { menuOn } from "../../ui/menuOn";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { invitedBy, keepInvite, takeInvite } from "../../ui/invited";
 import { welcomed } from "../../ui/welcomed";
@@ -109,10 +109,19 @@ export default function UserLayout() {
         <NewVersion />
         <Slot />
       </main>
-      <aside className="shell-rest"><Face id={3} size={112} /><p>{t("This app is meant for phones really...")}</p></aside>
+      <ForPhones />
     </div>
     </ShellContext.Provider>
   );
+}
+
+/** The empty side of a wide window. Put away, it stays away on this computer. */
+const NO_SIDE = "coila-side-off";
+function ForPhones() {
+  const [off, setOff] = useState(() => { try { return !!localStorage.getItem(NO_SIDE); } catch { return false; } });
+  if (off) return null;
+  const hide = () => { setOff(true); try { localStorage.setItem(NO_SIDE, "1"); } catch { /* blocked storage: back next time */ } };
+  return <aside className="shell-rest"><Face id={3} size={112} /><p>{t("This app is meant for phones really...")}</p><button type="button" className="step-cancel" onClick={hide}>{t("Hide this side")}</button></aside>;
 }
 
 function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: boolean; userId: string }) {
@@ -122,8 +131,13 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
   const unread = useUnreadCount();
   const is = (p: string) => (p === "/" ? path === "/" : path === p || path.startsWith(p + "/"));
   // The section a page belongs to stays lit in the menu.
-  const inExplore = path.startsWith("/@") || is("/drinks") || is("/places");
-  const inMe = ["/stats", "/settings", "/groups", "/invite"].some(is);
+  const inMe = ["/settings", "/groups", "/invite"].some(is), inCalendar = is("/stats") || is("/recap");
+  // Someone's page, a coffee's or a café's keeps the tab it was opened from.
+  const loose = path.startsWith("/@") || is("/drinks") || is("/places");
+  const tab = is("/calendar") || inCalendar ? "/calendar" : is("/me") || inMe ? "/me" : is("/explore") ? "/explore" : path === "/" ? "/" : null;
+  const from = useRef("/explore");
+  if (tab) from.current = tab;
+  const lit = tab ?? (loose ? from.current : null);
   const items = [
     { href: "/", label: t("Today"), icon: <span className="nav-glass"><Icon name="coffee-empty" size={20} /><Icon name="coffee-cup" size={20} /></span> },
     { href: "/explore", label: t("Explore"), icon: <Icon name={man.icon} size={20} style={man.mirrored ? { transform: "scaleX(-1)" } : undefined} /> },
@@ -137,7 +151,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
       <ul className="nav-list">
         {items.map((it) => (
           <li key={it.href}>
-            <Link href={it.href} replace className="nav-item" aria-current={is(it.href) ? "page" : it.href === "/explore" && inExplore ? "true" : undefined}>
+            <Link href={it.href} replace className="nav-item" aria-current={is(it.href) ? "page" : it.href === lit ? "true" : undefined}>
               <span className="nav-icon">{it.icon}</span>
               <span className="nav-label">{it.label}</span>
             </Link>
@@ -150,7 +164,7 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
           </Link>
         </li> : null}
         <li>
-          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : inMe ? "true" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
+          <Link href="/me" replace className="nav-item nav-item--me" aria-current={is("/me") ? "page" : lit === "/me" ? "true" : undefined} aria-label={me?.username ? `${t("Me")}, @${me.username}` : t("Me")}>
             <span className="nav-icon"><Avatar userId={userId} size={44} /></span>
             <span className="nav-label">{t("Me")}</span>
           </Link>
@@ -161,10 +175,10 @@ function AppNav({ path, hiddenOnPhone, userId }: { path: string; hiddenOnPhone: 
           <span className="nav-icon"><Icon name="bell" size={20} />{unread ? <span className="bell-dot" aria-hidden="true" /> : null}</span>
           <span className="nav-label">{t("Notifications")}</span>
         </Link>
-        {/* The sidebar only (like this whole group): on phones Stats is the button at the top of Me. */}
-        <Link href="/stats" className="nav-item" aria-current={is("/stats") ? "page" : undefined}>
+        {/* The sidebar only (like this whole group): on phones it's the month at the top of the Calendar. */}
+        <Link href="/recap" className="nav-item" aria-current={is("/recap") ? "page" : undefined}>
           <span className="nav-icon"><Icon name="chart-simple" size={20} /></span>
-          <span className="nav-label">{t("Stats")}</span>
+          <span className="nav-label">{t("Your month")}</span>
         </Link>
         <Link href="/settings" className="nav-item" aria-current={is("/settings") ? "page" : undefined}>
           <span className="nav-icon"><Icon name="gear" size={20} /></span>

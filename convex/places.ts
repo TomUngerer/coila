@@ -44,10 +44,14 @@ export const locationList = query({
   args: { language: lang, withCoordsOnly: v.optional(v.boolean()) },
   handler: async (ctx, args) => {
     const rows = await ctx.db.query("locations").take(3000);
+    // Their hours too, to say what's open: a small table, read once here instead of once per place on the phone.
+    const hours = new Map<string, { days: number[]; open_time: string; close_time: string }[]>();
+    for (const h of await ctx.db.query("openingHours").take(5000)) hours.set(h.locationId, [...(hours.get(h.locationId) ?? []), { days: h.days, open_time: h.openTime, close_time: h.closeTime }]);
     const out = [];
     for (const l of rows) {
       if (args.withCoordsOnly && (l.latitude === undefined || l.longitude === undefined)) continue;
-      out.push(await locationShape(ctx, l, args.language, false));
+      const open = hours.get(l._id);
+      out.push({ ...(await locationShape(ctx, l, args.language, false)), ...(open ? { hours: open } : {}) });
     }
     return out;
   },

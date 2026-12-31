@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { isValidEmail } from "@/helpers/formValidations";
 import useStrings from "@/constants/strings";
 import { Link } from "../../router";
-import Button from "../../ui/Button";
+import Button, { ButtonLink } from "../../ui/Button";
 import GoogleButton from "../../ui/GoogleButton";
 import { TextField } from "../../ui/Field";
 import { InviterLine } from "../../ui/Inviter";
@@ -41,7 +41,7 @@ export default function SignIn() {
     <AuthCard hero title={getString("auth.login.welcome")} sub={getString("auth.login.welcome_sub")}>
       <InviterLine />
       {/* First: someone new shouldn't have to scroll to find the way in. */}
-      <nav className="auth-links auth-links--new"><Link href="/sign-up" className="link">{getString("auth.sign_up_link")}</Link></nav>
+      <ButtonLink href="/sign-up" variant="primary" block>{getString("auth.sign_up_link")}</ButtonLink>
       <GoogleButton />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <TextField label={getString("auth.login.email_label")} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={getString("auth.login.email_placeholder")} required />

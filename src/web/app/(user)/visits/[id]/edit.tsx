@@ -4,13 +4,14 @@ import { useSelectedDateQuery } from "@/api/selected";
 import { useDeleteUserVisit, useUpdateUserVisit, useUserVisit } from "@/api/visits";
 import { useSaveVisitDrinks } from "@/api/visit_drinks";
 import useStrings from "@/constants/strings";
+import { useAuth } from "@/providers/AuthProvider";
 import { router, Screen, useLocalSearchParams } from "../../../../router";
 import Button from "../../../../ui/Button";
 import Icon from "../../../../ui/Icon";
 import Sheet from "../../../../ui/Sheet";
 import { Empty, Loading } from "../../../../ui/State";
 import VisitForm from "../../../../ui/VisitForm";
-import { resetSelection, useVisitDraft } from "../../../../ui/visitDraft";
+import { pickVisit, resetSelection, useEditing, useVisitDraft } from "../../../../ui/visitDraft";
 import { toast } from "../../../../ui/toast";
 import { t } from "../../../../ui/i18n";
 import { friendlyError } from "../../../../ui/errors";
@@ -30,12 +31,20 @@ export default function EditVisit() {
   const remove = useDeleteUserVisit();
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const { userId } = useAuth();
+  // Saved or cancelled: the picks are gone, and it isn't to be filled again on the way out.
+  const [leaving, setLeaving] = useState(false);
 
-  if (isLoading) return <Loading />;
-  if (isError || !visit || !id) return <div className="page"><Empty title={getString("edit_visit.empty")} /></div>;
+  // Opened in a new tab, or come back to: what the Calendar picks on the way here is missing, so it's taken from the visit itself.
+  const mine = !!visit?.id && visit.user_id === userId, ready = useEditing() === id;
+  useEffect(() => { if (mine && !ready && !leaving) pickVisit(queryClient, visit); }, [mine, ready, leaving]);
+
+  if (isLoading || (mine && !ready && !leaving)) return <Loading />;
+  if (isError || !mine || !id) return <div className="page"><Empty title={getString("edit_visit.empty")} /></div>;
 
   const done = async (msg: string) => {
     await queryClient.invalidateQueries({ queryKey: ["user_visits"] });
+    setLeaving(true);
     resetSelection(queryClient);
     toast(msg);
     router.back();
@@ -76,7 +85,7 @@ export default function EditVisit() {
         busy={update.isPending || saveDrinks.isPending}
         error={error}
         onSubmit={submit}
-        onCancel={() => { resetSelection(queryClient); router.back(); }}
+        onCancel={() => { setLeaving(true); resetSelection(queryClient); router.back(); }}
       />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title={getString("edit_visit.delete.title")}>
         <p>{getString("edit_visit.delete.subtitle")} {t("Its coffees will be deleted too.")}</p>

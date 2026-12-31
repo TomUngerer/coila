@@ -49,7 +49,7 @@ export default function Profile() {
     }
   };
   return (
-    <form className="page form" onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
       <label className="avatar-pick">
         {photo ? <img src={photo} alt="" className="avatar" style={{ width: 120, height: 120 }} /> : <Avatar userId={userId} size={120} />}
         <span className="btn btn--light btn--small"><Icon name="camera" size={14} /> {getString("settings.change_avatar")}</span>

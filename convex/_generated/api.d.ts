@@ -31,6 +31,7 @@ import type * as people from "../people.js";
 import type * as places from "../places.js";
 import type * as push from "../push.js";
 import type * as pushSend from "../pushSend.js";
+import type * as recap from "../recap.js";
 import type * as seed from "../seed.js";
 import type * as tastes from "../tastes.js";
 import type * as users from "../users.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   places: typeof places;
   push: typeof push;
   pushSend: typeof pushSend;
+  recap: typeof recap;
   seed: typeof seed;
   tastes: typeof tastes;
   users: typeof users;

@@ -63,7 +63,7 @@ export default function CrawlForm({ draft, set, submitLabel, busy, onSubmit, onC
   };
 
   return (
-    <form className="page page--wide" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page page--wide" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <div className="split">
         <div className="stack">
           <label className="photo-pick">

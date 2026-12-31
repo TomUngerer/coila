@@ -63,7 +63,7 @@ export default function LocationPage() {
   const { isBeen, hasVisited } = useIsLocationBeen(num);
   const been = useToggleUserBeenLocation();
 
-  if (isError || !hasPage(num)) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=places" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
+  if (isError || !hasPage(num)) return <><Screen options={{ title: t("Place") }} /><div className="page"><Empty page title={t("This place doesn't exist any more.")} action={<Link href="/explore?tab=places" className="btn btn--small">{t("Explore places")}</Link>} /></div></>;
 
   const checkIn = () => {
     queryClient.setQueryData(["selected", "date"], new Date().toString());

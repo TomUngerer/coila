@@ -71,7 +71,7 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
   };
   const setTime = (v: string) => v && setDate(clamp(fromLocalInput(`${local.slice(0, 10)}T${v}`)));
   return (
-    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
+    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }} noValidate>
       <div className="vf-row vf-place-row" ref={place}>
         <PressButton className="vf-place" onClick={() => router.push("/search/places")} aria-label={getString("edit_visit.location.label")}>
           <span className={location ? "" : "muted"}>{location ? placeName({ id: location.id, name: location.name }) : getString("edit_visit.location.placeholder")}</span>

@@ -17,7 +17,7 @@ export default function NewLocationType() {
     insert.mutate({ name: name.trim(), name_fr: nameFr.trim() } as any, { onSuccess: () => router.back(), onError: (e: any) => setError(friendlyError(e, t("Couldn't add it."))) });
   };
   return (
-    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <Screen options={{ title: t("New place type"), headerTitleAlign: "center" }} />
       <TextField label={t("Name (English)")} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Tea room")} autoComplete="off" required />
       <TextField label={t("Name (French)")} value={nameFr} onChange={(e) => setNameFr(e.target.value)} placeholder="Salon de thé" autoComplete="off" required />

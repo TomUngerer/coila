@@ -42,7 +42,7 @@ function Reset({ code }: { code: string }) {
   };
   return (
     <AuthCard title={t("Choose a new password")}>
-      <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <form className="stack" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <PasswordField label={t("New password")} hint={t("At least 8 characters")} value={password} onChange={setPassword} autoComplete="new-password" autoFocus />
         {error ? <p className="notice notice--error" role="alert">{error}</p> : null}
         <Button type="submit" block loading={busy} disabled={!password}>{t("Save password")}</Button>

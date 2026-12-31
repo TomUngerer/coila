@@ -47,7 +47,7 @@ export default function Settings() {
       </MenuGroup>
       <MenuGroup title={t("App")}>
         <MenuRow href="/settings/preferences" icon="sliders" label={t("Preferences")} value={prefs} />
-        <MenuRow href="/notifications" icon="bell" label={t("Notifications")} />
+        <MenuRow href="/settings/notifications" icon="bell" label={t("Notifications")} />
         <MenuRow href="/groups" icon="users" label={t("Friend groups")} />
         <InstallRow />
       </MenuGroup>

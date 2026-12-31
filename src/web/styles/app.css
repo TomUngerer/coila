@@ -2065,10 +2065,6 @@ button.item[aria-pressed="true"],
 	margin-top: 1px;
 	font-size: 13px;
 }
-.cal-month:disabled {
-	cursor: default;
-	color: inherit;
-}
 
 /* The weekday band runs the full width; the tabs hang below it. */
 .cal-head::before {
@@ -2822,6 +2818,8 @@ button.link { background: none; border: 0; cursor: pointer; font: inherit; }
 .explore-map .leaflet-tile-pane,
 .hero-map .leaflet-tile-pane { filter: grayscale(1) sepia(0.55) saturate(1.1) brightness(1.06) contrast(0.82); }
 
+.map-pin-wrap { display: grid; place-items: end center; }
+.map-pin-wrap:has(.map-group) { place-items: center; }
 .map-pin { display: block; width: 28px; height: 38px; transform-origin: 50% 100%; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
 .map-pin svg { width: 100%; height: 100%; display: block; }
 .map-pin path { fill: #222; }
@@ -3471,7 +3469,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .cal-month h1, .day-name, .day-num, .cal-today-pill, .cal .visit-name, .cal .visit-edit, .cal .visit-expand, .cal .total > h2, .cal .total dt, .cal .total dd { font-family: var(--font); font-weight: 400; letter-spacing: 0; }
 .cal-month h1 { font-size: 23px; text-transform: none; }
 /* Month and pill together fit the bar's 44px, so the day band below stays in line. */
-.cal-month:not(:disabled) h1 { font-size: 20px; line-height: 1; }
+.cal-month[data-back] h1 { font-size: 20px; line-height: 1; }
 .cal-today-pill { padding: 1px 8px; border-radius: 5px; font-size: 13px; line-height: 1.3; }
 .day-name { font-size: 16px; text-transform: none; }
 .day-num { font-size: 23px; }
@@ -3619,6 +3617,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-head .me-facts:empty { display: none; }
 .place-head .place-hours.place-hours { display: flex; min-height: 1.2em; }
 .place-head .here-now { align-self: center; }
+.item-sub .open-now[data-open], .map-card-meta .open-now[data-open] { font-weight: 700; }
 .open-now[data-open] { color: var(--open); }
 .place-head .open-now::before { color: var(--ink); }
 .place { --open: #2c7a2a; }
@@ -3794,7 +3793,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 /* A drink's places: first on a phone, on the right when there's room. */
 /* Explore's lists are long, so shorter rows, closer together. */
 .explore .list--panel { gap: 8px; }
-.explore .list--panel .item.item { min-height: 0; height: 50px; }
+.explore .list--panel .item.item { min-height: 0; height: max(50px, 3.125rem); }
 .explore .list--panel .item.item .item-body { padding-block: 0; }
 .explore .list--panel .item.item :is(.item-media--tile, .item-meta) { height: 30px; }
 /* "Buddy up" fits the row; it can be tapped over the row's whole height. */
@@ -4184,9 +4183,9 @@ p.small .link { font-size: inherit; }
 .coffee-backdrop { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100% - var(--bottombar) - var(--safe-b)); pointer-events: none; --backdrop-dark: 0; }
 @media (prefers-color-scheme: dark) { .coffee-backdrop { --backdrop-dark: 1; } .today:has(> .coffee-backdrop) { --muted: #f3e3c8; } }
 
-/* A logged drink's message comes down from the top, off Today's buttons (and any message there). */
-.toast[data-kind="drink"], body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
-.toast[data-kind="drink"]:not([data-show="true"]), body:has(.today) .toast:not([data-show="true"]) { transform: translate(-50%, -24px) scale(0.92); }
+/* A logged drink's message: just above the menu on Today, where a thumb reaches Undo and the heart. On the steps, whose button is down there, from the top. */
+body:not(:has(.today)) .toast[data-kind="drink"] { top: calc(env(safe-area-inset-top, 0px) + 72px); bottom: auto; }
+body:not(:has(.today)) .toast[data-kind="drink"]:not([data-show="true"]) { transform: translate(-50%, -24px) scale(0.92); }
 
 /* Suggested changes: the note on the page, and the admins' list. */
 .edit-waiting { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; color: var(--muted); font: 400 14px/1.2 var(--font); }
@@ -4351,8 +4350,6 @@ p.small .link { font-size: inherit; }
 	.shell-rest p { max-width: 11em; margin: 0; font: 400 38px/1.4 var(--font); text-align: center; text-transform: uppercase; text-wrap: balance; }
 }
 @media (min-width: 1260px) and (prefers-color-scheme: dark) { .shell-rest { color: #3b3e44; } }
-/* On Today, over the top bar: under it is the café you're at. */
-body:has(.today) .toast { top: calc(env(safe-area-inset-top, 0px) + 2px); }
 .coffee-backdrop { animation: coffee-in 0.5s ease-out; }
 @keyframes coffee-in { from { opacity: 0; } }
 
@@ -4632,3 +4629,75 @@ button.item > .asked-tag { padding-right: 14px; }
 }
 .picker [data-picked] .item.item:not(:active, [data-down]) { box-shadow: 0 var(--lip) 0 var(--edge-c); }
 .picked-tick { display: grid; place-items: center; width: 44px; margin-right: 4px; }
+
+/* The month at the top of the Calendar opens its recap; the way back to today is its own button under it. */
+.cal-month h1 { margin: 0; }
+.cal-month h1 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cal-month h1 .ico, .cal-month h1 i { opacity: 0.7; }
+.cal-month[data-back] h1 button { min-height: 28px; }
+.cal-month .cal-today-pill { position: relative; border: 0; cursor: pointer; }
+.cal-month .cal-today-pill::after { content: ""; position: absolute; inset: 0 -10px -14px; }
+.cal-recap { margin-bottom: 4px; }
+
+/* "How was it?" under a visit's coffees, until it's answered. */
+.rates { display: grid; gap: 2px; margin-top: 8px; padding-left: 4px; color: var(--muted); font: 400 15px/1.2 var(--font); }
+.rates > div { display: flex; align-items: center; gap: 10px; }
+.rates > div > b { flex: 1; min-width: 0; font-weight: 400; color: var(--ink); overflow-wrap: anywhere; }
+.rate { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.rate .icon-btn { width: 44px; height: 44px; color: var(--muted); }
+.rate .icon-btn[aria-pressed="true"] { color: var(--ink); }
+.rate .icon-btn[data-tone="red"][aria-pressed="true"] { color: #c22238; }
+@media (prefers-color-scheme: dark) { .rate .icon-btn[data-tone="red"][aria-pressed="true"] { color: #ff8090; } }
+
+/* A month looked back on. */
+.recap { font-family: var(--font); }
+.recap-nav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; margin-bottom: var(--s3); }
+.recap-nav h2 { margin: 0; text-align: center; font: 400 28px/1.1 var(--font); }
+.recap-nav h2::first-letter { text-transform: uppercase; }
+.recap-nav .icon-btn:disabled { opacity: 0.3; }
+.recap-parts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.recap-part { margin: 0; padding: 16px 18px; }
+.recap-part h3 { margin: 0 0 8px; color: var(--muted); font: 400 16px/1.15 var(--font); }
+.recap-part p { margin: 0; font-size: 16px; line-height: 1.3; }
+.recap-part p + *, .recap-part * + p { margin-top: 10px; }
+.recap-big.recap-big { margin: 0; font-size: 24px; line-height: 1.15; }
+.recap-big a { color: inherit; text-decoration: none; }
+.recap-part a:not(.chip) { padding-block: 10px; margin-block: -10px; }
+.recap-names { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.recap-names .chip { min-height: 44px; color: var(--ink); text-decoration: none; }
+.recap-beans { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.3; }
+.recap-beans li { display: flex; align-items: center; gap: 12px; }
+.recap-beans a { color: var(--ink); }
+.recap-all { display: grid; gap: 14px; margin-top: var(--s6); }
+.recap-all > h2 { margin: 0; text-align: center; color: var(--muted); font: 400 16px/1.15 var(--font); }
+
+/* The switch and the filter are icons next to the kinds of café, which then show; their words are still read out. */
+@media (max-width: 699px) { .explore .map-chip .chip-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .explore .map-chip:has(.chip-word) { min-width: 46px; justify-content: center; } .explore .map-chip:has(.chip-word) :is(i, .ico) { font-size: 17px !important; } }
+
+/* Focus moves to a new screen's title for keyboards and screen readers; it isn't something to press. */
+#main h1:focus, #main:focus { outline: none; }
+
+/* Text links as tall as a thumb, without moving anything. */
+.step-note a { position: relative; }
+.step-note a::after, a.today-place::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+a.today-place { position: relative; }
+.leaflet-control-attribution a { width: 44px; height: 44px; }
+
+/* Wide windows: the note about phones can be put away. */
+.shell-rest .step-cancel { color: var(--ink); font-size: 16px; }
+
+/* "Join" in the dark, on a dark card. */
+@media (prefers-color-scheme: dark) { .out-now-join:not([data-on]) { --face: #ececee; --edge-c: #8d9099; color: #222222; } }
+
+/* The menu's words with very large text: smaller than asked for, but never into each other. */
+.nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 699px) { .nav-list li { min-width: 0; } .nav-item { min-width: 0; font-size: min(0.8125rem, 4.4vw); } }
+
+/* As wide as the cards above it. */
+.invite-foot .place-top .place-go { flex: 1 1 auto; width: auto; max-width: none; }
+.recap-part .avatar-links, .recap-part > :has(> .avatar), .recap-part > :has(> a > .avatar) { justify-content: flex-start; }
+.page--me .btn-row { flex-wrap: wrap; }
+
+/* Already friends, or asked: the button stays down, like a chosen filter. */
+.btn.btn[data-in] { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--edge-c); }
+.btn.btn[data-in]:active { filter: brightness(0.94); }

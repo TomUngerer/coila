@@ -35,7 +35,7 @@ export default function GroupForm({ draftKey, initial, submitLabel, busy, onSubm
     }
   };
   return (
-    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <div className="vf-row vf-name">
         <label htmlFor="group-name">{t("Name")}</label>
         <input id="group-name" value={draft.title} onChange={(e) => { set({ title: e.target.value }); setError(""); }} placeholder={t("Thursday crew")} autoComplete="off" enterKeyHint="done" aria-required="true" />

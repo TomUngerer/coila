@@ -7,7 +7,7 @@ import { api, m, q } from "@/lib/convex";
 import { router, Screen } from "../../../router";
 import Avatar from "../../../ui/Avatar";
 import BigButton from "../../../ui/BigButton";
-import { t } from "../../../ui/i18n";
+import { at, t } from "../../../ui/i18n";
 import { invite, takeInvite } from "../../../ui/invited";
 import { placeName } from "../../../ui/placePage";
 import { ErrorNotice, Loading } from "../../../ui/State";
@@ -59,7 +59,7 @@ export default function Joined() {
         <h1 className="step-title">{friend.friends ? t("You and %{who} are friends", { who: friend.name }) : t("You've asked %{who} to be friends", { who: friend.name })}</h1>
         <div className="step-body">
           <p className="welcome-text">{!friend.friends ? t("We'll tell you when they say yes. Until then, neither of you sees where the other is.")
-            : there ? t("%{who} is at %{place} right now.", { who: friend.name, place: placeName(there.location) })
+            : there ? t("%{who} is at %{place} right now.", { who: friend.name, place: placeName(there.location), at: at(placeName(there.location)) })
             : t("Next time %{who} is out for coffee, you'll see where on Today.", { who: friend.name })}</p>
         </div>
         <div className="flow-foot step-foot">

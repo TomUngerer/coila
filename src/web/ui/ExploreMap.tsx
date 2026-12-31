@@ -20,19 +20,26 @@ import TypeChips from "./TypeChips";
 import { useMe } from "@/api/me";
 import { reducedMotion } from "./motionPrefs";
 import LabelFilter, { type Labels } from "./LabelFilter";
+import { CountUp } from "./motion";
+import OpenWord from "./OpenWord";
+import type { Hours } from "./openNow";
 
-type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number };
+/** What's open right now: how many, and the switch to see only those. */
+export type OpenFilter = { value: boolean; onChange: (on: boolean) => void; count: number };
+
+type Place = { id: number; name: string; latitude?: number | null; longitude?: number | null; address?: string | null; type?: { name?: string } | null; distance?: number; hours?: Hours[] };
 
 const PIN = (on: boolean) =>
   L.divIcon({
     className: "map-pin-wrap",
     html: `<span class="map-pin${on ? " is-on" : ""}"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z"/><circle cx="12" cy="12" r="3.6"/></svg></span>`,
-    iconSize: [28, 38],
-    iconAnchor: [14, 38],
+    // Wider than the pin it holds, for a thumb (app.css centres it).
+    iconSize: [44, 44],
+    iconAnchor: [22, 44],
   });
 /** Pins that would cover each other, as one: how many are there. */
 const GROUP = (n: number) =>
-  L.divIcon({ className: "map-pin-wrap", html: `<span class="map-group">${n}</span>`, iconSize: [40, 40], iconAnchor: [20, 20] });
+  L.divIcon({ className: "map-pin-wrap", html: `<span class="map-group">${n}</span>`, iconSize: [44, 44], iconAnchor: [22, 22] });
 /** Closer than this on screen, two pins are hard to tell apart (px). From STREETS on, every pin stands alone. */
 const TOUCH = 42, STREETS = 17;
 /** The Vieux-Port: where the map starts when the phone doesn't say where it is. */
@@ -45,22 +52,23 @@ const ME = L.divIcon({ className: "map-me-wrap", html: '<span class="map-me"></s
  * The row over the map (and above the list): the switch to the other view, then All and
  * one chip per place type. The type lives in the page address, so it survives the switch.
  */
-export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts, mine, labels }: { mine?: MineFilter; labels?: Labels; counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
+export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, counts, mine, labels, open }: { open?: OpenFilter; mine?: MineFilter; labels?: Labels; counts?: Record<string, number>; types: string[]; type: string | null; onType: (t: string | null) => void; switchTo: "list" | "map"; onSwitch?: () => void; floating?: boolean }) {
   return (
     <div className={floating ? "map-chips" : "map-chips map-chips--static"} role="group" aria-label={t("Filter places")}>
       {onSwitch ? (
         <PressButton className="map-chip map-chip--switch" onClick={onSwitch}>
-          <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> {switchTo === "list" ? t("List") : t("Map")}
+          <Icon name={switchTo === "list" ? "list" : "map"} size={14} /> <span className="chip-word">{switchTo === "list" ? t("List") : t("Map")}</span>
         </PressButton>
       ) : null}
       {labels ? <LabelFilter {...labels} /> : null}
+      {open && (open.count || open.value) ? <button type="button" className="map-chip" aria-pressed={open.value} onClick={() => { haptic("tick"); open.onChange(!open.value); }}>{t("Open")}<span className="map-chip-n"><CountUp value={open.count} ms={350} /></span></button> : null}
       {mine ? <MineChips {...mine} /> : null}
       <TypeChips types={types.map((ty) => [ty, ty])} value={type} onChange={onType} counts={counts} />
     </div>
   );
 }
 
-export default function ExploreMap({ places, me, onList, type, onType, mine, labels, types }: { types: string[]; mine?: MineFilter; labels?: Labels; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
+export default function ExploreMap({ places, me, onList, type, onType, mine, labels, types, open }: { open?: OpenFilter; types: string[]; mine?: MineFilter; labels?: Labels; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -119,7 +127,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    const frame = `${mine?.value ?? ""}|${type ?? ""}|${!!me}`;
+    const frame = `${open?.value ?? ""}|${mine?.value ?? ""}|${type ?? ""}|${!!me}`;
     if (shown.length && framed.current !== frame) {
       framed.current = frame;
       const from = L.latLng(me ? [me.latitude, me.longitude] : CENTRE);
@@ -142,6 +150,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
       const g = p.id === selected || zoom >= STREETS ? undefined : groups.find((o) => o.places[0].id !== selected && Math.hypot(o.x - x, o.y - y) < TOUCH);
       if (g) g.places.push(p); else groups.push({ x, y, places: [p] });
     }
+    // Out of the Tab order, all hundred and more: the cards under the map, and the list, are the keyboard's way to the same cafés.
     // Only what changed is redrawn, so the others don't flicker and keep the keyboard's focus.
     const next = new Map(groups.map((g) => [g.places.length > 1 ? `g${g.places.map((p) => p.id)}` : `p${g.places[0].id}`, g.places]));
     for (const [key, mk] of markers.current) if (!next.has(key)) { mk.remove(); markers.current.delete(key); }
@@ -152,11 +161,11 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
       const at = (x: Place) => [Number(x.latitude), Number(x.longitude)] as [number, number];
       if (all.length > 1) {
         const mid = L.latLngBounds(all.map(at));
-        const mk = L.marker(mid.getCenter(), { icon: GROUP(all.length), title: t("%{n} places", { n: all.length }), keyboard: true, zIndexOffset: 500 }).addTo(m);
+        const mk = L.marker(mid.getCenter(), { icon: GROUP(all.length), title: t("%{n} places", { n: all.length }), keyboard: false, zIndexOffset: 500 }).addTo(m);
         mk.on("click", () => { chosen.current = true; haptic("tick"); m.fitBounds(mid, { paddingTopLeft: [40, 80], paddingBottomRight: [40, 150], maxZoom: STREETS, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches }); });
         markers.current.set(key, mk);
       } else {
-        const mk = L.marker(at(p), { icon: PIN(on), title: p.name, zIndexOffset: on ? 10000 : 0, keyboard: true, riseOnHover: true }).addTo(m);
+        const mk = L.marker(at(p), { icon: PIN(on), title: p.name, zIndexOffset: on ? 10000 : 0, keyboard: false, riseOnHover: true }).addTo(m);
         mk.on("click", () => { chosen.current = true; fromPin.current = true; haptic("tick"); setSelected(p.id); });
         markers.current.set(key, mk);
       }
@@ -215,7 +224,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   return (
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
-      <PlaceChips floating labels={labels ? { ...labels, onChange: (x) => { labels.onChange(x); setSelected(null); } } : undefined} mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
+      <PlaceChips floating open={open ? { ...open, onChange: (x) => { open.onChange(x); setSelected(null); } } : undefined} labels={labels ? { ...labels, onChange: (x) => { labels.onChange(x); setSelected(null); } } : undefined} mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
       <ul className="map-cards" ref={strip} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (
@@ -239,7 +248,7 @@ export function PlaceCard({ place: p, person, on }: { place: Place; person?: Pla
       <span className="map-card-body">
         <span className="map-card-text marked"><span>{p.name}</span><PlaceMark id={p.id} /></span>
         <span className="map-card-meta">
-          {p.type?.name ?? t("Café")}{p.address ? ` · ${p.address}` : ""}
+          <OpenWord hours={p.hours} />{p.type?.name ?? t("Café")}{p.address ? ` · ${p.address}` : ""}
         </span>
         {person ? (
           <span className="map-card-who" data-here={person.here || undefined}><span className="sr-only">{t(person.here ? "There now:" : "Was there:")} </span>{[person.username === me?.username ? t("You") : person.username, ago(person.since)].filter(Boolean).join(" · ")}</span>

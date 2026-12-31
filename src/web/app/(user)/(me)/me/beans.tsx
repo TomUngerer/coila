@@ -6,5 +6,5 @@ import { t } from "../../../../ui/i18n";
 /** The cafés you've been to, with their beans. */
 export default function MyBeans() {
   const { userId } = useAuth();
-  return userId ? <BeanList userId={userId} own title={t("Your cafés")} /> : <Loading />;
+  return userId ? <BeanList userId={userId} own title={t("Your beans")} /> : <Loading />;
 }

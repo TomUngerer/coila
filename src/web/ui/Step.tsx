@@ -3,7 +3,7 @@ import { rollAway } from "./circle";
 import { useSearchSlide } from "./searchSlide";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteUserVisit } from "@/api/visits";
-import { router } from "../router";
+import { router, Screen } from "../router";
 import Button from "./Button";
 import Sheet from "./Sheet";
 import { friendlyError } from "./errors";
@@ -59,6 +59,7 @@ export default function Step({ title, steps, children, foot, cancel, back, list 
   useEffect(() => { scrollTo(0, 0); }, [list]);
   return (
     <div {...search.props} className={`page flow step${list ? " step--list picker" : ""}`} data-searching={search.on || undefined}>
+      <Screen options={{ pageTitle: title }} />
       <h1 className="step-title">{title}</h1>
       {steps}
       <div className="step-body">{children}</div>

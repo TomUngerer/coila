@@ -41,14 +41,16 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 ## Capabilities and Constraints
 
 - **Sections:** Today, Explore, Calendar, Me, Settings.
+- **Month recap:** tap the month in the Calendar: new cafés, your usual, who you saw, beans roasted. Never a score or how much was drunk.
+- **Ratings:** a coffee not rated yet at a café has a quiet "How was it?" in the Calendar, with a heart or a no.
 - **Visits:** place, coffees, who you were with. A visit can be private, and ninja mode hides all of someone's visits from everyone else.
 - **Totals:** a number of coffees, and nothing else. No size, no strength, no caffeine.
 - **Going out together:** Today shows which friends are out and where; say you're on the way, invite friends to a café, or send one a cheers. An invitation means "come now": the host hears who's coming, who's there and who drops out after a yes, never of a plain no; a no lasts until the next morning. Moving or calling it off is told only when the host says so.
 - **Friends** ("Amis" in French): both people say yes, by a request or a personal invite link. Only friends, and people added to a visit, see it. New sign-ups get a friend request from @tom.
-- **Nearby alerts:** sent when a friend logs a coffee within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
+- **Nearby alerts:** sent when a friend logs a coffee within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Settings › Notifications.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.
 - **Coffee crawls:** built but switched off, as in Boilà (`FEATURES.crawls`). Phones need a way in before they come back.
-- **Phone notifications:** off until turned on in Preferences. On iPhone they need Coilà on the home screen.
+- **Phone notifications:** off until turned on in Settings › Notifications. On iPhone they need Coilà on the home screen.
 - **Corrections:** what members add shows at once; their changes to a place or coffee wait for an admin.
 - **Coffee beans:** one for each café someone goes to. It roasts at 3, 5 and 10 visits, one a day at most, never for how many
   coffees. The golden one is for bringing in friends: 5 people who joined from your invite and are your friends. Like visits, only friends see which cafés they're for.

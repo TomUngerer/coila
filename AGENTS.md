@@ -61,6 +61,8 @@ Coilà works like LMAB here (`~/Sites/roadbook`). New code keeps it that way:
 
 - **Dark styles** go in `@media (prefers-color-scheme: dark)`, which `postcss.config.mjs` rewrites to follow the Theme setting.
   It splits selectors at every comma: no `:is(a, b)` in there. Never use `prefers-color-scheme: light`.
+- **Sizes of text** are written in px and `postcss.config.mjs` turns them into rem, so they follow the phone's text size. A box around text
+  takes a `min-height`, not a `height`; what can't grow (menu, days, round buttons) is listed there, under `TIGHT`.
 - **Pop-ups** go through `src/web/ui/Sheet.tsx`, which holds the page behind still and stands out in the dark.
 - **Buttons** that act or change screen use `usePress` (`PressButton`, `PressLink`, `BigButton`), so a quick tap still shows.
 - **Movement** has a still version for people who ask for less (`motionPrefs.ts`).

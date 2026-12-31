@@ -12,7 +12,7 @@ import { Wordmark } from "./Logo";
 import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
-type Kind = "joined" | "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "tallies" | "detail" | "drink" | "form" | "visit-drink" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
+type Kind = "joined" | "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "recap" | "detail" | "drink" | "form" | "visit-drink" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -30,7 +30,7 @@ function kindOf(pathname: string): Kind {
   if (last === "beans") return "list";
   if (s[0] === "me") return "me";
   if ((s[0] === "users" && s.length === 2) || (s[0].startsWith("@") && s.length === 1)) return "profile";
-  if (pathname === "/stats") return "tallies";
+  if (pathname === "/recap" || pathname === "/stats") return "recap";
   if (s[0] === "settings") return last === "review" || last === "stopped" || last === "editors" ? "list" : last === "settings" || last === "preferences" || last === "account" ? last : "legal";
   if (s[0] === "drinks" && s.length === 2) return "drink";
   if (["places", "crawls"].includes(s[0]) && s.length === 2) return "detail";
@@ -38,8 +38,8 @@ function kindOf(pathname: string): Kind {
 }
 /** Titles that are always the same, as their layouts give them. Without a line here, a screen's title is grey while it loads. */
 const TITLES: Record<string, string> = {
-  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Friend groups", "/groups/new": "New friend group", "/stats": "Your stats",
-  "/me/beans": "Your cafés", "/me/relationships": "Friends", "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
+  "/notifications": "Notifications", "/invite": "Invite friends", "/groups": "Friend groups", "/groups/new": "New friend group", "/recap": "Your month", "/stats": "Your month", "/settings/notifications": "Notifications",
+  "/me/beans": "Your beans", "/me/relationships": "Friends", "/settings": "Settings", "/settings/profile": "My profile", "/settings/account": "My account", "/settings/password": "Change password",
   "/settings/preferences": "Preferences", "/settings/privacy-policy": "Privacy policy", "/settings/terms-and-conditions": "Terms and conditions",
 };
 /** The check-in steps, with COILÀ at the top as on Today. */
@@ -115,10 +115,6 @@ export const SayN = ({ en, w: wide = 26 }: { en: string; w?: number }) => {
   const w = inEach(en), part = (i: number) => ({ en: w.en.split("%{n}")[i], fr: w.fr.split("%{n}")[i], mrs: w.mrs.split("%{n}")[i] });
   return <><Say {...part(0)} /><Word w={wide} /><Say {...part(1)} /></>;
 };
-/** One of Stats' boxes: only its number, and how far its bar goes, are to come. */
-const SkTally = ({ icon, en, bar, children }: { icon: string; en: string; bar?: boolean; children?: ReactNode }) => (
-  <div className={`tally${children ? " tally--wide" : ""}`}><span className="tally-label"><Say en={en} /></span><span className="tally-n"><Icon name={icon} size={children ? 20 : 18} /> <SkNumber />{children}</span>{bar ? <span className="tally-bar" /> : null}</div>
-);
 
 /** Settings' groups and rows, as Menu.tsx draws them; only the values are to come. */
 const Group = ({ title, note, children }: { title?: string; note?: string; children: ReactNode }) => (
@@ -262,22 +258,11 @@ const BODY: Record<Kind, () => ReactNode> = {
   // Yours: friends and requests. Someone else's: the ones you share, and the rest.
   friends: () => <Friends tabs={["%{n} friends", "%{n} requests"]} />,
   "their-friends": () => <Friends tabs={["%{n} mutual", "%{n} friends"]} />,
-  // Everything but the numbers, the bar and your usuals is always the same.
-  tallies: () => (
-    <div className="page page--wide">
-      <section className="habits picker stat-list"><h2><Say en="Your usuals" /></h2>
-        <ul className="list list--stack">{times(3, (i) => <li key={i}><div className="item"><span className="item-media item-media--tile"><Box h={24} w={28} /></span><span className="item-body sk-lines"><Bar w={W[i]} strong /><Bar w={W[i + 3] - 15} /></span></div></li>)}</ul>
-      </section>
-      <div className="grid grid--2 tallies">
-        <section><h2><Say en="Coffees" /></h2>
-          <SkTally icon="coffee-cup" en="Coffees you've had"><small><Say en="different ones" /></small></SkTally>
-          <SkTally icon="heart" en="Favourite coffees" /><SkTally icon="face-meh" en="Coffees you don't like" />
-        </section>
-        <section><h2><Say en="Places" /></h2>
-          <SkTally icon="location-dot" en="Places you've been" bar><small><SayN en="of %{n} places in Coilà" /></small></SkTally>
-          <SkTally icon="heart" en="Favourite places" /><SkTally icon="face-meh" en="Disliked places" />
-        </section>
-      </div>
+  recap: () => (
+    <div className="page page--wide slab recap picker">
+      <div className="recap-nav"><span className="icon-btn"><Icon name="chevron-left" /></span><h2><Word w={120} /></h2><span className="icon-btn"><Icon name="chevron-right" /></span></div>
+      <div className="recap-parts">{["New to you", "Your usual this month", "Who you saw"].map((en, i) => <section key={en} className="card recap-part"><h3><Say en={en} /></h3><p className="recap-big"><Word w={W[i] * 2} /></p></section>)}</div>
+      <section className="recap-all"><h2><Say en="Since the beginning" /></h2></section>
     </div>
   ),
   detail: () => (
@@ -374,7 +359,7 @@ export default function Skeleton({ path, part = "body", label = "Loading" }: { p
           <li><span className="nav-item nav-item--me" aria-current={/^\/(me|stats|settings|groups|invite)(\/|$)/.test(path) ? "page" : undefined}><span className="nav-icon"><span className="avatar skeleton" style={{ width: 44, height: 44 }} /></span><span className="nav-label"><Say en="Me" /></span></span></li>
         </ul>
         <div className="nav-extra">
-          {([["bell", "Notifications", "/notifications"], ["chart-simple", "Stats", "/stats"], ["gear", "Settings", "/settings"]] as const).map(([icon, en, to]) => (
+          {([["bell", "Notifications", "/notifications"], ["chart-simple", "Your month", "/recap"], ["gear", "Settings", "/settings"]] as const).map(([icon, en, to]) => (
             <span key={to} className="nav-item" aria-current={path === to || path.startsWith(`${to}/`) ? "page" : undefined}><span className="nav-icon"><Icon name={icon} size={20} /></span><span className="nav-label"><Say en={en} /></span></span>
           ))}
         </div>

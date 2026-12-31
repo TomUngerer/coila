@@ -2,7 +2,7 @@ import { useState, useMemo } from "react"
 import { useNearbyLocations } from "../locations/nearby_locations"
 import { type Location, useLocationList } from "../locations"
 import { useMeBeenLocationsList } from "../been/locations"
-import { normalizeString } from "@/helpers/normalizeString"
+import { bestPlaces, placeScore } from "@/helpers/searchWords"
 import { useLocalSearchParams } from "../../../web/router"
 import { NOT_PLACES } from "@/constants/Data"
 
@@ -34,7 +34,8 @@ const special = (id: number) => NOT_PLACES.includes(Number(id))
 /** What members like most, then the cafés we can say most about: better than the start of the alphabet. */
 const known = (l: any) => (l.favourite_count ?? 0) * 100 + (l.attributes?.length ?? 0)
 
-const useLocationSearch = ({ exclude }: { exclude?: number } = {}): LocationSearchResult => {
+/** `labels`: the words for what a place has, so "terrasse" finds some (ui/labels.ts). */
+const useLocationSearch = ({ exclude, labels }: { exclude?: number; labels?: (l: Location) => string[] } = {}): LocationSearchResult => {
 	const { neq } = useLocalSearchParams<{ neq?: string }>()
 	const [query, setQuery] = useState("")
 	const { data: all, error: allError, isPending } = useLocationList()
@@ -56,24 +57,15 @@ const useLocationSearch = ({ exclude }: { exclude?: number } = {}): LocationSear
 			.slice(0, BEEN)
 		for (const l of been) shown.add(l.id)
 
-		const wanted = normalizeString(query)
+		const wanted = query.trim()
 		const distances = new Map(nearby.map((l) => [l.id, l.distance]))
-		const score = (l: Location) => {
-			const name = normalizeString(l.name)
-			if (name.startsWith(wanted)) return 3
-			if (name.includes(wanted)) return 2
-			return [l.address, l.type?.name].some((x) => normalizeString(x || "").includes(wanted)) ? 1 : 0
-		}
 		const searchResults = wanted
-			? places
-					.map((l) => ({ l: { ...l, distance: distances.get(l.id) }, s: score(l) }))
-					.filter((x) => x.s > 0)
-					.sort((a, b) => b.s - a.s)
+			? bestPlaces(places, (l) => placeScore(l, wanted, labels?.(l)))
 					.slice(0, RESULTS)
-					.map((x) => x.l)
+					.map((l) => ({ ...l, distance: distances.get(l.id) }))
 			: []
 		return { nearby, been, suggestions: places.filter((l) => !shown.has(l.id)).sort((a, b) => known(b) - known(a)).slice(0, 5), searchResults }
-	}, [all, near.data, near.isDefault, beenIds, isLoading, error, query, neq, exclude])
+	}, [all, near.data, near.isDefault, beenIds, isLoading, error, query, neq, exclude, labels])
 
 	return { query, setQuery, ...lists, locating: near.locating, unlocated: near.isDefault, locate: near.retry, isLoading, error }
 }

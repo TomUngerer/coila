@@ -1,10 +1,11 @@
 import { dayOf, thisDay } from "@/helpers/night";
 import { useEffect, useState, useMemo, type PointerEvent } from "react";
-import { addDays, addWeeks, format, isSameDay, isThisYear, startOfDay, startOfWeek, subDays, subWeeks, setHours, setMinutes } from "date-fns";
+import { addDays, addWeeks, format, isSameDay, isSameMonth, isThisYear, startOfDay, startOfWeek, subDays, subMonths, subWeeks, setHours, setMinutes } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDeleteUserVisit, useUserVisitLatest, useUserVisitListByPeriod } from "@/api/visits";
 import { useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
+import { useTastes } from "@/api/tastes";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { router, Screen, useLocalSearchParams } from "../../../router";
@@ -15,18 +16,20 @@ import Button from "../../../ui/Button";
 import Sheet from "../../../ui/Sheet";
 import { friendlyError } from "../../../ui/errors";
 import { toast } from "../../../ui/toast";
+import Rate from "../../../ui/Rate";
 import SwipeRow from "../../../ui/SwipeRow";
 import { useRemoveDrinks } from "../../../ui/useLogDrink";
 import PressButton from "../../../ui/PressButton";
 import Icon from "../../../ui/Icon";
 import PlaceLink from "../../../ui/PlaceLink";
-import { placeName } from "../../../ui/placePage";
+import { isAway, placeName } from "../../../ui/placePage";
 import PlaceMark from "../../../ui/PlaceMark";
 import { coming } from "../../../ui/coming";
 import { useSwipe } from "../../../ui/swipe";
 import { Empty, SkeletonList } from "../../../ui/State";
 import { SkNumber } from "../../../ui/Skeleton";
-import { t, coffeeWord, nf, currentLang } from "../../../ui/i18n";
+import { at, single, t, coffeeWord, nf, currentLang } from "../../../ui/i18n";
+import { pickVisit } from "../../../ui/visitDraft";
 
 
 /** Calendar: one day at a time, with its visits and totals. */
@@ -65,6 +68,11 @@ export default function History() {
   // Swiping the day under the wheel turns one day, the wheel's way: right for the day before, left for the day after.
   const swipe = useSwipe({ onPrev: () => go(subDays(date, 1)), onNext: () => go(addDays(date, 1)), canNext: !isSameDay(date, thisDay()) });
   const [deleting, setDeleting] = useState<any>(null);
+  // What you've already said about a coffee at a café isn't asked again. As it was on opening the day, so an answer stays up.
+  const tastes = useTastes(userId, 999).data;
+  const [asOf, setAsOf] = useState<{ day: number; rated: Set<string> } | null>(null);
+  if (tastes && asOf?.day !== +date) setAsOf({ day: +date, rated: new Set(tastes.map((x) => `${x.drink.id}@${x.location.id}`)) });
+  const rated = asOf?.day === +date ? asOf.rated : null;
   // A visit and a drink have their own swipe (edit, delete).
   const onPointerDown = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest(".swipe-row")) swipe.handlers.onPointerDown(e); };
   // An empty day reads differently before your very first visit.
@@ -83,6 +91,9 @@ export default function History() {
 
   // Opened on a day from another screen (Me's recent activity): a way back, where the week arrows usually are.
   const opened = !!day && router.canGoBack();
+  const recap = (of: Date) => router.push({ pathname: "/recap", params: { month: format(of, "yyyy-MM") } });
+  // The first days of a month: the one that's just ended, looked back on.
+  const ended = subMonths(thisDay(), 1), ready = isSameDay(date, thisDay()) && thisDay().getDate() <= 5 && (monthBefore?.visits ?? []).some((v: any) => isSameMonth(dayOf(v.timestamp), ended));
   const dayBefore = <button type="button" className="icon-btn" aria-label={t("Previous day")} onClick={() => go(subDays(date, 1))}><Icon name="angle-left" /></button>;
 
   return (
@@ -95,10 +106,11 @@ export default function History() {
               ? <button type="button" className="icon-btn" aria-label={t("Back")} onClick={router.back}><Icon name="arrow-left" /></button>
               : <button type="button" className="icon-btn" aria-label={t("Previous week")} onClick={() => go(subWeeks(date, 1))}><Icon name="angles-left" /></button>}
             {opened ? <span /> : dayBefore}
-            <button type="button" className="cal-month" onClick={() => go(thisDay())} disabled={isSameDay(date, thisDay())} title={t("Back to today")}>
-              <h1>{format(date, isThisYear(date) ? "MMMM" : "MMM y", { locale })}</h1>
-              {!isSameDay(date, thisDay()) ? <span className="cal-today-pill">{t("Back to today")}</span> : null}
-            </button>
+            {/* The month opens its recap; the day turned to has a way back to today under it. */}
+            <div className="cal-month" data-back={!isSameDay(date, thisDay()) || undefined}>
+              <h1><button type="button" title={t("See this month's recap")} onClick={() => recap(date)}>{format(date, isThisYear(date) ? "MMMM" : "MMM y", { locale })} <Icon name="chart-simple" size={14} /><span className="sr-only">, {t("See this month's recap")}</span></button></h1>
+              {!isSameDay(date, thisDay()) ? <button type="button" className="cal-today-pill" onClick={() => go(thisDay())}>{t("Back to today")}</button> : null}
+            </div>
             {opened ? dayBefore : null}
             <button type="button" className="icon-btn" aria-label={t("Next day")} onClick={() => go(addDays(date, 1))} disabled={isSameDay(date, thisDay())}><Icon name="angle-right" /></button>
             {opened ? null : <button type="button" className="icon-btn" aria-label={t("Next week")} onClick={() => go(addWeeks(date, 1))} disabled={isSameDay(date, thisDay())}><Icon name="angles-right" /></button>}
@@ -114,9 +126,10 @@ export default function History() {
           <div className="swipe-move" style={{ transform: swipe.dx ? `translateX(${swipe.dx}px)` : undefined, opacity: swipe.dx ? 1 - Math.min(Math.abs(swipe.dx) / 400, 0.4) : undefined }}>
           <div className="stack cal-day" key={date.toDateString()} data-dir={dir}>
             <h2 className="sr-only">{format(date, "EEEE d MMMM", { locale })}</h2>
+            {ready ? <PressButton className="slot cal-recap" onClick={() => recap(ended)}><Icon name="chart-simple" /> {t("Your recap for %{month} is ready", { month: format(ended, "MMMM", { locale }) })}</PressButton> : null}
             {waiting ? <SkeletonList rows={2} /> : visits.length === 0 ? isNew ? <CalendarIntro /> : (
               <Empty icon={<Icon name="calendar" regular size={28} />} title={t("Nothing logged this day.")}>{t("Forgot to check in? Add your visit below.")}</Empty>
-            ) : visits.map((v) => <Visit key={v.id} visit={v} onDelete={() => setDeleting(v)} />)}
+            ) : visits.map((v) => <Visit key={v.id} visit={v} rated={rated} onDelete={() => setDeleting(v)} />)}
             {waiting ? null : <AddVisit date={date} />}
           </div>
           </div>
@@ -161,17 +174,13 @@ function DeleteVisit({ visit, onClose }: { visit: any; onClose: () => void }) {
 
 /** The visits whose runs are open, so they still are on the way back from a coffee. */
 const unfolded = new Set<string>();
-function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
+function Visit({ visit, rated, onDelete }: { visit: any; rated: Set<string> | null; onDelete: () => void }) {
   const queryClient = useQueryClient();
   // In the order you had them, like the visits.
   const drinks = [...(visit.drinks ?? [])].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
   /** Opens the visit to edit it; with a drink, that drink alone, which saves by itself and comes back here. */
   const edit = (one?: any) => {
-    queryClient.setQueryData(["selected", "drink"], one ? { id: one.drink_id, name: one.name } : null);
-    queryClient.setQueryData(["selected", "location"], visit.location);
-    queryClient.setQueryData(["selected", "date"], visit.timestamp ? new Date(visit.timestamp) : new Date());
-    queryClient.setQueryData(["selected", "users"], visit.attendees || []);
-    queryClient.setQueryData(["selected", "visit_drinks"], (visit.drinks ?? []).map((d: any) => ({ id: d.id, drink: { id: d.drink_id, name: d.name }, date: d.timestamp, to_go: d.to_go })));
+    pickVisit(queryClient, visit, one);
     router.push(one ? { pathname: "/visits/drink", params: { edit: one.id, visit: visit.id } } : `/visits/${visit.id}/edit`);
   };
   const remove = useRemoveDrinks();
@@ -185,10 +194,12 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
     else acc.push([d]);
     return acc;
   }, []);
+  // Each kind of coffee once, under its last row here; "away" isn't a place to like one at.
+  const ask = !rated || !visit.location || isAway(visit.location) ? [] : [...new Map(drinks.map((d: any) => [d.drink_id, d])).values()].filter((d: any) => !rated.has(`${d.drink_id}@${visit.location.id}`));
   return (
     <SwipeRow as="div"
-      edit={{ label: t("Edit"), name: t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") }), icon: "pen", run: () => edit() }}
-      remove={{ label: t("Delete"), name: t("Delete the visit to %{place}", { place: name }), icon: "trash", run: onDelete, asks: true }}>
+      edit={{ label: t("Edit"), name: t("Edit the visit to %{place} at %{time}", { place: name, at: at(name), time: format(new Date(visit.timestamp), "HH:mm") }), icon: "pen", run: () => edit() }}
+      remove={{ label: t("Delete"), name: t("Delete the visit to %{place}", { place: name, at: at(name) }), icon: "trash", run: onDelete, asks: true }}>
     <article className="visit">
       <header className="visit-head">
         <div className="visit-time">
@@ -225,13 +236,14 @@ function Visit({ visit, onDelete }: { visit: any; onDelete: () => void }) {
               );
             })}
           </ul>
+          {ask.length ? <div className="rates">{ask.map((d: any) => <div key={d.drink_id}>{ask.length > 1 || runs.length > 1 ? <b>{d.name}</b> : null}<Rate drink={Number(d.drink_id)} place={Number(visit.location.id)} name={d.name} /></div>)}</div> : null}
           {/* Tapping the row opens a run; this closes it again. */}
           {expanded && runs.length < drinks.length ? (
             <button type="button" className="link small visit-expand" onClick={() => setExpanded(false)}>{t("Hide")}</button>
           ) : null}
         </>
       ) : <p className="muted small">{t("No coffees logged.")}</p>}
-      <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
+      <button type="button" className="visit-edit" onClick={() => edit()} aria-label={t("Edit the visit to %{place} at %{time}", { place: name, at: at(name), time: format(new Date(visit.timestamp), "HH:mm") })}>{t("edit")} <Icon name="pen" size={12} /></button>
     </article>
     </SwipeRow>
   );
@@ -268,7 +280,7 @@ function Totals({ userId, date, type }: { userId: string; date: Date; type: "day
       <h2>{title}</h2>
       <dl>
         <div><dt>{coffeeWord(isPending ? 2 : data?.totalDrinks ?? 0)}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalDrinks ?? 0)}</dd></div>
-        <div><dt>{t((data?.totalUniqueLocations ?? 0) === 1 ? "place" : "places")}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalUniqueLocations ?? 0)}</dd></div>
+        <div><dt>{t(single(data?.totalUniqueLocations ?? 0) ? "place" : "places")}</dt><dd>{isPending ? <SkNumber /> : nf(data?.totalUniqueLocations ?? 0)}</dd></div>
       </dl>
     </section>
   );

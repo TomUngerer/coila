@@ -7,12 +7,12 @@ import { SkRows } from "./Skeleton";
 
 export { Loading };
 
-/** "Nothing here yet" with an optional next step. */
-export function Empty({ title, children, action, icon }: { title: ReactNode; children?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
+/** "Nothing here yet" with an optional next step. `page`: it's all there is on the screen, so it's the heading. */
+export function Empty({ title, children, action, icon, page }: { page?: boolean; title: ReactNode; children?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="empty">
       {icon ? <div style={{ fontSize: 32 }} aria-hidden="true">{icon}</div> : null}
-      <p className="empty-title">{title}</p>
+      {page ? <h1 className="empty-title">{title}</h1> : <p className="empty-title">{title}</p>}
       {children ? <p>{children}</p> : null}
       {action}
     </div>

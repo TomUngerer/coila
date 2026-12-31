@@ -64,7 +64,7 @@ export default function DrinkPage() {
     router.push("/check-in/place");
   };
 
-  if (isError) return <><Screen options={{ title: "Coffee" }} /><div className="page"><Empty title={t("This coffee doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore coffees")}</Link>} /></div></>;
+  if (isError) return <><Screen options={{ title: "Coffee" }} /><div className="page"><Empty page title={t("This coffee doesn't exist any more.")} action={<Link href="/explore" className="btn btn--small">{t("Explore coffees")}</Link>} /></div></>;
 
   const people = new Set(logs.map((l: any) => l.visit?.user?.user_id)).size;
   const mine = logs.filter((l: any) => l.visit?.user?.user_id === userId);

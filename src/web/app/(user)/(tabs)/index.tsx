@@ -58,6 +58,7 @@ export default function Today() {
   const [waited, setWaited] = useState(false);
   const [backdrop, setBackdrop] = useState(backdropOn);
   const tilts = useTilt();
+  const waiting = usePendingDrinks();
   // The seventh quick tap turns the coffee behind the page on or off; the others only make the cup wobble.
   const glass = rocking(() => {
     const on = tilts ? tapGlass() : null;
@@ -72,10 +73,12 @@ export default function Today() {
   if (isPending || (!isError && !waited && (known.isPending || (outings.isPending && outings.fetchStatus === "fetching") || (!visit && mates.isPending && mates.fetchStatus === "fetching")))) return <Loading />;
   if (isError) return <div className="page"><ErrorNotice error={error} retry={refetch} /></div>;
 
-  const drinks: any[] = visit?.drinks ?? [];
+  // Logged with no signal: counted too, though they're still on the phone (PendingNote says so).
+  const kept = waiting.filter((d) => !d.userId || d.userId === userId).map((d) => ({ ...d, id: d.key }));
+  const drinks: any[] = [...(visit?.drinks ?? []), ...kept.filter((d) => d.user_visit_id === visit?.id)];
   const attendees: any[] = visit?.attendees ?? [];
   // How many coffees: here, and today.
-  const here = drinks.length, inAll = today?.totalDrinks ?? 0;
+  const here = drinks.length, inAll = (today?.totalDrinks ?? 0) + kept.filter((d) => +new Date(d.timestamp) >= +thisDay()).length;
   // The last one: here, or at the bar before if nothing's been drunk here yet.
   const latest = (list: any[]) => [...list].sort((a, b) => (a.timestamp > b.timestamp ? 1 : -1)).at(-1);
   const lastDrink: any = latest(drinks) ?? latest(((todays?.visits as any[] | undefined) ?? []).flatMap((v) => v.drinks ?? []));
@@ -231,7 +234,7 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   // What it logs, on the button: at a new café nothing else says so.
   const what = last?.name ?? "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={what || t("again")}>
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={what ? t("One more %{drink}", { drink: what }) : getString("home.latest_visit.same_again")} sub={what || t("again")}>
       <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
   );

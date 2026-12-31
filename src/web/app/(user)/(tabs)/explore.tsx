@@ -20,11 +20,13 @@ import PressButton from "../../../ui/PressButton";
 import { useComputer } from "../../../ui/computer";
 import { useAboveKeyboard } from "../../../ui/aboveKeyboard";
 import { nearMiss } from "@/api/searches/drinkSearch";
+import { bestPlaces, placeScore } from "@/helpers/searchWords";
+import { openNow } from "../../../ui/openNow";
 import { t } from "../../../ui/i18n";
 import { toast } from "../../../ui/toast";
 import { useUserVisitCurrent } from "@/api/visits";
 import { useAwayOnScroll, useMoreRows } from "../../../ui/scrolling";
-import { labelIds, labelWords, withLabels } from "../../../ui/labels";
+import { labelIds, labelWords, usePlaceWords, withLabels } from "../../../ui/labels";
 import LabelFilter, { type Labels } from "../../../ui/LabelFilter";
 import MineChips from "../../../ui/MineChips";
 import TypeChips from "../../../ui/TypeChips";
@@ -136,7 +138,7 @@ const names = (all: { id: number; name: string }[], ids: number[]) => all.filter
 type PaneProps = { query: string; recent: any[]; open: (x: any) => void; clear: () => void };
 
 /** The shared shape of the three panes: results when searching; recent + suggested otherwise. */
-function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, kind, list: listKey, browse }: PaneProps & {
+function Pane({ query, recent, all, matches, row, isPending, error, recentTitle, suggestedTitle, clear, idKey = "id", newHref, rank, order, kind, list: listKey, browse, hint }: PaneProps & {
   all: any[] | undefined; matches: (x: any, q: string) => boolean; row: (x: any) => ReactElement; isPending: boolean; error: unknown;
   recentTitle: string; suggestedTitle: string; idKey?: string; newHref?: string;
   /** Puts the list in suggestion order; without it the section is honestly "everything". */
@@ -149,6 +151,8 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   list: string;
   /** What shows before searching, when that isn't all of them. */
   browse?: any[];
+  /** What to try when nothing is found. */
+  hint?: string;
 }) {
   const canEdit = useCanEdit();
   const { getString } = useStrings();
@@ -162,7 +166,7 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
     if (!q) return [];
     const found = list.filter((x) => matches(x, q));
     return order ? order(found, q) : found;
-  }, [list, query]);
+  }, [list, query, matches]);
   const rest = (rank ? rank(browse ?? list) : browse ?? list).filter((x) => !recentIds.has(String(x[idKey])));
   const kinds = kind ? [...new Set(rest.map(kind))] : [];
   const others = kind ? kinds.flatMap((k) => rest.filter((x) => kind(x) === k)) : rest;
@@ -175,8 +179,10 @@ function Pane({ query, recent, all, matches, row, isPending, error, recentTitle,
   if (error) return <ErrorNotice error={error} />;
   if (isPending) return <SkeletonList rows={7} />;
   if (searching) {
-    return results.length ? <Section title={getString("explore.search_results")}>{grid(results.slice(0, n))}{tail}</Section> : (
-      <Empty title={getString("explore.no_results")} action={newHref && canEdit ? <BigButton onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</BigButton> : undefined} />
+    // Adding one comes last, and small: what's looked for is usually here under another word.
+    const addIt = newHref && canEdit ? <button type="button" className="step-cancel" onClick={() => router.push(newHref)}>{t("Add “%{q}”", { q: query.trim() })}</button> : null;
+    return results.length ? <><Section title={getString("explore.search_results")}>{grid(results.slice(0, n))}{tail}</Section>{!more && addIt ? <p className="step-note">{addIt}</p> : null}</> : (
+      <Empty title={getString("explore.no_results")} action={addIt ?? undefined}>{hint}</Empty>
     );
   }
   return (
@@ -263,16 +269,21 @@ function Locations(p: PaneProps) {
   const near = places.some((l: any) => l.distance != null);
   // The places as a list, or on a phone as a map (`view=map`).
   const computer = useComputer();
-  const { view = savedView(), type: typeParam, mine: mineParam, has: hasParam } = useLocalSearchParams<{ view?: string; type?: string; mine?: string; has?: string }>();
+  const { view = savedView(), type: typeParam, mine: mineParam, has: hasParam, open: openParam } = useLocalSearchParams<{ view?: string; type?: string; mine?: string; has?: string; open?: string }>();
+  const open = openParam === "1";
   const has = useMemo(() => labelIds(hasParam), [hasParam]);
   const { data: amenities = [] } = usePlaceAttributes();
+  const words = usePlaceWords();
   // The type filter is in the address, so switching between map and list keeps it.
   const type = typeParam || null;
   const mine = isMine(mineParam) ? mineParam : null;
   const ids = useMine("locations");
   const total = useMemo(() => tally(places, ids), [places, ids]);
+  // Open right now, for those whose hours we know.
+  const isOpen = (l: any) => !!l.hours && openNow(l.hours).open;
   // Each filter counts what the other leaves.
-  const ticked = useMemo(() => withLabels(places, has), [places, has]);
+  const labelled = useMemo(() => withLabels(places, has), [places, has]);
+  const ticked = useMemo(() => (open ? labelled.filter(isOpen) : labelled), [labelled, open]);
   const yours = useMemo(() => tally(type ? ticked.filter((l: any) => l.type?.name === type) : ticked, ids), [ticked, ids, type]);
   const shown = useMemo(() => (mine ? ticked.filter((l: any) => ids[mine].has(Number(l.id))) : ticked), [ticked, ids, mine]);
   const types = useMemo(() => [...new Set(places.map((l: any) => l.type?.name).filter(Boolean) as string[])].sort(), [places]);
@@ -281,7 +292,7 @@ function Locations(p: PaneProps) {
     try { localStorage.setItem(VIEW_KEY, v); } catch { /* blocked storage: it just isn't remembered */ }
     go({ view: v });
   };
-  const go = (params: { view?: string; type?: string | null; mine?: Mine | null; has?: number[] }) => {
+  const go = (params: { view?: string; type?: string | null; mine?: Mine | null; has?: number[]; open?: boolean }) => {
     const next: Record<string, string> = { tab: ADDRESS.locations };
     const v = "view" in params ? params.view : view;
     const ty = "type" in params ? params.type : type;
@@ -291,30 +302,33 @@ function Locations(p: PaneProps) {
     if (mi) next.mine = mi;
     const ha = params.has ?? has;
     if (ha.length) next.has = ha.join(",");
+    if (params.open ?? open) next.open = "1";
     router.replace({ pathname: "/explore", params: next });
   };
   const onType = (ty: string | null) => go({ type: ty });
   const filter = { counts: yours, total, value: mine, onChange: (m: Mine | null) => go({ mine: m }), done: t("You've been here") };
   const labels: Labels = { kind: "places", options: amenities, value: has, onChange: (x) => go({ has: x }), all: places, list: places.filter((l: any) => (!type || l.type?.name === type) && (!mine || ids[mine].has(Number(l.id)))) };
+  const now = { value: open, onChange: (on: boolean) => go({ open: on }), count: labelled.filter((l: any) => isOpen(l) && (!type || l.type?.name === type) && (!mine || ids[mine].has(Number(l.id)))).length };
   const me = coords && (coords as any).accuracy > 0 ? { latitude: Number((coords as any).latitude), longitude: Number((coords as any).longitude) } : null;
   if (!p.query.trim() && view === "map" && !computer) {
     if (isPending) return <SkMap only />;
     if (error) return <ErrorNotice error={error} />;
-    return <ExploreMap labels={labels} types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
+    return <ExploreMap open={now} labels={labels} types={types} places={shown} mine={filter} me={me} type={type} onType={onType} onList={() => show("list")} />;
   }
   if (isPending && !p.query.trim()) return <SkPane tab="places" />;
   const rank = near ? (list: any[]) => [...list].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity)) : undefined;
   return (
     <>
-    {!p.query.trim() ? <PlaceChips labels={labels} mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
+    {!p.query.trim() ? <PlaceChips open={now} labels={labels} mine={filter} types={types} counts={counts} type={type} onType={onType} switchTo="map" onSwitch={computer ? undefined : () => show("map")} /> : null}
     {isDefault && !p.query.trim() && navigator.geolocation ? (
       <PressButton className="slot locate" onClick={async () => { if (!(await locate())) toast(t("Allow location for Coilà in your phone's settings, then try again."), "error"); }}>
         <i className="fa-solid fa-location-crosshairs" aria-hidden="true" /> {t("Show the cafés near me")}
       </PressButton>
     ) : null}
-    <Pane {...p} recent={(mine || has.length) && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""} ${has}`}
-      recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : names(amenities, has) || (near ? t("Near you") : t("All places"))}
-      matches={(l, q) => [l.name, l.address, l.type?.name].some((s) => normalizeString(s ?? "").includes(q))}
+    <Pane {...p} recent={(mine || has.length || open) && !p.query.trim() ? [] : p.recent.filter(real)} all={p.query.trim() ? places : type ? shown.filter((l: any) => l.type?.name === type) : shown} isPending={isPending} error={error} newHref="/places/new?from=explore" rank={rank} list={`places ${type ?? ""} ${mine ?? ""} ${has}`}
+      recentTitle={getString("explore.recent_locations")} suggestedTitle={mine ? t(PLACE_TITLES[mine]) : names(amenities, has) || (open ? t("Open now") : near ? t("Near you") : t("All places"))}
+      matches={(l) => placeScore(l, p.query, words(l)) > 0} order={(hits) => bestPlaces(hits, (l) => placeScore(l, p.query, words(l)))}
+      hint={t("Try another word: its street, a postcode, or what it has, like a terrace.")}
       row={(l) => <LocationRow location={l} press onClick={() => p.open(l)} />} />
     </>
   );

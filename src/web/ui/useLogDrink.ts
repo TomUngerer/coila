@@ -79,7 +79,7 @@ export function useLogDrink() {
       const key = enqueue({ user_visit_id: visit.id, drink_id: Number(drink.id), timestamp: new Date(now).toISOString(), to_go: drink.to_go, name: drink.name, userId: userId ?? undefined });
       setTimeout(() => haptic(repeat ? "thud" : "tick"), 120);
       toast(drink.name ?? t("Your coffee"), "drink", {
-        label: t(repeat ? "Again within a minute" : "Saved on your phone: it'll be sent when you're back online"), ms: 7000,
+        label: t(repeat ? "Again within a minute. Saved on your phone: it'll be sent when you're back online" : "Saved on your phone: it'll be sent when you're back online"), ms: 7000,
         action: { label: t("Undo"), run: () => (dequeue(key) ? toast(t("Coffee removed"), "success") : toast(t("It's already been sent. Remove it from the Calendar."), "error")) },
       });
       sayKeptBean(visit.id);

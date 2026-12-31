@@ -1,3 +1,5 @@
+import { useCallback, useMemo } from "react";
+import { usePlaceAttributes } from "@/api/attributes/attributes";
 import { normalizeString } from "@/helpers/normalizeString";
 import { t } from "./i18n";
 
@@ -17,3 +19,10 @@ export const withLabels = <T extends { attributes?: number[] | null }>(list: T[]
 
 /** The ticked ones, as the address keeps them: "1,6". */
 export const labelIds = (has: string | undefined) => (has ?? "").split(",").map(Number).filter((n) => n > 0);
+
+/** The words for what a place has, to search it by: "terrasse", "wifi". */
+export function usePlaceWords() {
+  const { data } = usePlaceAttributes();
+  const words = useMemo(() => new Map((data ?? []).map((a) => [a.id, labelWords(a.name)])), [data]);
+  return useCallback((l: { attributes?: number[] | null }) => (l.attributes ?? []).flatMap((id) => words.get(id) ?? []), [words]);
+}

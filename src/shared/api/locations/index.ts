@@ -19,6 +19,8 @@ export type Location = {
 	attributes: number[]
 	type: LocationType | null
 	distance?: number
+	/** Only in the whole list, and only when they're known. */
+	hours?: { days: number[]; open_time: string; close_time: string }[]
 }
 
 export const useLocation = (id: number | null) => {

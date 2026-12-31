@@ -55,4 +55,28 @@ const themePreference = () => ({
 });
 themePreference.postcss = true;
 
-export default { plugins: [themePreference()] };
+/**
+ * Text follows the size chosen in the browser: app.css says it in px, and each font size is built in rem (16px = 1rem).
+ * Only sizes of text (font, font-size, --*-size): the layout keeps its px.
+ */
+/** Drawings: they keep their size beside the words. */
+const DRAWN = /\.ico\b|\.avatar|\bi\b|icon|-glass|-art\b/;
+/** Bars and round things with no room to grow much: up to a quarter bigger. */
+const TIGHT = /\.(nav|cal|day|wheel|me-top|me-round|topbar|total|map-chip|seg|tile|feel-label|steps-word)/;
+const textInRem = () => ({
+  postcssPlugin: "coila-text-in-rem",
+  Declaration(decl) {
+    if (decl.prop !== "font" && decl.prop !== "font-size") return;
+    if (decl.parent?.type === "rule" && /^(html|:root)$/.test(decl.parent.selector)) return;
+    const of = decl.parent?.type === "rule" ? decl.parent.selector : "";
+    if (DRAWN.test(of)) return;
+    const size = TIGHT.test(of) ? (/** @type {number} */ n) => `min(${+(n / 16).toFixed(4)}rem, ${n * 1.25}px)` : (/** @type {number} */ n) => `${+(n / 16).toFixed(4)}rem`;
+    // In "400 16px/20px", the line's height too, or big text would overlap.
+    if (/\b(min|max|clamp|calc)\(/.test(decl.value)) return;
+    const next = decl.value.replace(/(?<![\w.-])(\d+(?:\.\d+)?)px/g, (_, n) => size(+n));
+    if (next !== decl.value) decl.value = next;
+  },
+});
+textInRem.postcss = true;
+
+export default { plugins: [themePreference(), textInRem()] };

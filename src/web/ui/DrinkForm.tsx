@@ -43,7 +43,7 @@ export default function DrinkForm({ draftKey, drink, title, submitLabel, busy, o
     }
   };
   return (
-    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <Screen options={{ title, headerTitleAlign: "center" }} />
       <TextField label={t("Name")} value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder={t("Coffee name")} autoComplete="off" autoCapitalize="words" required />
       <PickerField label={t("Type")} value={dt?.name} placeholder={t("Select type")} onClick={() => router.push("/search/drink-types")} />

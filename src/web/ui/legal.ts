@@ -109,7 +109,7 @@ export const PRIVACY: Both = {
         "Toi seulement : les sorties privées, ton adresse e-mail, ta date de naissance et ton genre.",
       ],
       "Le mode ninja, dans les réglages, cache toutes tes sorties aux autres, même les anciennes, tant qu'il est activé. Si quelqu'un t'ajoute à sa sortie, seule cette personne voit que tu y étais. Les lieux que tu aimes, et les invitations que tu envoies, acceptes ou refuses, restent visibles. Si tu acceptes une invitation, la personne qui l'a envoyée est prévenue si tu changes d'avis, et quand tu arrives, sauf si ta sortie est privée ou le mode ninja activé.",
-      "La page d'un lieu dit aussi à tout le monde combien de visites et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
+      "La page d'un lieu dit aussi à tout le monde combien de sorties et de visiteurs il a eus : des chiffres, jamais des noms. Les sorties privées et les personnes en mode ninja ne sont pas comptées.",
       "Un ami, c'est quelqu'un que tu as accepté et qui t'a accepté. Envoyer ton lien d'invitation personnel, c'est accepter d'avance qui s'inscrit avec, et s'inscrire avec un lien, c'est accepter la personne qui l'a envoyé. La personne qui gère Coilà peut accéder à la base de données pour la faire fonctionner, régler les problèmes et répondre aux demandes.",
     ] },
     { title: "Pourquoi on en a le droit", body: [

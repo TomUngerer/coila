@@ -27,7 +27,7 @@ export default function LabelFilter({ kind, options, value, onChange, list, all 
   return (
     <>
       <PressButton className="map-chip" aria-haspopup="dialog" aria-expanded={open} aria-pressed={value.length > 0} onClick={() => setOpen(true)}>
-        <Icon name="sliders" size={14} /> {t("Filter")}{value.length ? <span className="map-chip-n">{value.length}</span> : null}
+        <Icon name="sliders" size={14} /> <span className="chip-word">{t("Filter")}</span>{value.length ? <span className="map-chip-n">{value.length}</span> : null}
       </PressButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={t(kind === "places" ? "Places with" : "Coffees that are")}>
         <div className="form amenity-groups label-filter">

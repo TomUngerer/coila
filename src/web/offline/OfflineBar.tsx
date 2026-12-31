@@ -5,6 +5,9 @@ import Icon from "../ui/Icon";
 import { t } from "../ui/i18n";
 import { savedWhen, useLate, useOnline } from "./online";
 
+/** Asked for by the menu and the rows, on every screen. */
+const AROUND = new Set(["me", "notifications", "avatars", "avatar", "caps", "edits", "attributes", "friends", "groups", "outings"]);
+
 /** What the screens are drawn from: when the oldest copy on screen was saved, and whether something isn't on this phone. */
 function useOnScreen(watch: boolean) {
   const client = useQueryClient();
@@ -16,7 +19,9 @@ function useOnScreen(watch: boolean) {
     const read = () => {
       timer = undefined;
       const shown = cache.findAll({ type: "active" }).filter((q) => q.queryKey[0] !== "selected" && q.queryKey[0] !== "draft" && q.queryKey[0] !== "friends_out" && q.queryKey[0] !== "last_person_by_place");
-      const times = shown.map((q) => q.state.dataUpdatedAt).filter(Boolean);
+      // What the page is about, when it has your visits on it; not the lists and names around them, which are older on purpose.
+      const main = shown.filter((q) => String(q.queryKey[0]).startsWith("user_visit"));
+      const times = (main.length ? main : shown.filter((q) => !AROUND.has(String(q.queryKey[0])))).map((q) => q.state.dataUpdatedAt).filter(Boolean);
       const next = { at: times.length ? Math.min(...times) : undefined, missing: shown.some((q) => q.state.status === "pending") };
       setState((prev) => (prev.at === next.at && prev.missing === next.missing ? prev : next));
     };

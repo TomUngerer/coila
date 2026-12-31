@@ -1,5 +1,3 @@
-import useStrings from "@/constants/strings"
-import { useAuth } from "@/providers/AuthProvider"
 import { api, q } from "@/lib/convex"
 import { periodBounds } from "."
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
@@ -91,19 +89,5 @@ export const useUserVisitStatsByPeriod = (
     enabled: !!userId && !!date,
     // Swiping between periods keeps the last numbers up until the next ones arrive.
     placeholderData: keepPreviousData,
-  })
-}
-
-export type VisitDetails = { places: any[]; drinks: any[]; mates: { user_id: string; username: string; editor: boolean; times: number }[] }
-
-/** What's behind your own figures for that period, once `on`. Under the same key as them, so what refreshes one refreshes the other. */
-export const useMyVisitDetails = (date: Date, period: "day" | "week" | "month" | "total", on: boolean) => {
-  const { userId } = useAuth()
-  const { language } = useStrings()
-  const range = period === "total" ? {} : (({ start, end }) => ({ start: start.getTime(), end: end.getTime() }))(periodBounds(date, period))
-  return useQuery({
-    queryKey: ["user_visit_stats", userId, "details", range, language],
-    queryFn: () => q(api.visits.myDetails, { ...range, language }) as Promise<VisitDetails>,
-    enabled: !!userId && on,
   })
 }

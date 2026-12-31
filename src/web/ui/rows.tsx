@@ -1,3 +1,4 @@
+import OpenWord from "./OpenWord";
 import { howFar, t } from "./i18n";
 /** The app's list rows: drinks, places, people. Pass `href` or `onClick` to make one tappable. */
 import { useState, type ReactNode } from "react";
@@ -70,7 +71,7 @@ export function LocationRow({ location, note, ...act }: Act & { location: any; n
       {...act}
       media={tile(<Icon name={placeIcon(location.type?.name)} size={18} />)}
       title={<span className="marked"><span>{location.name}</span><PlaceMark id={location.id} /></span>}
-      sub={[location.type?.name, note ?? location.address].filter(Boolean).join(" · ") || undefined}
+      sub={<><OpenWord hours={location.hours} />{[location.type?.name, note ?? location.address].filter(Boolean).join(" · ")}</>}
       meta={location.distance ? howFar(location.distance) : undefined}
     />
   );
@@ -155,7 +156,7 @@ export function FollowButton({ userId: friendId, size = "large", code, ask }: { 
   return (
     <span className="stack-sm" style={{ alignItems: "center" }}>
       <span className="ask">
-        <Button size={size} variant={open && (large || state === "asked") ? "default" : "light"} loading={isPending || busy} onClick={() => (state === "buddies" ? setAsking(true) : run(open ? () => add() : () => remove()))} aria-haspopup={state === "buddies" ? "dialog" : undefined}>
+        <Button data-in={!open || undefined} size={size} variant={open && (large || state === "asked") ? "default" : "light"} loading={isPending || busy} onClick={() => (state === "buddies" ? setAsking(true) : run(open ? () => add() : () => remove()))} aria-haspopup={state === "buddies" ? "dialog" : undefined}>
           {label}
           {large ? <Icon name={state === "buddies" ? "check" : state === "sent" && !open ? "clock" : "user-plus"} size={14} /> : null}
         </Button>

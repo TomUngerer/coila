@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { addDays, addMinutes, format } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSelectedDateQuery, useSelectedDrinkQuery, useSelectedLocationQuery, useSelectedVisitDrinksQuery } from "@/api/selected";
@@ -44,6 +44,9 @@ export default function NewVisitDrink() {
   const { edit, visit } = useLocalSearchParams<{ edit?: string; visit?: string }>();
   const save = useSaveVisitDrinks();
   const editing: any = edit ? ((list as any[]) ?? []).find((x: any) => x.id === edit) : null;
+  // Opened in a new tab: which coffee it was isn't known here, but its visit is.
+  const lost = !!visit && !!edit && !editing;
+  useEffect(() => { if (lost) router.replace(`/visits/${visit}/edit`); }, [lost]);
   // When the visit starts (its day and time).
   const start = useMemo(() => (picked ? new Date(picked as any) : new Date()), [picked]);
   // The drinks already on the visit, in order; a new one follows on from the last.
@@ -90,7 +93,7 @@ export default function NewVisitDrink() {
   return (
     <>
     {editing ? <Screen options={{ title: t("Edit coffee") }} /> : null}
-    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form className="page visit-form" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
       <div className="vf-row vf-place-row">
         <button type="button" className="vf-place" aria-label={`${getString("edit_drink.drink.label")} ${d?.name ?? ""}`} onClick={() => router.push("/search/drinks")}>
           <span className={d ? "" : "muted"}>{d?.name ?? getString("edit_drink.drink.placeholder")}</span>

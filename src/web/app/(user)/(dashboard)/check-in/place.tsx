@@ -1,6 +1,7 @@
 import { keepBean } from "../../../../ui/beans";
 import { useCanEdit } from "../../../../ui/editing";
 import { useMe } from "@/api/me";
+import { useBuddies } from "@/api/friends";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useInsertUserVisit, useUpdateUserVisit, useUserVisitCurrent } from "@/api/visits";
@@ -9,7 +10,7 @@ import { calculateExpireTime } from "@/helpers/calculateExpireTime";
 import { useAuth } from "@/providers/AuthProvider";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../../../../router";
-import { t, currentLang } from "../../../../ui/i18n";
+import { from as fromHere, t, currentLang } from "../../../../ui/i18n";
 import { friendlyError } from "../../../../ui/errors";
 import BigButton from "../../../../ui/BigButton";
 import Step from "../../../../ui/Step";
@@ -18,7 +19,7 @@ import { Checkbox } from "../../../../ui/Field";
 import Icon from "../../../../ui/Icon";
 import NinjaNote from "../../../../ui/NinjaNote";
 import WhereField from "../../../../ui/WhereField";
-import { isAway, placeName } from "../../../../ui/placePage";
+import { hasPage, isAway, placeName } from "../../../../ui/placePage";
 import { LocationPicker } from "../../../../ui/pickers";
 
 /** Step 1 of a check-in: where you are. */
@@ -32,6 +33,8 @@ export default function AddLocation() {
   // Picked in the list: the list stays up while the check-in saves, then the next step opens.
   const [going, setGoing] = useState(false);
   const { data: me } = useMe();
+  // Nobody to add before a first friend: straight to the coffee. The People circle is still there to tap.
+  const known = useBuddies(userId), alone = !known.isPending && !known.error && !known.buddies.length;
   const { data: current, isPending: loadingVisit } = useUserVisitCurrent(userId);
   // Who's coming along while the check-in saves: the new visit starts empty, and the People circle would show one person for a moment.
   const [along, setAlong] = useState<number>();
@@ -49,7 +52,7 @@ export default function AddLocation() {
   const label = isAway(selected) ? (selected?.label ?? "").trim() : "";
 
   /** `to`: the step tapped instead of the button. */
-  function checkIn(locationId: number | null, to = "/check-in/people") {
+  function checkIn(locationId: number | null, to = alone ? "/check-in/drink" : "/check-in/people") {
     setError(null);
     if (loading || loadingVisit) return; // not before we know whether tonight is hidden
     if (!locationId) return setError(t("Choose a place first."));
@@ -113,7 +116,7 @@ export default function AddLocation() {
       foot={picked ? <BigButton loading={loading} disabled={loadingVisit} onClick={() => checkIn(Number(picked.id))}>{getString("home.actions.location.button")}</BigButton> : hideBox}
     >
       {having ? <p className="step-note">{t("For your coffee:")} <b>{having.name}</b></p> : null}
-      {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} <b>{placeName(here)}</b>{q}</p> : null}
+      {here && Number(here.id) !== Number(picked?.id) ? <p className="step-note">{getString("home.actions.location.moved_on")} {hasPage(here.id) || here.label ? <b>{fromHere(placeName(here))}</b> : null}{q}</p> : null}
       {picked ? (
         <>
           <BigButton tone="tint" onClick={() => { setError(null); setChanging(true); }} sub={t("change")}>{placeName({ id: picked.id, name: picked.name })}</BigButton>

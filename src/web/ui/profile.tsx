@@ -1,27 +1,18 @@
 /** Profile parts shared by Me and other people's pages. */
-import { thisDay } from "@/helpers/night";
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CountUp } from "./motion";
-import { useSwipe } from "./swipe";
-import { sendOff, slideIn, there } from "./clink";
-import { addDays, addMonths, addWeeks, differenceInHours, format, formatDistanceToNow, isSameDay, isSameMonth, isSameWeek, subDays } from "date-fns";
+import { differenceInHours, format, formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useBuddies } from "@/api/friends";
 import { useUserVisitLatest } from "@/api/visits";
-import { useUserVisitCount, useUserVisitStats, useUserVisitStatsByPeriod } from "@/api/visits/visit_stats";
+import { useUserVisitCount, useUserVisitStats } from "@/api/visits/visit_stats";
 import { useTastes } from "@/api/tastes";
 import { useUserFavouriteLocationsList } from "@/api/favourites/locations";
 import useStrings from "@/constants/strings";
 import { Link, router } from "../router";
 import Avatar from "./Avatar";
-import CoffeeAmount from "./drink/Cup";
-import { Dancers, Glass } from "./StepArt";
 import PlaceLink from "./PlaceLink";
-import { hasPage, placeName } from "./placePage";
+import { placeName } from "./placePage";
 import Icon from "./Icon";
 import { Card, Stats } from "./detail";
-import { Segmented } from "./Field";
-import VisitDetails, { type Which } from "./VisitDetails";
 import { useSlant } from "./slant";
 import { FollowButton } from "./rows";
 import { t } from "./i18n";
@@ -61,12 +52,12 @@ export function MeHeader({ user }: { user: any }) {
   return (
     <>
     <nav className="me-corners" ref={corners} aria-label={t("Me")}>
-      <Link href="/stats" className="me-round" aria-label={t("Stats")}><Icon name="chart-simple" size={20} /><small aria-hidden="true">{t("Stats")}</small></Link>
+      <Link href="/recap" className="me-round" aria-label={t("Your month")}><Icon name="chart-simple" size={20} /><small aria-hidden="true">{t("Month")}</small></Link>
       <Link href="/settings" className="me-round" aria-label={t("Settings")}><Icon name="gear" size={22} /><small aria-hidden="true">{t("Settings")}</small></Link>
     </nav>
     <header className="me-head" ref={head}>
       <div className="me-top">
-        <p>{last?.location ? <>{hasPage(last.location.id) ? getString("user.last_seen") : t("Last seen")}<PlaceLink id={last.location.id}>{placeName(last.location)}</PlaceLink></> : null}</p>
+        <p>{last?.location ? <>{getString("user.last_seen")}<PlaceLink id={last.location.id}>{placeName(last.location)}</PlaceLink></> : null}</p>
         <p>{user.created_at ? <>{t("Joined in")}<b>{format(new Date(user.created_at), "MMM yyyy", { locale })}</b></> : null}</p>
       </div>
       <div className="me-photo">
@@ -125,88 +116,6 @@ export function UserTotals({ userId }: { userId: string }) {
       { icon: <Icon name="coffee-cup" />, label: getString("user.unique_drinks"), value: s?.totalUniqueDrinks ?? 0 },
       { icon: <Icon name="location-dot" />, label: getString("user.unique_venues"), value: s?.totalUniqueLocations ?? 0 },
     ]} />
-  );
-}
-
-type Period = "day" | "week" | "month" | "total";
-const PERIODS: Period[] = ["day", "week", "month", "total"];
-
-/** Day / Week / Month / Total: how much, where, with how many people. */
-export function PeriodStats({ userId }: { userId: string }) {
-  const { getString, language } = useStrings();
-  const [period, setPeriod] = useState<Period>("day");
-  const [date, setDate] = useState(thisDay);
-  const locale = language === "fr" ? fr : undefined;
-  const byPeriod = useUserVisitStatsByPeriod(userId, date, period === "total" ? "day" : period);
-  const total = useUserVisitStats(userId);
-  const s: any = period === "total" ? total.data : byPeriod.data;
-  const loading = period === "total" ? total.isPending : byPeriod.isPending || byPeriod.isPlaceholderData; // still the last period's figures
-
-  const dir = useRef<"prev" | "next" | "none">("none");
-  const step = (n: number) => (dir.current = n < 0 ? "prev" : "next", leave(n < 0 ? 1 : -1), setDate((d) => (period === "day" ? addDays(d, n) : period === "week" ? addWeeks(d, n) : addMonths(d, n))));
-  const now = thisDay();
-  const atNow = period === "day" ? isSameDay(date, now) : period === "week" ? isSameWeek(date, now, { weekStartsOn: 1 }) : isSameMonth(date, now);
-  const label = useMemo(() => {
-    if (period === "day") return isSameDay(date, now) ? getString("me.today") : isSameDay(date, subDays(now, 1)) ? getString("me.yesterday") : format(date, "EEEE d MMMM", { locale });
-    if (period === "week") return atNow ? getString("me.this_week") : t("Week of %{date}", { date: format(date, "d MMM", { locale }) });
-    if (period === "month") return atNow ? getString("me.this_month") : format(date, "MMMM yyyy", { locale });
-    return getString("me.total");
-  }, [period, date, atNow, language]);
-  const swipe = useSwipe({ onPrev: () => step(-1), onNext: () => step(1), canPrev: period !== "total", canNext: period !== "total" && !atNow });
-  const venues = s?.totalUniqueLocations ?? 0;
-  const kinds = s?.totalUniqueDrinks ?? 0;
-  const met = s?.totalAttendees ?? 0;
-  // What the two drawings show: they wait for the next period's figures, so the cup doesn't drain and refill in between.
-  const [drawn, setDrawn] = useState({ n: 0, met: 0, of: "" });
-  const n = s?.totalDrinks ?? 0, of = `${period}-${label}`;
-  const waiting = drawn.of !== of;
-  if (!loading && (drawn.n !== n || drawn.met !== met || drawn.of !== of)) setDrawn({ n, met, of });
-
-  // Its light stays: one period's glass is sent off along the bar, and the next one's slides in once it's known (clink.ts).
-  const [open, setOpen] = useState<Which | null>(null);
-  const press = (which: Which, name: string, count: number) => ({ name: t(name), run: () => setOpen(which), off: !count });
-  const amount = useRef<HTMLDivElement>(null), going = useRef<1 | -1 | 0>(0);
-  const glasses = () => [...(amount.current?.querySelectorAll<HTMLElement>(".glass--disc") ?? [])];
-  function leave(to: 1 | -1) {
-    going.current = to;
-    const all = glasses();
-    if (!waiting) sendOff(all, to, all.length === 1);
-  }
-  useLayoutEffect(() => {
-    const all = glasses();
-    if (going.current) slideIn(all, going.current, all.length === 1);
-    going.current = 0;
-  }, [drawn.of]);
-
-  return (
-    <section className="card stack period-card" aria-label={t("Your coffees by period")}>
-      <Segmented<Period>
-        label={t("Period")}
-        value={period}
-        onChange={(p) => { dir.current = "none"; if (p !== period) leave(PERIODS.indexOf(p) > PERIODS.indexOf(period) ? -1 : 1); setPeriod(p); setDate(thisDay()); }}
-        options={PERIODS.map((p) => ({ value: p, label: getString(`me.${p}`) }))}
-      />
-      <div className="period-nav">
-        {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Previous")} onClick={() => step(-1)}><Icon name="chevron-left" /></button> : <span />}
-        <p className="bold period-label" aria-live="polite"><span key={label} data-dir={dir.current}>{label}</span></p>
-        {period !== "total" ? <button type="button" className="icon-btn" aria-label={t("Next")} onClick={() => step(1)} disabled={atNow}><Icon name="chevron-right" /></button> : <span />}
-      </div>
-      {/* Swiping anywhere here changes the period, but only the glass moves with the finger:
-          the places / kinds / mates row stays put and its numbers count to the new values. */}
-      <div className="swipe-zone" {...swipe.handlers} data-dragging={swipe.dragging || undefined}>
-      {!drawn.of ? <div className="skeleton" style={{ height: 150 }} /> : (
-        <div ref={amount} className="amount-swap" data-waiting={waiting || undefined} style={{ "--dx": `${swipe.dx}px`, "--there": there(swipe.dx) } as CSSProperties}>
-          <CoffeeAmount n={drawn.n} size={70} round={drawn.of} />
-        </div>
-      )}
-      <Stats tight items={[
-        { icon: <Icon name="location-dot" />, label: getString(venues === 1 ? "me.stat_place" : "me.stat_places"), value: <CountUp value={venues} />, press: press("places", "Where you went", venues) },
-        { icon: <Glass n={drawn.n} />, label: getString(kinds === 1 ? "me.stat_kind" : "me.stat_kinds"), value: <CountUp value={kinds} />, press: press("drinks", "What you drank", kinds) },
-        { icon: <Dancers n={drawn.met} />, label: getString(met === 1 ? "me.stat_mate" : "me.stat_mates"), value: <CountUp value={met} />, press: press("mates", "Who you were with", met) },
-      ]} />
-      </div>
-      <VisitDetails which={open} onClose={() => setOpen(null)} date={date} period={period} label={label} />
-    </section>
   );
 }
 
