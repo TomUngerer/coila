@@ -73,7 +73,7 @@ export function NoFriendsYet() {
   // Asked someone already, from their invite picture say: that's what they're waiting for.
   const asked = sent[0]?.user as { f_name?: string; username?: string } | undefined;
   if (asked) return <p className="step-note no-friends">{t("%{who} hasn't answered yet. Once you're friends, you'll see where they're out here.", { who: asked.f_name || `@${asked.username}` })}</p>;
-  return <p className="step-note no-friends">{t("When your friends are out, you'll see where here.")} <Link href="/invite">{t("Invite friends")}</Link></p>;
+  return <p className="step-note no-friends">{t("When your friends are out,\nyou'll see where here.")} <Link href="/invite">{t("Invite them!")}</Link></p>;
 }
 
 /** "I'm coming": they're told, and Today shows the way there, in a card at the top. */
