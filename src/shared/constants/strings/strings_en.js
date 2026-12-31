@@ -58,17 +58,15 @@ const strings_en = {
 				subtitle: "Add your location",
 			},
 			location: {
-				title: "Moved on?",
-				subtitle: "Check in somewhere new",
+				title: "I've changed café",
 			},
 			no_users: {
-				title: "With friends?",
-				subtitle: "Add who you're with",
+				title: "Friends joined me",
 			},
 			users: {
 				title: "With 1 friend",
 				title_plural: "With %{count} friends",
-				subtitle: "Has anyone else joined?",
+				subtitle: "Anyone else?",
 			},
 			drinks: {
 				title: "Another one?",

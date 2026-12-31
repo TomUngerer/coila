@@ -4514,10 +4514,13 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 .empty-acts .big > span { display: inline-flex; align-items: center; gap: 8px; }
 .no-friends { margin: 8px 0 0; }
 .no-friends a { white-space: nowrap; }
+.good-choice { margin: auto 0 0; padding: 8px 0 24px; animation: good-choice 0.5s 3.2s var(--ease) backwards; } /* once the cup has landed */
+@keyframes good-choice { from { opacity: 0; translate: 0 8px; } }
+@media (prefers-reduced-motion: reduce) { .good-choice { animation: none; } }
 /* "again" names what it logs, on two lines at most. */
-.same-again.same-again { flex-basis: 92px; }
-.same-again > span { display: inline-flex; align-items: center; gap: 6px; }
-.same-again small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.same-again.same-again { flex: 0 0 104px; padding-inline: 8px; gap: 5px; }
+.same-again > span { display: inline-flex; }
+.same-again small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; line-height: 1.05; text-wrap: balance; }
 .sit-go-ask .big { min-height: 64px; }
 .sit-go-ask .big > span { display: inline-flex; align-items: center; gap: 8px; }
 /* The place step: the first cafés higher up; hiding the visit is by "cancel". */

@@ -58,17 +58,15 @@ const strings_fr = {
 				subtitle: "Ajoute ton emplacement",
 			},
 			location: {
-				title: "T'as bougé ?",
-				subtitle: "Enregistre-toi au nouvel endroit",
+				title: "J'ai changé de café",
 			},
 			no_users: {
-				title: "Avec des amis ?",
-				subtitle: "Ajoute ceux qui sont avec toi",
+				title: "Des amis m'ont rejoint",
 			},
 			users: {
 				title: "Avec 1 ami",
 				title_plural: "Avec %{count} amis",
-				subtitle: "Quelqu'un d'autre est arrivé ?",
+				subtitle: "Qui d'autre ?",
 			},
 			drinks: {
 				title: "Un autre ?",

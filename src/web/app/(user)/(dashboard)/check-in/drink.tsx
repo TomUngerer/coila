@@ -12,7 +12,7 @@ import { coming } from "../../../../ui/coming";
 import SitGo from "../../../../ui/SitGo";
 import Step from "../../../../ui/Step";
 import Steps from "../../../../ui/Steps";
-import { rollAway } from "../../../../ui/circle";
+import { freshCup, rollAway } from "../../../../ui/circle";
 import { t } from "../../../../ui/i18n";
 import { SkeletonList } from "../../../../ui/State";
 import { hasPage } from "../../../../ui/placePage";
@@ -53,7 +53,7 @@ export default function AddDrink() {
   const yours = atCafe ? (toGo ? go : sit) : at === LOCATION_HOME_ID ? home : at === LOCATION_WORK_ID ? work : null;
   const submit = (d: { id: any; name?: string }, to_go = atCafe && toGo) => {
     if (!current?.id || isPending) return;
-    log(current, { id: d.id, name: d.name, to_go }, { onLogged: () => { choose(null); rollAway(() => router.replace("/")); } });
+    log(current, { id: d.id, name: d.name, to_go }, { onLogged: () => { choose(null); freshCup(); rollAway(() => router.replace("/")); } });
   };
   const say = atCafe ? <SitGo toGo={toGo} onChange={setToGo} /> : null;
   if (added?.id) {

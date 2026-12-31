@@ -44,7 +44,7 @@ function Drawn({ it = CUP, fill, size, steam }: { it?: typeof CUP | typeof TAKEA
   if (was !== lid) { setWas(lid); setHop(lid === "off"); }
   const top = "paper" in it ? <path className="cup-lid" data-open={full || undefined} data-hop={(full && hop) || undefined} d={it.shape[1]} fill="#1f1f1f" /> : null;
   return (
-    <span className="glass glass-in" data-lid={lid} style={{ ...box, translate: "nudge" in it ? `${it.nudge * size}px` : undefined }}>
+    <span className="glass glass-in" data-lid={lid} data-full={full || undefined} style={{ ...box, translate: "nudge" in it ? `${it.nudge * size}px` : undefined }}>
       {/* The shadow stays put while the cup rocks (clink.ts). */}
       <span className="glass-shadow" style={{ width: foot * 1.1, height: size * 0.047, left: (side - foot * 1.1) / 2 + (it.middle - middle) * px, top: size * 1.275 }} />
       {/* It comes up from behind the rim, never seen through the glass. It goes where the rim goes, and trails behind (clink.ts). */}
@@ -64,7 +64,7 @@ function Drawn({ it = CUP, fill, size, steam }: { it?: typeof CUP | typeof TAKEA
             <clipPath id={id}><path d={it.inside} /></clipPath>
             <g clipPath={`url(#${id})`}>
               {/* Wider and deeper than the cup, so it stays level while the cup tips. */}
-              <g className="glass-drink" data-level style={{ translate: `0 ${it.empty + 2 / px + (it.full - it.empty - 2 / px) * fill}px` }}>
+              <g className="glass-drink" data-level data-dry={`0 ${it.empty + 2 / px}px`} style={{ translate: `0 ${it.empty + 2 / px + (it.full - it.empty - 2 / px) * fill}px` }}>
                 <rect x={middle - far} width={far * 2} height={far} fill="#c89b72" />
                 <rect x={middle - far} width={far * 2} height={2.5 / px} fill="#e6c9a8" />
               </g>

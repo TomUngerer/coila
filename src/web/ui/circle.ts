@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { AWAY, slideAway, slideIn } from "./clink";
+import { AWAY, lidOn, slideAway, slideIn, STILL } from "./clink";
 import { reducedMotion } from "./motionPrefs";
 
 /**
@@ -12,6 +12,9 @@ type Side = "today" | "step";
 let left: { side: Side; at: number } | null = null;
 /** The way the last `rollAway` went, until the next page has arrived. */
 let way: "on" | "back" | null = null;
+/** A coffee was just logged: its cup is a new one. */
+let fresh = false;
+export const freshCup = () => { fresh = true; };
 
 const OUT = 360;
 const IN = 520;
@@ -49,8 +52,13 @@ export function useCircle<T extends HTMLElement>(side: Side) {
     const back = (way ?? (side === "today" ? "back" : "on")) === "back"; // the phone's own back gesture doesn't say
     left = null;
     way = null;
+    const isNew = fresh;
+    if (side === "today") fresh = false;
     if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
-      if (side === "today") slideIn(el, back ? -1 : 1);
+      if (side === "today") {
+        slideIn(el, back ? -1 : 1);
+        if (isNew) lidOn(el, STILL);
+      }
       else {
         // The pin's own entrance is for when it doesn't roll in.
         el.closest("ol")?.getAnimations({ subtree: true }).forEach((a) => { if (a instanceof CSSAnimation) a.finish(); });

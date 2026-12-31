@@ -10,7 +10,7 @@ import useStrings from "@/constants/strings";
 import { Link, router, Screen } from "../../../router";
 import PlaceLink from "../../../ui/PlaceLink";
 import { hasPage, notAPlace, placeName } from "../../../ui/placePage";
-import { rocking } from "../../../ui/clink";
+import { nextCup, rocking } from "../../../ui/clink";
 import BigButton from "../../../ui/BigButton";
 import { TodayCup } from "../../../ui/drink/Cup";
 import { rollAway, useCircle } from "../../../ui/circle";
@@ -164,7 +164,7 @@ export default function Today() {
               </div>
               {/* The rest on one line, so it's all in sight above the menu. */}
               <div className="today-row today-more">
-              <BigButton tone="grey" onClick={addPeople}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
+              <BigButton tone="grey" onClick={addPeople} sub={attendees.length ? say("users.subtitle") : undefined}>{withWho.split(/(\d+)/).map((part: string, i: number) => (i % 2 ? <b key={i}>{part}</b> : part))}</BigButton>
               <BigButton tone="grey" onClick={() => moveOn()}>{say("location.title")}</BigButton>
               </div>
               {here ? null : <Cancel visitId={visit.id} />}
@@ -181,6 +181,7 @@ export default function Today() {
         {out ? null : invite}
         {visit ? <FriendsOut except={attendees.map(String)} at={visit.location?.id} /> : null}
         <NoFriendsYet />
+        {here && lastDrink ? <GoodChoice key={here} drink={lastDrink} n={here} /> : null}
       </div>
     </>
   );
@@ -190,6 +191,15 @@ export default function Today() {
 function TodayGlass({ n, toGo, touch }: { n: number; toGo: boolean; touch: HTMLAttributes<HTMLSpanElement> }) {
   const circle = useCircle<HTMLSpanElement>("today");
   return <div className="glass-bar"><TodayCup ref={circle} toGo={toGo} n={n} size={82} touch={touch} /></div>;
+}
+
+/** Just logged: a word about it, and its page, once the cup has landed. Last on the page, so nothing moves to make room. */
+const JUST_LOGGED = 10 * 60_000;
+const PRAISE = ["%{name}, good choice!", "%{name}, always a good idea!", "%{name}, nice one!"];
+function GoodChoice({ drink, n }: { drink: any; n: number }) {
+  const [fresh] = useState(() => Date.now() - new Date(drink.timestamp).getTime() < JUST_LOGGED);
+  if (!fresh || !drink.name) return null;
+  return <p className="step-note no-friends good-choice">{t(PRAISE[(n - 1) % PRAISE.length], { name: drink.name })} <Link href={`/drinks/${drink.drink_id}`}>{t("Read more about it")}</Link></p>;
 }
 
 /** Drinks logged without signal, still waiting to be sent. */
@@ -208,13 +218,14 @@ function SameAgain({ visit, last }: { visit: any; last: any }) {
   const again = () => {
     if (!last || isPending) return;
     setTurns((n) => n + 1);
+    nextCup();
     log(visit, { id: last.drink_id, name: last.name, to_go: last.to_go }, { label: t("Another one logged") });
   };
   // What it logs, on the button: at a new café nothing else says so.
   const what = last?.name ?? "";
   return (
-    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}${last?.to_go ? `, ${t("to go")}` : ""}`} sub={what || t("again")}>
-      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />{last?.to_go ? <Icon name="takeaway" size={18} /> : null}
+    <BigButton small tone="tint" className="same-again" onClick={again} disabled={isPending} label={`${getString("home.latest_visit.same_again")}: ${what}`} sub={what || t("again")}>
+      <Icon name="repeat" size={20} className="same-again-icon" style={{ transform: `rotate(${turns * 180}deg)` }} />
     </BigButton>
   );
 }

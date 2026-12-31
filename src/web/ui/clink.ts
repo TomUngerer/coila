@@ -93,11 +93,41 @@ function settle(glasses: HTMLElement | HTMLElement[], leans: number[], duration:
     });
     // The coffee turns the other way by as much: level.
     const level = frames.map(({ rotate, offset, easing }) => ({ rotate: `${-parseFloat(String(rotate))}deg`, offset, ...(easing ? { easing } : {}) }));
-    return [rock(glass)?.animate(frames, { duration }), coffee(glass)?.animate(level as Keyframe[], { duration })];
+    // Its lid goes with it, while it's still on.
+    const lid = lidded.has(glass) ? glass.querySelector<HTMLElement>(`${HERE} .glass-floor`) : null;
+    return [rock(glass)?.animate(frames, { duration }), lid?.animate(frames, { duration }), coffee(glass)?.animate(level as Keyframe[], { duration })];
   }));
   knocks(beats);
   trail(all);
 }
+
+/** The cups to go whose lid is still on, though they're full. */
+const lidded = new WeakSet<HTMLElement>();
+/** A fresh cup to go arrives with its lid on; `wait` ms later, once it stands still, the lid hops off beside it and the steam comes out. */
+export function lidOn(glass: HTMLElement, wait: number) {
+  if (reducedMotion()) return;
+  lidded.add(glass);
+  // Two frames on, a first coffee has been poured: its cup is drawn full.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const it = glass.querySelector<HTMLElement>(`${HERE}[data-full]`), lid = it?.querySelector<SVGElement>(".cup-lid");
+    if (!it || !lid) return void lidded.delete(glass);
+    // The same hop as lid-off (app.css).
+    lid.animate([
+      { translate: "0 0", rotate: "0deg", easing: "ease-out" },
+      { translate: "0 -6px", rotate: "-2deg", offset: 0.1, easing: "cubic-bezier(0.3, 0, 0.4, 1)" },
+      { translate: "62px -30px", rotate: "38deg", offset: 0.48, easing: "cubic-bezier(0.5, 0, 0.8, 0.7)" },
+      { translate: "34.5px 115.7px", rotate: "180deg", offset: 0.88, easing: "ease-out" },
+      { translate: "34.5px 110px", rotate: "183deg", offset: 0.94, easing: "ease-in" },
+      { translate: "34.5px 115.7px", rotate: "180deg" },
+    ], { duration: 850, delay: wait, fill: "backwards" });
+    // In the middle by itself, then it makes room for its lid.
+    for (const el of it.querySelectorAll<HTMLElement>(":scope > :is(.glass-shadow, .glass-cast)")) el.animate([{ translate: "0" }, { translate: "-9px" }], { duration: 600, delay: wait + 150, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "backwards" });
+    it.querySelector(".steam-on")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: wait + 450, fill: "backwards" });
+    setTimeout(() => lidded.delete(glass), wait);
+  }));
+}
+/** From when a cup starts to slide in to when it stands still, in ms. */
+export const STILL = 1000;
 
 /** Slid along the bar, it goes this far, in px. */
 const SLIDE = 150;
@@ -126,8 +156,8 @@ export function sendOff(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
   }
 }
 
-/** The next one slides in as from a barman's hand: fast, slower and slower, then it stops and tips a little the way it was going. */
-export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false) {
+/** The next one slides in as from a barman's hand: fast, slower and slower, then it stops and tips a little the way it was going. `delay`: once the one before is out of the way, in ms. */
+export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near = false, delay = 0) {
   if (reducedMotion()) return;
   const duration = 440, all = [glasses].flat();
   for (const glass of all) {
@@ -139,33 +169,81 @@ export function slideIn(glasses: HTMLElement | HTMLElement[], to: 1 | -1, near =
       { opacity: 1, offset: near ? 0.5 : 0.3 },
       { translate: `${to * 5}px`, opacity: 1, offset: 0.86, easing: "ease-out" },
       { translate: "0", opacity: 1 },
-    ], { duration, id: "slide" });
+    ], { duration, delay, fill: "backwards", id: "slide" });
   }
   trail(all);
   // Its slide is felt, lighter and lighter; then it lands.
-  knocks([0, 45, 95, 155, 230].map((at, i) => ({ at, ms: 5 - Math.min(i, 3) })));
-  landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, duration * 0.8);
+  knocks([0, 45, 95, 155, 230].map((at, i) => ({ at: at + delay, ms: 5 - Math.min(i, 3) })));
+  landing = window.setTimeout(() => { if (all[0]?.isConnected) settle(all, [7, -4, 2, -0.8].map((d) => d * to), 600); }, delay + duration * 0.8);
+}
+
+/** How long a cup takes to be drunk up, then stands there empty, in ms. */
+const DRUNK = 650, EMPTY = 160;
+/** What's in a full cup goes down, its steam first. Answers how long that takes, 0 when there's nothing to drink, and how to fill it again at once. */
+function drinkUp(glass: HTMLElement): { ms: number; refill: () => void } {
+  const it = glass.querySelector<HTMLElement>(`${HERE}[data-full]`);
+  if (!it || reducedMotion()) return { ms: 0, refill: () => {} };
+  const inside = it.querySelector<SVGElement>("[data-dry]"), steam = it.querySelector<HTMLElement>(".steam-on"), full = inside?.style.translate ?? "";
+  if (steam) { steam.style.transition = "opacity 0.3s ease-out"; steam.style.opacity = "0"; }
+  if (inside) { inside.style.transition = `translate ${DRUNK}ms cubic-bezier(0.45, 0, 0.4, 1)`; inside.style.translate = inside.dataset.dry!; }
+  return {
+    // In a paper cup, only the steam says so.
+    ms: (inside ? DRUNK : 300) + EMPTY,
+    refill() {
+      if (inside) {
+        inside.style.transition = "none";
+        inside.style.translate = full;
+        inside.getBoundingClientRect(); // there already, not on its way
+        inside.style.removeProperty("transition");
+      }
+      if (steam) { steam.style.transition = "opacity 0.5s ease-in"; steam.style.removeProperty("opacity"); }
+    },
+  };
+}
+
+let changing = false;
+/** Another one, without leaving Today: drunk up, the cup goes off to the left and a full one comes from the right. */
+export function nextCup() {
+  const glass = [...document.querySelectorAll<HTMLElement>(".today-glass .glass--disc")].find((e) => e.offsetWidth);
+  if (!glass || changing) return;
+  const { ms, refill } = drinkUp(glass);
+  if (!ms) return; // empty: it fills up by itself
+  changing = true;
+  setTimeout(() => {
+    const moves = slideAway(glass, -1, FINISHED);
+    setTimeout(() => {
+      changing = false;
+      moves.forEach((m) => m.cancel());
+      refill();
+      if (!glass.isConnected) return;
+      slideIn(glass, -1, false, 90);
+      lidOn(glass, 90 + STILL);
+    }, FINISHED);
+  }, ms);
 }
 
 /** How long it takes to leave for a check-in's steps, in ms: it draws back and tips a little first, then goes, flat on the bar again. Its circle stays. */
 export const AWAY = 400;
-export function slideAway(glass: HTMLElement, to: 1 | -1): Animation[] {
+/** Once it's been drunk up, it takes its time: a longer run-up, leaning further back. */
+const FINISHED = 820;
+export function slideAway(glass: HTMLElement, to: 1 | -1, duration = AWAY): Animation[] {
   clearTimeout(landing);
   stop();
-  const it = glass.querySelector<HTMLElement>(HERE), going = "cubic-bezier(0.5, 0, 0.9, 0.6)", ready = 0.42;
+  const it = glass.querySelector<HTMLElement>(HERE), going = "cubic-bezier(0.5, 0, 0.9, 0.6)";
+  const long = duration > AWAY, ready = long ? 0.66 : 0.42, after = (part: number) => ready + (1 - ready) * part;
   const moves = [
     it?.animate([
       { translate: "0", opacity: 1, easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
-      { translate: `${-to * 14}px`, opacity: 1, offset: ready, easing: going },
-      { opacity: 1, offset: 0.65 },
+      { translate: `${-to * (long ? 22 : 14)}px`, opacity: 1, offset: ready, easing: going },
+      { opacity: 1, offset: after(0.4) },
       { translate: `${to * SLIDE}px`, opacity: 0 },
-    ], { duration: AWAY, fill: "forwards" }),
+    ], { duration, fill: "forwards" }),
     rock(glass)?.animate([
       { transformOrigin: corner(glass, -to), rotate: "0deg", easing: "cubic-bezier(0.3, 0, 0.3, 1)" },
-      { transformOrigin: corner(glass, -to), rotate: `${-to * 7}deg`, offset: ready, easing: "ease-in" },
-      { transformOrigin: corner(glass, -to), rotate: "0deg", offset: 0.7 },
+      { transformOrigin: corner(glass, -to), rotate: `${-to * (long ? 13 : 7)}deg`, offset: ready, easing: "ease-in" },
+      { transformOrigin: corner(glass, -to), rotate: "0deg", offset: after(0.5) },
       { transformOrigin: corner(glass, -to), rotate: "0deg" },
-    ], { duration: AWAY, fill: "forwards" }),
+    ], { duration, fill: "forwards" }),
   ];
   trail([glass]);
   return moves.filter((m) => !!m);
