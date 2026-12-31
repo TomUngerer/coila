@@ -3184,6 +3184,7 @@ html[lang="en"] .say::before { content: attr(data-en); }
 html[data-mrs] .say::before { content: attr(data-mrs); }
 .sk-day::before { content: var(--day, ""); }
 .sk-word { display: inline-block; vertical-align: top; } /* solid: the bar runs under it */
+html:not([data-edit]) .sk-edit, html[data-edit] .sk-add { display: none; }
 .sk-tab { display: none; }
 .sk-hint { flex: 1; min-width: 0; overflow: hidden; padding: 2px 0 0 2px; white-space: nowrap; color: #5a5a5a; font: 400 18px/1.15 var(--font); }
 @media (prefers-color-scheme: dark) { .sk-hint { color: #a6a8ab; } }
@@ -3846,6 +3847,7 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .visit-form .slot--round::after { content: ""; position: absolute; inset: -5px; }
 /* A visit's drink: the same form, with the check-in's sizes. */
 .vf-size { display: flex; flex-direction: column; gap: 20px; padding: 20px; }
+.visit-form > .sit-go { margin-top: 20px; }
 .vf-units { margin: -8px 0 0; text-align: center; color: var(--muted); }
 .vf-size .pours { min-height: 96px; } /* holds the place while the kind of drink loads */
 /* The Calendar's day: swiped anywhere down to the menu, even when it's short. */

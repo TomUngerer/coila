@@ -46,6 +46,7 @@ const ABOUT = "Vois quels amis sont de sortie, rejoins-les et garde un œil sur 
         document.documentElement.style.setProperty("--day", '"' + new Date(Date.now() - 144e5).getDate() + '"');
         var tab = /[?&]tab=(drinks|people)/.exec(location.search);
         if (tab) document.documentElement.dataset.tab = tab[1];
+        if (/[?&]edit=/.test(location.search)) document.documentElement.dataset.edit = "";
         // Explore's placeholder is a map, unless what opens is a list.
         var view = /[?&]view=(map|list)/.exec(location.search);
         if (tab || (view ? view[1] : localStorage.getItem("@places_view_2")) === "list") document.documentElement.dataset.list = "";

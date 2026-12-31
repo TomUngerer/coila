@@ -12,7 +12,7 @@ import { Wordmark } from "./Logo";
 import { menuOn } from "./menuOn";
 import type { ReactNode } from "react";
 
-type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "tallies" | "detail" | "drink" | "form" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
+type Kind = "today" | "explore" | "calendar" | "me" | "profile" | "settings" | "preferences" | "account" | "legal" | "tallies" | "detail" | "drink" | "form" | "visit-drink" | "step" | "invite" | "invite-out" | "friends" | "their-friends" | "list";
 
 /** Which shape an address loads as. Add a line here when a new screen isn't a plain list. */
 function kindOf(pathname: string): Kind {
@@ -21,6 +21,7 @@ function kindOf(pathname: string): Kind {
   if (!s.length) return "today";
   if (s[0] === "check-in" || s[0] === "welcome") return "step";
   if (s[0] === "invite" || s[0] === "invite-out") return s[0];
+  if (pathname === "/visits/drink") return "visit-drink";
   if (last === "new" || last === "edit" || last.startsWith("edit-") || last.startsWith("new-") || last === "password" || pathname === "/settings/profile") return "form";
   if (s[0] === "explore") return "explore";
   if (s[0] === "calendar") return "calendar";
@@ -48,6 +49,8 @@ function Say({ en, fr, mrs }: { en: string; fr?: string; mrs?: string }) {
   const words = inEach(en);
   return <span className="say" data-en={words.en} data-fr={fr ?? words.fr} data-mrs={mrs ?? fr ?? words.mrs} />;
 }
+/** The words for something new, or for something being changed. */
+const AddOrEdit = ({ add, edit }: { add: ReactNode; edit: ReactNode }) => <><span className="sk-add">{add}</span><span className="sk-edit">{edit}</span></>;
 /** A grey word, as tall as the line it stands in for. */
 const Word = ({ w }: { w: number }) => <span className="sk sk-word" style={{ width: w }}>{"\u00a0"}</span>;
 const Back = ({ dark }: { dark?: boolean }) => <span className={`icon-btn${dark ? " icon-btn--dark" : ""}`}><Icon name="arrow-left" size={dark ? 18 : undefined} /></span>;
@@ -288,6 +291,23 @@ const BODY: Record<Kind, () => ReactNode> = {
       </div>
     </>
   ),
+  // One drink of a visit. Being added or changed is only known from the address (AppPage.astro): both are written, app.css shows one.
+  "visit-drink": () => (
+    <div className="page visit-form">
+      <div className="vf-row vf-place-row"><span className="vf-place"><span><Word w={110} /></span><Icon name="caret-down" /></span></div>
+      <div className="vf-row vf-when">
+        <span className="vf-pick" aria-disabled="true"><span><Word w={96} /></span><Icon name="chevron-down" size={14} /></span>
+        <span className="vf-pick"><span><Word w={46} /></span><Icon name="chevron-down" size={14} /></span>
+      </div>
+      <div className="slab sit-go"><div className="segmented">
+        <button type="button" tabIndex={-1}><Icon name="coffee-cup" size={17} /> <Say en="Sitting in" /></button><button type="button" tabIndex={-1}><Icon name="takeaway" size={19} /> <Say en="To go" /></button>
+      </div></div>
+      <div className="flow-foot step-foot vf-foot">
+        <span className="big"><span><AddOrEdit add={<Say en="Add a coffee" fr="Ajouter un café" />} edit={<Say en="Update coffee" fr="Mettre à jour" />} /></span></span>
+        <button type="button" className="step-cancel" tabIndex={-1}><Say en="cancel" fr="annuler" /></button>
+      </div>
+    </div>
+  ),
   form: () => (
     <div className="page stack">
       {times(4, (i) => <div key={i} className="sk-lines"><Bar w={22} /><Box h={52} /></div>)}
@@ -310,6 +330,7 @@ function Top({ path }: { path: string }) {
     <header className="topbar" data-align="center" data-shadow="false" style={{ background: "var(--bg)" }}>
       <div className="topbar-side">{at === "/" ? <span className="icon-btn"><Icon name="gear" /></span> : at === "/welcome" ? null : <Back />}</div>
       {at === "/" || LOGO.includes(at) ? <div className="topbar-title"><Wordmark height={26} /></div>
+        : kindOf(at) === "visit-drink" ? <div className="topbar-title"><AddOrEdit add={<Say en="Add a coffee" fr="Ajouter un café" />} edit={<Say en="Edit coffee" />} /></div>
         : TITLES[at] ? <div className="topbar-title"><Say en={TITLES[at]} /></div>
         : <div className="topbar-title sk-mid"><Bar w={45} strong /></div>}
       <div className="topbar-side topbar-side--right">{at === "/" ? <span className="icon-btn bell"><Icon name="bell" /></span> : null}</div>

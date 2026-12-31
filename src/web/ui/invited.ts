@@ -1,12 +1,13 @@
 /**
  * An invite link opened signed out: kept while they sign up or in (their email link comes back to this browser), then
- * the app opens it. Only a username and the link's code; gone once used, or after a week.
+ * the app opens it. Only a username and the link's code, if it has one (inviteLink.ts); gone once used, or after a week.
  */
 const KEY = "coila-invited";
 const WEEK = 7 * 86_400_000;
 
 export function keepInvite() {
-  if (!/^\/@[^/]+\/?$/.test(location.pathname) || !new URLSearchParams(location.search).get("ponsh")) return;
+  const said = new URLSearchParams(location.search);
+  if (!/^\/@[^/]+\/?$/.test(location.pathname) || !(said.get("ponsh") || said.get("ask"))) return;
   try { localStorage.setItem(KEY, JSON.stringify({ to: location.pathname + location.search, at: Date.now() })); } catch { /* blocked storage */ }
 }
 

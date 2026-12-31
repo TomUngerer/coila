@@ -3,7 +3,7 @@ import { api, m } from "@/lib/convex";
 import BigButton from "../../../ui/BigButton";
 import Icon from "../../../ui/Icon";
 import QRCode from "../../../ui/QRCode";
-import { qrPng } from "../../../ui/qrSvg";
+import { invitePicture } from "../../../ui/invitePicture";
 import { ErrorNotice, Loading } from "../../../ui/State";
 import { toast } from "../../../ui/toast";
 import { friendlyError } from "../../../ui/errors";
@@ -12,7 +12,7 @@ import { freshCode, useInviteLink } from "../../../ui/inviteLink";
 
 /** A QR code and link to your profile. Its code is your yes in advance: whoever opens it and accepts is a buddy. */
 export default function Invite() {
-  const { me, url, error, refetch, share, copy } = useInviteLink();
+  const { me, url, askUrl, error, refetch, share, copy } = useInviteLink();
   const [renewing, setRenewing] = useState(false);
   const renew = async () => {
     setRenewing(true);
@@ -24,13 +24,14 @@ export default function Invite() {
     setRenewing(false);
   };
   if (error && !url) return <div className="page"><ErrorNotice error={error} retry={() => refetch()} /></div>;
-  if (!me || !url) return <Loading />;
+  if (!me || !url || !askUrl) return <Loading />;
   const download = async () => {
     try {
       const a = document.createElement("a");
-      a.href = await qrPng(url);
-      a.download = `coila-${me.username}.png`;
+      a.href = await invitePicture(askUrl, me.username!);
+      a.download = `coila-invite-${me.username}.png`;
       a.click();
+      toast(t("Whoever scans this picture sends you a request to accept."));
     } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };
   return (
