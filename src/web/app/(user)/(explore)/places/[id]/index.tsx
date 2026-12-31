@@ -112,30 +112,17 @@ export default function LocationPage() {
             {location.type?.name ? <p className="place-kind"><span>{location.type.name}</span></p> : null}
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
-            {/* Always a line, filled or not, so the buttons below never move. */}
-            <p className="me-facts place-hours"><OpenNow locationId={num} /></p>
+            {/* A line kept for it while it loads, so what's below never moves. */}
+            {waiting || opening.data?.length ? <p className="me-facts place-hours"><OpenNow locationId={num} /></p> : null}
             <EditWaiting kind="place" num={num} />
           </header>
-          {/* Already here: coffees are logged on Today, so it's for asking mates over. */}
-          {coming(visit) ? <SkButtons /> : (
-            <div className="place-top">
-              {hereNow
-                ? <BigButton className="place-go" sub={t("Ask your friends to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
-                : <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>}
-              {map}
-            </div>
-          )}
           {waiting ? <SkBelow /> : <>
-          {location.website || (location as any).phone || location.instagram || location.wifi ? (
-            <div className="place-links">
-              {location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></PressLink> : null}
-              {location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></PressLink> : null}
-              {(location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></PressLink> : null}
-              {location.wifi ? <PressButton className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /></PressButton> : null}
-            </div>
-          ) : null}
-
-          <Amenities ids={location.attributes ?? []}>
+          <Amenities ids={location.attributes ?? []} links={[
+            location.website ? <PressLink className="link-tile" href={location.website} target="_blank" rel="noreferrer" aria-label={t("Website")}><Icon name="globe" size={20} /></PressLink> : null,
+            location.instagram ? <PressLink className="link-tile" href={`https://instagram.com/${location.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" brand size={22} /></PressLink> : null,
+            (location as any).phone ? <PressLink className="link-tile" href={`tel:${(location as any).phone}`} aria-label={t("Call %{n}", { n: (location as any).phone })}><Icon name="phone" size={19} /></PressLink> : null,
+            location.wifi ? <PressButton className="link-tile" onClick={copyWifi} aria-label={`${getString("location.wifi")} ${location.wifi}. ${t("Copy")}`}><Icon name="wifi" size={19} /></PressButton> : null,
+          ]}>
             {/* Been here: only once you have. A tick from checking in stays; one made by hand can be taken off. */}
             {!hereNow && (hasVisited || isBeen) ? (
               <button type="button" className="chip chip--been" aria-label={t(hasVisited ? "You've checked in here" : "Untick: not been here")}
@@ -167,6 +154,18 @@ export default function LocationPage() {
             </aside>
           </div>
           </>}
+          {/* In reach above the menu, as on a coffee's page. */}
+          <div className="flow-foot step-foot invite-foot">
+            {/* Already here: coffees are logged on Today, so it's for asking mates over. */}
+            {coming(visit) ? <SkButtons /> : (
+              <div className="place-top">
+                {hereNow
+                  ? <BigButton className="place-go" sub={t("Ask your friends to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
+                  : <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>}
+                {map}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </>

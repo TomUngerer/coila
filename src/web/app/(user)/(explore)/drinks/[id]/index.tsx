@@ -91,9 +91,6 @@ export default function DrinkPage() {
             </p>
             <EditWaiting kind="drink" num={num} />
           </header>
-          <BigButton className="place-go" loading={logging} disabled={looking} sub={t(current?.id || looking ? "log it" : "check in and log it")} onClick={() => have(drink.name)}>
-            {t("Having one now?")}
-          </BigButton>
           <Sheet open={asking} onClose={() => setAsking(false)} title={t("Sitting in or to go?")}>
             <div className="today-row sit-go-ask">
               <BigButton tone="tint" onClick={() => have(drink.name, false)}><Icon name="coffee-cup" size={20} /> {t("Sitting in")}</BigButton>
@@ -124,6 +121,12 @@ export default function DrinkPage() {
           </div>
           <Regular drink={num} />
           </>}
+          {/* Reading comes first; this stays in reach above the menu. */}
+          <div className="flow-foot step-foot invite-foot">
+            <BigButton loading={logging} disabled={looking} sub={t(current?.id || looking ? "log it" : "check in and log it")} onClick={() => have(drink.name)}>
+              {t("Having one now?")}
+            </BigButton>
+          </div>
         </div>
       )}
     </>

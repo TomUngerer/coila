@@ -286,8 +286,8 @@ const BODY: Record<Kind, () => ReactNode> = {
       <div className="dt-hero"><div className="dt-media" /></div>
       <div className="page page--wide place picker slab">
         <header className="place-head"><h1 className="me-name"><Word w={190} /></h1><p className="place-kind"><span><Word w={50} /></span></p><p className="me-user"><Word w={220} /></p><p className="me-facts place-hours" /></header>
-        <SkButtons />
         <SkBelow />
+        <div className="flow-foot step-foot invite-foot"><SkButtons /></div>
       </div>
     </>
   ),
@@ -298,6 +298,7 @@ const BODY: Record<Kind, () => ReactNode> = {
       <div className="page page--wide place picker slab">
         <header className="place-head"><h1 className="me-name"><Word w={150} /></h1><p className="me-facts"><Word w={90} /></p></header>
         <SkBelow rows />
+        <div className="flow-foot step-foot invite-foot"><span className="big" data-down /></div>
       </div>
     </>
   ),

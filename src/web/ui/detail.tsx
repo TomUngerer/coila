@@ -1,5 +1,5 @@
 /** Pieces shared by the drink, place and profile pages. */
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ago } from "./ago";
 import { fr } from "date-fns/locale";
 import { useAttributeByIds, type Attribute } from "@/api/attributes/attributes";
@@ -129,13 +129,16 @@ export function Stats({ items, tight }: { items: { label: ReactNode; value: Reac
 }
 
 /** What it offers; tapping one says what it means, in a sheet over the page. `children`: a chip of your own, first. */
-export function Amenities({ ids, children }: { ids: number[]; children?: ReactNode }) {
+export function Amenities({ ids, links = [], children }: { ids: number[]; links?: ReactNode[]; children?: ReactNode }) {
   const { data } = useAttributeByIds(ids ?? []);
   const [open, setOpen] = useState<Attribute | null>(null);
-  if (!data?.length && !children) return null;
+  const first = links.filter(Boolean); // a place's website, phone…: two or more get their own line, one alone goes beside the tags
+  if (!data?.length && !children && !first.length) return null;
   return (
     <>
-    <ul className="row-wrap amenities" aria-label={t("Amenities")}>
+    {first.length > 1 ? <div className="amenities amenities-links">{first.map((x, i) => <Fragment key={i}>{x}</Fragment>)}</div> : null}
+    {data?.length || children || first.length === 1 ? <ul className="row-wrap amenities" aria-label={t("Amenities")}>
+      {first.length === 1 ? <li>{first[0]}</li> : null}
       {children ? <li>{children}</li> : null}
       {(data ?? []).map((a) => (
         <li key={a.id}>
@@ -144,7 +147,7 @@ export function Amenities({ ids, children }: { ids: number[]; children?: ReactNo
           </button>
         </li>
       ))}
-    </ul>
+    </ul> : null}
     <Sheet open={!!open} onClose={() => setOpen(null)}>
       {open ? (
         <div className="amenity">

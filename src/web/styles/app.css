@@ -3684,7 +3684,15 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 .place-top { display: flex; justify-content: center; align-items: stretch; gap: 12px; margin-bottom: 6px; }
 .place-top .place-go { flex: 0 1 270px; min-width: 0; margin-bottom: 0; }
 .place-top .link-tile { flex: none; width: 60px; height: auto; margin-bottom: 0; }
-.place-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 12px; }
+.amenities-links { display: flex; justify-content: center; gap: 8px; padding-bottom: 4px; }
+/* On a phone the tags are one line to swipe, from edge to edge; centred when they all fit. */
+@media (max-width: 699px) {
+	.place > ul.amenities { flex-wrap: nowrap; justify-content: safe center; margin-inline: calc(-1 * var(--s5)); padding-inline: var(--s5); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+	.place > ul.amenities::-webkit-scrollbar { display: none; }
+	.place > ul.amenities > li { flex: none; }
+	.place > ul.amenities .chip { white-space: nowrap; }
+}
+.amenities .link-tile { width: 44px; height: 44px; margin: 0; } /* as tall as the tags beside it */
 .link-tile { --face: var(--surface); --edge-c: #d9cdbd; display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 4px; padding: 0; border: 0; border-radius: 5px; background: var(--face); box-shadow: 0 4px 0 var(--edge-c); color: var(--ink); text-decoration: none; cursor: pointer; transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
 .link-tile:is(:active, [data-down]) { transform: translateY(4px); box-shadow: 0 0 0 var(--edge-c); }
 .place-top .link-tile { box-shadow: 0 6px 0 var(--edge-c); } /* as deep as the big button beside it */
@@ -4567,3 +4575,5 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 .joined .step-title { margin-top: 24px; }
 @keyframes joined-in { from { opacity: 0; transform: translateX(48px); } }
 @media (prefers-reduced-motion: reduce) { .joined-faces .avatar + .avatar { animation: none; } }
+.place > .invite-foot { z-index: 3; margin-bottom: calc(-1 * var(--s5)); } /* over the space under the page, so it stays put at the very end */
+.invite-foot .place-top { align-self: stretch; }
