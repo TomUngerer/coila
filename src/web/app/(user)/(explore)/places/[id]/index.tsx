@@ -21,7 +21,8 @@ import BigButton from "../../../../../ui/BigButton";
 import Icon from "../../../../../ui/Icon";
 import { PlaceBean } from "../../../../../ui/CapPile";
 import { Amenities, Card, DetailTop, HeroAction, Stats } from "../../../../../ui/detail";
-import { openNow } from "../../../../../ui/openNow";
+import OpenStatus from "../../../../../ui/OpenStatus";
+import { time } from "../../../../../ui/time";
 import { mapsUrl } from "../../../../../ui/mapsUrl";
 import PressButton from "../../../../../ui/PressButton";
 import PressLink from "../../../../../ui/PressLink";
@@ -34,7 +35,6 @@ import { toast } from "../../../../../ui/toast";
 import { t } from "../../../../../ui/i18n";
 import { hasPage } from "../../../../../ui/placePage";
 
-const time = (hhmm: string) => format(new Date(`1991-06-09T${hhmm}`), "HH:mm");
 
 /** A place: where it is, when it's open, what people drink there. */
 export default function LocationPage() {
@@ -113,7 +113,7 @@ export default function LocationPage() {
             {hereNow ? <p className="here-now" id="here-now"><Icon name="location-dot" size={14} /> {t("You're here")}</p> : null}
             {location.address ? <p className="me-user">{[location.address, [location.postcode, location.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p> : null}
             {/* A line kept for it while it loads, so what's below never moves. */}
-            {waiting || opening.data?.length ? <p className="me-facts place-hours"><OpenNow locationId={num} /></p> : null}
+            {waiting || opening.data?.length ? <p className="me-facts place-hours"><OpenStatus locationId={num} /></p> : null}
             <EditWaiting kind="place" num={num} />
           </header>
           {waiting ? <SkBelow /> : <>
@@ -160,7 +160,7 @@ export default function LocationPage() {
             {coming(visit) ? <SkButtons /> : (
               <div className="place-top">
                 {hereNow
-                  ? <BigButton className="place-go" sub={t("Ask your friends to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite someone over")}</BigButton>
+                  ? <BigButton className="place-go" sub={t("Ask your friends to join you")} onClick={() => router.push(`/invite-out?place=${num}`)}>{t("Invite friends here")}</BigButton>
                   : <BigButton className="place-go" sub={t("Start your visit here")} onClick={checkIn}>{getString("location.check_in")}</BigButton>}
                 {map}
               </div>
@@ -170,14 +170,6 @@ export default function LocationPage() {
       )}
     </>
   );
-}
-
-/** "Open until 23:00", "Closed · opens at 18:00", or nothing when we don't know the hours. */
-function OpenNow({ locationId }: { locationId: number }) {
-  const { data } = useLocationOpeningHours(locationId as any);
-  if (!data?.length) return null;
-  const { open, at } = openNow(data as any);
-  return <span className="open-now" data-open={open || undefined}>{open ? t("Open until %{time}", { time: time(at!) }) : at ? t("Closed, opens at %{time}", { time: time(at) }) : t("Closed now")}</span>;
 }
 
 function Hours({ locationId }: { locationId: number }) {

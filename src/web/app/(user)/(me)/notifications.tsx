@@ -5,7 +5,7 @@ import { useDeleteNotification, useMarkNotificationsRead, useNotifications, useR
 import useStrings from "@/constants/strings";
 import { Link, router } from "../../../router";
 import { useCheers, useFriendRelationship } from "@/api/friends";
-import { useJoin, useOutings } from "@/api/outings";
+import { useLeaveOuting, useOutings } from "@/api/outings";
 import { opensAt } from "../../../../../convex/lib/opens";
 import { EDITOR_CHANGES, GOLD_INVITES } from "../../../../../convex/lib/caps";
 import Button from "../../../ui/Button";
@@ -16,10 +16,11 @@ import { Cheers, Dancers } from "../../../ui/StepArt";
 import { AlertsOffer } from "../../../ui/PhoneAlerts";
 import PressButton from "../../../ui/PressButton";
 import { Empty, Section, SkeletonList } from "../../../ui/State";
+import { useSayYes } from "../../../ui/SayYes";
 import SwipeRow from "../../../ui/SwipeRow";
 import { toast } from "../../../ui/toast";
 import { friendlyError } from "../../../ui/errors";
-import { t } from "../../../ui/i18n";
+import { at, t } from "../../../ui/i18n";
 import { hasPage, notAPlace } from "../../../ui/placePage";
 
 /** What happened: what you haven't opened yet, then the rest. Swipe one to the left to delete it, to the right to move it to the other list. */
@@ -47,7 +48,7 @@ export default function Notifications() {
             : { label: t("Mark read"), name: t("Mark as read"), icon: "envelope-open", run: () => read.mutate(n.id) }}
             remove={{ label: t("Delete"), name: t("Delete this notification"), icon: "trash", run: () => remove(n.id) }}>
             <Row n={n} onOpen={() => { if (!n.read) read.mutate(n.id); }}>
-              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap || n.kind === "gold" ? <Cap colour={n.cap ?? "gold"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || asks(n) ? <Dancers n={2} /> : n.kind === "join" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
+              <span className="visit-row-time" aria-hidden="true">{n.kind === "editor" || n.kind === "editor_ask" ? <CoilaCap size={38} /> : n.cap || n.kind === "gold" ? <Cap colour={n.cap ?? "gold"} size={38} /> : n.kind === "nearby" ? <Icon name="location-dot" size={18} /> : n.kind === "with" || asks(n) ? <Dancers n={2} /> : n.kind === "off" || n.kind === "dropped" ? <Icon name="xmark" size={18} /> : n.kind === "join" || n.kind === "there" ? <Icon name="person-walking" size={18} /> : n.kind === "review" || n.kind === "live_edit" || n.kind === "live_add" ? <Icon name="pen" size={18} /> : n.kind === "edit_ok" ? <Icon name="check" size={18} /> : n.kind === "edit_no" ? <Icon name="xmark" size={18} /> : <Cheers />}</span>
               <span className="visit-row-body">
                 <span className="note-text"><Body n={n} /></span>
                 <span className="muted">{formatDistance(new Date(n.created_at), new Date(), { addSuffix: true, locale: language === "fr" ? fr : undefined })}</span>
@@ -93,16 +94,24 @@ function AcceptThem({ from, onDone }: { from: string; onDone: () => void }) {
   return <Button size="small" variant="light" className="note-act note-join" loading={busy} onClick={run}>{t("Accept")}</Button>;
 }
 
-/** Under an invitation, until you've said yes or it's over. Today then shows the way there. */
+/** Under an invitation, until you've answered; after a no, a way back while it's on. Today then shows the way there. */
 function JoinThem({ host, onDone }: { host: string | null; onDone: () => void }) {
   const { data } = useOutings();
-  const join = useJoin();
-  const plan = data?.plans.find((p) => p.host === host && !p.going);
-  if (!plan) return null;
-  const run = async () => {
-    try { await join.mutateAsync(plan.host_id); onDone(); router.push("/"); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
+  const { say, busy, sheet } = useSayYes(() => { onDone(); router.push("/"); });
+  const leave = useLeaveOuting();
+  const plan = data?.plans.find((p) => p.host === host && !p.going), refused = data?.declined?.find((d) => d.host === host);
+  const id = plan?.host_id ?? refused?.host_id;
+  if (!id) return null;
+  const no = async () => {
+    try { await leave.mutateAsync({ hostId: id }); onDone(); } catch (e) { toast(friendlyError(e, t("Couldn't save. Try again.")), "error"); }
   };
-  return <Button size="small" variant="light" className="note-act note-join" loading={join.isPending} onClick={run}>{t("I'm coming")}</Button>;
+  return (
+    <span className="note-act note-acts">
+      <Button size="small" variant="light" className="note-join" loading={busy} disabled={leave.isPending} onClick={() => say(id)}>{t(plan ? "I'm coming" : "I'm coming after all")}</Button>
+      {plan ? <Button size="small" variant="light" className="note-no" loading={leave.isPending} disabled={busy} onClick={no}>{t("not today")}</Button> : null}
+      {sheet}
+    </span>
+  );
 }
 
 /** Wants you somewhere: there, or now at another café. */
@@ -125,6 +134,7 @@ function Body({ n }: { n: Notification }) {
   if (n.kind === "edit_no") return <>{t("Your change wasn't kept:")} <b>{n.place}</b>{n.reason ? <>. {n.reason}</> : null}</>;
   if (!n.actor || !n.kind) return <>{n.body}</>;
   const who = <b>@{n.actor}</b>;
+  const here = at(n.place ?? "");
   if (n.kind === "editor_ask") return <>{who} {t("has %{n} approved changes. Do they get the Coilà bean?", { n: EDITOR_CHANGES })}</>;
   if (n.kind === "follow") return <>{who} {t("wants to add you as a friend.")}</>;
   if (n.kind === "invited") return <>{who} {t("joined Coilà thanks to you, and you're friends!")}</>;
@@ -132,11 +142,14 @@ function Body({ n }: { n: Notification }) {
   if (n.kind === "cheers") return <>{who} {t("says")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "cheers_back") return <>{who} {t("answers")} <span className="note-cheers">{t("Cheers!")}</span></>;
   if (n.kind === "join") return <>{who} {t("is on the way to")} <b>{n.place}</b></>;
-  if (n.kind === "invite") return <>{who} {t("asked you to join them at")} <b>{n.place}</b></>;
-  if (n.kind === "moved") return <>{who} {t("has moved on: meet at")} <b>{n.place}</b></>;
+  if (n.kind === "invite") return <>{who} {t("asked you to join them")} <b>{here}</b></>;
+  if (n.kind === "moved") return <>{who} {t("has moved on: meet")} <b>{here}</b></>;
+  if (n.kind === "off") return <>{who} {t("called it off")} <b>{here}</b></>;
+  if (n.kind === "dropped") return <>{who} {t("isn't coming after all")} <b>{here}</b></>;
+  if (n.kind === "there") return <>{who} {t("is")} <b>{here}</b></>;
   if (n.kind === "live_edit" || n.kind === "live_add") return <>{who} {t(n.kind === "live_add" ? "added" : "changed")} <b>{n.place}</b>. {t("It's already live.")}</>;
   if (n.kind === "review") return <>{who} {t("suggested a change to")} <b>{n.place}</b></>;
-  if (n.kind === "nearby") return <>{who} {t("is having a %{drink} at", { drink: n.drink ?? t("drink") })} <b>{n.place}</b>, {t("%{m} m from you.", { m: n.metres ?? "" })}</>;
+  if (n.kind === "nearby") return <>{who} {t("is having a %{drink}", { drink: n.drink ?? t("drink") })} <b>{here}</b>, {t("%{m} m from you.", { m: n.metres ?? "" })}</>;
   const special = n.place_id ? notAPlace(n.place_id) : null;
-  return <>{who} {special ? t("checked in with you %{where}.", { where: special }) : t("checked in with you at %{place}.", { place: n.place ?? "" })}</>;
+  return <>{who} {special ? t("checked in with you %{where}.", { where: special }) : t("checked in with you %{at}.", { at: here })}</>;
 }

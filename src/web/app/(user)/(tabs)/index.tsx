@@ -119,7 +119,7 @@ export default function Today() {
   const invite = known.buddies.length || known.error || asked.length ? (
     <Link href="/invite-out" className="invite-out">
       <Icon name="paper-plane" size={15} />
-      <span>{t("Invite a friend out")}<AskedOut asked={asked} out={!!visit && !away} /></span>
+      <span>{t("Ask a friend to join you")}<AskedOut asked={asked} /></span>
     </Link>
   ) : null;
   const say = (key: string) => getString(`home.action_buttons.${key}`);

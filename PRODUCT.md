@@ -43,7 +43,7 @@ Coilà is Boilà's sister brand: the same app, for coffee, and simpler. Nothing 
 - **Sections:** Today, Explore, Calendar, Me, Settings.
 - **Visits:** place, coffees, who you were with. A visit can be private, and ninja mode hides all of someone's visits from everyone else.
 - **Totals:** a number of coffees, and nothing else. No size, no strength, no caffeine.
-- **Going out together:** Today shows which friends are out and where; say you're on the way, invite friends to a café, or send one a cheers.
+- **Going out together:** Today shows which friends are out and where; say you're on the way, invite friends to a café, or send one a cheers. An invitation means "come now": the host hears who's coming, who's there and who drops out after a yes, never of a plain no; a no lasts until the next morning. Moving or calling it off is told only when the host says so.
 - **Friends** ("Amis" in French): both people say yes, by a request or a personal invite link. Only friends, and people added to a visit, see it. New sign-ups get a friend request from @tom.
 - **Nearby alerts:** sent when a friend logs a coffee within 1.5 km, once per visit, never for private visits. They are on by default and can be turned off in Preferences.
 - **Location:** the last position is rounded to about 100 m, ignored after 2 hours, and cleared when alerts are turned off.

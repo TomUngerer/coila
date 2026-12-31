@@ -144,7 +144,7 @@ export const useDeleteUserVisit = () => {
 	})
 }
 
-export type FriendOut = { user_id: string; username: string; location: { id: number; name: string; label?: string }; since: string }
+export type FriendOut = { user_id: string; username: string; name?: string; location: { id: number; name: string; label?: string }; since: string }
 
 /** Friends who checked in or drank somewhere within the hour, not privately; refreshed every two minutes. */
 export const useFriendsOut = (userId: string | null) => {

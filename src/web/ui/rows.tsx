@@ -111,16 +111,17 @@ export function DrinkRow({ drink, note, value, ...act }: Act & { drink: any; not
   );
 }
 
-/** With the Coilà bean on their photo, for whoever has it. */
-export function UserRow({ user, follow = true, photo = 48, ...act }: Act & { user: any; follow?: boolean; photo?: number }) {
+/** `named`: their name first, then their username: for people you already know. With the Coilà bean on their photo, for whoever has it. */
+export function UserRow({ user, follow = true, photo = 48, named, ...act }: Act & { user: any; follow?: boolean; photo?: number; named?: boolean }) {
   if (!user) return null;
+  const name = [user.f_name, user.l_name].filter(Boolean).join(" ");
   return (
     <Row
       {...act}
       end={act.end ?? (follow ? <FollowButton userId={user.user_id} size="small" /> : undefined)}
       media={<Avatar userId={user.user_id} size={photo} />}
-      title={user.username}
-      sub={[user.f_name, user.l_name].filter(Boolean).join(" ")}
+      title={named && name ? name : user.username}
+      sub={named && name ? `@${user.username}` : name}
     />
   );
 }

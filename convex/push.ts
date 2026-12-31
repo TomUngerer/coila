@@ -1,5 +1,6 @@
 /** The phones that get notifications, and what each one says there. The sending itself: pushSend.ts. */
 import { EDITOR_CHANGES, GOLD_INVITES } from "./lib/caps";
+import { atPlace } from "./lib/at";
 import { opensAt } from "./lib/opens";
 import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
@@ -44,7 +45,7 @@ export const unregister = mutation({
 function words(n: Doc<"notifications">, fr: boolean) {
   const who = `@${n.actor}`, at = n.place ?? "";
   // The ones that aren't places: "at home", not "at Home".
-  const where = at === "Home" ? (fr ? "à la maison" : "at home") : at === "Work" ? (fr ? "au boulot" : "at work") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : `${fr ? "à" : "at"} ${at}`;
+  const where = at === "Home" ? (fr ? "à la maison" : "at home") : at === "Work" ? (fr ? "au boulot" : "at work") : at === "Away" ? (fr ? "ailleurs" : "somewhere else") : atPlace(at, fr);
   switch (n.actor || n.kind === "edit_ok" || n.kind === "edit_no" || n.kind === "cap" || n.kind === "gold" || n.kind === "editor" ? n.kind : undefined) {
     case "follow": return fr ? `${who} veut t'ajouter comme ami.` : `${who} wants to add you as a friend.`;
     case "buddies": return fr ? `${who} et toi, vous êtes maintenant amis !` : `You and ${who} are now friends!`;
@@ -52,9 +53,12 @@ function words(n: Doc<"notifications">, fr: boolean) {
     case "cheers_back": return fr ? `${who} te répond Santé !` : `${who} answers Cheers!`;
     case "with": return fr ? `${who} a indiqué être avec toi ${where}.` : `${who} checked in with you ${where}.`;
     case "join": return fr ? `${who} est en route vers ${at}` : `${who} is on the way to ${at}`;
-    case "invite": return fr ? `${who} t'invite à ${at}` : `${who} asked you to join them at ${at}`;
-    case "moved": return fr ? `${who} a changé d'endroit : rendez-vous à ${at}` : `${who} has moved on: meet at ${at}`;
-    case "nearby": return fr ? `${who} prend un café (${n.drink}) à ${at}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} at ${at}, ${n.metres} m from you.`;
+    case "invite": return fr ? `${who} t'invite ${where}` : `${who} asked you to join them ${where}`;
+    case "moved": return fr ? `${who} a changé d'endroit : rendez-vous ${where}` : `${who} has moved on: meet ${where}`;
+    case "off": return fr ? `${who} annule : plus de rendez-vous ${where}` : `${who} called it off ${where}`;
+    case "dropped": return fr ? `${who} ne vient finalement pas ${where}` : `${who} isn't coming ${where} after all`;
+    case "there": return fr ? `${who} est ${where} !` : `${who} is ${where}!`;
+    case "nearby": return fr ? `${who} prend un café (${n.drink}) ${where}, à ${n.metres} m de toi.` : `${who} is having a ${n.drink} ${where}, ${n.metres} m from you.`;
     case "review": return fr ? `${who} a proposé une modification pour ${at}.` : `${who} suggested a change to ${at}.`;
     case "edit_ok": return fr ? `Ta modification est en ligne. Merci ! ${at}` : `Your change is live. Thanks! ${at}`;
     case "cap": return fr ? `Ton grain est maintenant doré. Merci pour l'ajout : ${at}` : `Your bean is now gold. Thanks for adding: ${at}`;
@@ -77,7 +81,7 @@ export const toSend = internalQuery({
     if (!n || !user) return null;
     const phones = await ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", user._id)).take(MAX_PHONES);
     // About right now: no use tomorrow.
-    const tonight = n.kind === "invite" || n.kind === "moved" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
+    const tonight = n.kind === "invite" || n.kind === "moved" || n.kind === "off" || n.kind === "dropped" || n.kind === "there" || n.kind === "join" || n.kind === "nearby" || n.kind === "with";
     const to = opensAt({ kind: n.kind, actor: n.actor, place: n.placeNum, drink: n.drinkNum }, true) ?? "/notifications";
     return {
       phones: phones.map((p) => ({ id: p._id, endpoint: p.endpoint, keys: { p256dh: p.p256dh, auth: p.auth } })),

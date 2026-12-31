@@ -178,12 +178,12 @@ const BODY: Record<Kind, () => ReactNode> = {
     <div className="page flow step step--list picker">
       <div className="step-title"><Word w={150} /></div>
       <div className="step-body">
-        <span className="big invite-place" data-down />
+        <div className="invite-where"><span className="big invite-place" data-down /></div>
         <section className="section"><h2 className="section-title"><Word w={80} /></h2>
           <SkPeople />
         </section>
       </div>
-      <div className="flow-foot step-foot"><button type="button" className="big" disabled><span><Say en="Invite" /></span></button><button type="button" className="step-cancel" tabIndex={-1}><Say en="back" /></button></div>
+      <div className="flow-foot step-foot"><button type="button" className="big" disabled><span><Say en="Invite" /></span><small><Say en="choose a friend" /></small></button><button type="button" className="step-cancel" tabIndex={-1}><Say en="back" /></button></div>
     </div>
   ),
   explore: () => (

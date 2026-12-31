@@ -2,18 +2,17 @@ import { useState } from "react";
 import { useBuddies } from "@/api/friends";
 import { Link } from "../router";
 import { useFriendsOut } from "@/api/visits";
-import { plansShown, useJoin, useOutings } from "@/api/outings";
+import { plansShown, useOutings } from "@/api/outings";
 import { hasPage, placeName } from "./placePage";
-import { useNearbyLocations } from "@/api/locations/nearby_locations";
+import { usePlaceLine } from "./placeLine";
+import { useSayYes } from "./SayYes";
 import { useAuth } from "@/providers/AuthProvider";
 import Avatar from "./Avatar";
 import PressButton from "./PressButton";
-import { friendlyError } from "./errors";
-import { howFar, t } from "./i18n";
+import { t } from "./i18n";
 import { reducedMotion } from "./motionPrefs";
 import PlaceLink from "./PlaceLink";
 import PlaceMark from "./PlaceMark";
-import { toast } from "./toast";
 
 /** "35 min", "2 h": how long they've been there. */
 function since(at: any) {
@@ -29,14 +28,12 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
   const { data: out = [] } = useFriendsOut(userId);
   // Whoever has a card above (Outings.tsx) isn't listed twice.
   const cards = plansShown(outings?.plans, at).map((p) => p.host_id);
-  const data = out.filter((f) => !except.includes(String(f.user_id)) && !cards.includes(f.user_id));
+  // Nor whoever has got to where you asked them; on the way to you, they aren't to be joined.
+  const guests = outings?.asked ?? [], arrived = guests.filter((x) => x.there && x.place !== Number(at)).map((x) => x.id);
+  const data = out.filter((f) => !except.includes(String(f.user_id)) && !cards.includes(f.user_id) && !arrived.includes(f.user_id));
   const [all, setAll] = useState(false);
   // Every place with its street, and how far it is when the phone already says where it is.
-  const { data: near, isDefault } = useNearbyLocations(Infinity, false);
-  const where = (id: unknown) => {
-    const p = ((near ?? []) as any[]).find((l) => Number(l.id) === Number(id));
-    return p ? [isDefault || p.distance == null || Number(id) === Number(at) ? null : howFar(p.distance), p.address].filter(Boolean).join(" · ") : "";
-  };
+  const where = usePlaceLine(at);
   if (!data.length) return null;
   // A few at most, so what's below stays in sight.
   const shown = all || data.length <= max + 1 ? data : data.slice(0, max);
@@ -51,11 +48,11 @@ export default function FriendsOut({ except = [], at, max = 3 }: { except?: stri
                 <span className="visit-row-time"><Avatar userId={f.user_id} size={36} /></span>
                 <span className="visit-row-body">
                   <span className="visit-row-name marked"><span>{placeName(f.location)}</span><PlaceMark id={f.location.id} /></span>
-                  <span className="visit-row-sub">@{f.username} · {since(f.since)}</span>
+                  <span className="visit-row-sub">{f.name ?? `@${f.username}`} · {since(f.since)}</span>
                   {where(f.location.id) ? <span className="visit-row-sub">{where(f.location.id)}</span> : null}
                 </span>
               </PlaceLink>
-              {Number(f.location.id) === Number(at) || !hasPage(f.location.id) ? null : <Join id={f.user_id} on={goingTo === f.user_id} />}
+              {Number(f.location.id) === Number(at) || !hasPage(f.location.id) ? null : guests.some((x) => x.id === f.user_id && x.going) ? <span className="out-now-join" data-on>{t("joining you")}</span> : <Join id={f.user_id} on={goingTo === f.user_id} />}
             </div>
           </li>
         ))}
@@ -78,10 +75,6 @@ export function NoFriendsYet() {
 
 /** "I'm coming": they're told, and Today shows the way there, in a card at the top. */
 function Join({ id, on }: { id: string; on: boolean }) {
-  const join = useJoin();
-  const go = async () => {
-    try { await join.mutateAsync(id); scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); }
-    catch (e) { toast(friendlyError(e, t("Couldn't send. Try again.")), "error"); }
-  };
-  return on ? <span className="out-now-join" data-on>{t("on the way")}</span> : <PressButton className="out-now-join" disabled={join.isPending} onClick={go}>{t("Join")}</PressButton>;
+  const { say, busy, sheet } = useSayYes(() => scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }));
+  return on ? <span className="out-now-join" data-on>{t("on the way")}</span> : <><PressButton className="out-now-join" disabled={busy} onClick={() => say(id)}>{t("Join")}</PressButton>{sheet}</>;
 }

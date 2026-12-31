@@ -117,12 +117,12 @@ export function DrinkPicker({ onPick, inStep }: InStep & { onPick: (d: { id: any
 export function UserPicker({ search: s, inStep, asked = [], children }: InStep & { search: ReturnType<typeof useUserSearch>; asked?: Asked[]; children?: ReactNode }) {
   const { getString } = useStrings();
   const been = (u: any) => asked.find((x) => x.id === u.user_id && !x.no);
-  const rank = (u: any) => { const b = been(u); return b ? (b.going ? 0 : 1) : 2; };
-  const tag = (u: any) => { const b = been(u); return b ? <span className="asked-tag" data-going={b.going || undefined}>{t(b.going ? "on the way" : "told")}</span> : undefined; };
+  const rank = (u: any) => { const b = been(u); return b ? (b.going || b.there ? 0 : 1) : 2; };
+  const tag = (u: any) => { const b = been(u); return b ? <span className="asked-tag" data-going={b.going || b.there || undefined}>{t(b.there ? "already there" : b.going ? "on the way" : "no answer yet")}</span> : undefined; };
   const list = (title: string, people: any[]) => people.length ? (
     <Section title={title}>
       <ul className="list list--cards">
-        {people.map((u) => <li key={u.user_id}><UserRow user={u} follow={false} press onClick={() => s.handleAddUserId(u.user_id)} end={tag(u)} /></li>)}
+        {people.map((u) => <li key={u.user_id}><UserRow user={u} named follow={false} press onClick={() => s.handleAddUserId(u.user_id)} end={tag(u)} /></li>)}
       </ul>
     </Section>
   ) : null;
@@ -135,7 +135,7 @@ export function UserPicker({ search: s, inStep, asked = [], children }: InStep &
             {s.selectedUsers.map((u: any) => (
               <li key={u.user_id}>
                 {/* The whole row takes them off, not only its cross. */}
-                <UserRow user={u} follow={false} press onClick={() => s.handleRemoveUserId(u.user_id)} end={<span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.username })}><i className="fa-solid fa-xmark" aria-hidden="true" /></span>} />
+                <UserRow user={u} named follow={false} press onClick={() => s.handleRemoveUserId(u.user_id)} end={<span className="icon-btn" role="img" aria-label={t("Remove %{name}", { name: u.f_name || u.username })}><i className="fa-solid fa-xmark" aria-hidden="true" /></span>} />
               </li>
             ))}
           </ul>

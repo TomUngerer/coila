@@ -14,6 +14,7 @@ export function friendlyError(e: unknown, fallback: string): string {
   if (/not signed in|unauthenticated|sign in/i.test(raw)) return t("You've been signed out. Sign in again to carry on.");
   if (/only admins/i.test(raw)) return t("Only admins can change this.");
   if (/not out any more/i.test(raw)) return t("They're not out any more.");
+  if (/too many people/i.test(raw)) return t("You can invite 20 friends at a time.");
   if (/already dealt with/i.test(raw)) return t("Someone already dealt with this one.");
   if (/while you were reading/i.test(raw)) return t("This changed while you were reading. Take another look.");
   if (/already in use/i.test(raw)) return t("This coffee is part of someone's visit, so it can't be removed. You can edit it instead.");

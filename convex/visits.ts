@@ -38,7 +38,7 @@ const OUT_MS = 60 * 60_000;
  * Still there, as far as anyone can tell: checked in, or logged a drink there, within the hour. People rarely say when
  * they leave, and a visit itself stays open until 4 AM so that its owner can go on adding to it.
  */
-async function stillOut(ctx: QueryCtx, visit: Doc<"visits">, now: number) {
+export async function stillOut(ctx: QueryCtx, visit: Doc<"visits">, now: number) {
   if (visit.expires <= now) return false;
   if (visit.timestamp > now - OUT_MS) return true;
   const drink = await ctx.db.query("visitDrinks").withIndex("by_visit", (q) => q.eq("visitId", visit._id)).order("desc").first();
@@ -125,7 +125,7 @@ export const daysOutBefore = query({
       ctx.db.query("visits").withIndex("by_user_time", (q) => q.eq("userId", me._id).lt("timestamp", t)).order("desc").first();
     const last = await lastBefore(before);
     if (!last) return 0;
-    // That visit's day began at 8, a day before the 8 o'clock that ends it.
+    // That visit's day began at 4, a day before the 4 o'clock that ends it.
     return (await lastBefore(expiresAfter(last.timestamp) - 24 * 3600_000)) ? 2 : 1;
   },
 });
@@ -232,7 +232,7 @@ async function setAttendees(ctx: MutationCtx, visitId: Id<"visits">, ids: Id<"us
   if (!visitRow) return;
   // Added while you're there: they're no longer on the way, nor just invited, wherever you'd asked them to.
   if (visitRow.expires > Date.now()) for (const u of ids) {
-    await arrived(ctx, u, visitRow.locationId);
+    await arrived(ctx, u, visitRow.locationId, null);
     if (!old.some((o) => o.userId === u)) await joined(ctx, u, visitRow.userId);
   }
   const me = await ctx.db.get("users", visitRow.userId);
@@ -349,7 +349,7 @@ export const insertVisit = mutation({
       where: location.special === "away" ? cleanWhere(args.where) : undefined,
     });
     await setAttendees(ctx, id, args.attendee_ids ?? []);
-    if (timestamp > Date.now() - 60 * 60_000) await arrived(ctx, me._id, location._id);
+    if (timestamp > Date.now() - 60 * 60_000) await arrived(ctx, me._id, location._id, { hidden: !!args.is_private_session || !!me.ninja, withThem: args.attendee_ids ?? [] });
     return { id, location_id: location.num, timestamp: iso(timestamp), bean: await roasted(ctx, me._id, location, id) };
   },
 });
@@ -802,7 +802,7 @@ export const friendsOut = query({
       const [user, place] = await Promise.all([ctx.db.get("users", f.friendId), ctx.db.get("locations", visitRow.locationId)]);
       // Only a real place is being out: nobody's told you're at home, at work or away.
       if (!user?.username || user.ninja || !place || place.special) continue;
-      out.push({ user_id: user._id, username: user.username, location: placeOf(visitRow, place), since: iso(visitRow.timestamp) });
+      out.push({ user_id: user._id, username: user.username, name: user.firstName || `@${user.username}`, location: placeOf(visitRow, place), since: iso(visitRow.timestamp) });
     }
     return out.sort((a, b) => (a.since < b.since ? 1 : -1));
   },
