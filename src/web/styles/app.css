@@ -115,6 +115,8 @@ html {
 }
 /* Taps fire at once (no double-tap-zoom wait). */
 a,
+/* No wait to see if a second tap is coming (double-tap zoom): links too, as most of what's tapped here is one. */
+a,
 button,
 label,
 summary,
@@ -1368,6 +1370,7 @@ button.item:hover {
 	bottom: 0;
 	max-height: 88dvh;
 	overflow: auto;
+	overscroll-behavior: contain; /* scrolled to its end, the page behind stays put */
 	background: var(--surface);
 	border-radius: var(--r-lg) var(--r-lg) 0 0;
 	padding: var(--s5) var(--s5) calc(var(--s5) + var(--safe-b));
@@ -3813,8 +3816,9 @@ body:has(astro-island .explore) .toast:not([data-kind="drink"]) { top: auto; bot
 @media (hover: hover) and (pointer: fine) {.slot:hover { --floor: #e8dfd3; background: var(--floor); } .slot:hover { color: #5e5e5e; } }
 @media (prefers-color-scheme: dark) {.slot, .photo-pick:has(.photo-empty) { --floor: #18191b; --wall: #08090a; border-color: #4a4d53; }
 .slot, .photo-pick .photo-empty { color: #a4a6ab; }
-.slot:hover { --floor: #1d1e21; color: #a4a6ab; }
 }
+/* Only with a mouse: on a phone a tap would leave it lit until the next one. */
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) { .slot:hover { --floor: #1d1e21; color: #a4a6ab; } }
 @media (prefers-reduced-motion: reduce) {.slot { transition: none; } }
 
 /* The visit form's drinks: the Calendar's rows, smaller, on one line. */
