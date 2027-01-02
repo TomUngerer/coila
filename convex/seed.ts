@@ -16,7 +16,22 @@ import { EDITOR_CHANGES } from "./lib/caps";
 
 /** English, French. */
 const DRINK_TYPES: [name: string, nameFr: string][] = [["Black", "Noir"], ["With milk", "Au lait"], ["Filter coffee", "Filtre"], ["Iced", "Glacé"], ["Sweet", "Gourmand"]];
-const LOCATION_TYPES: [name: string, nameFr: string][] = [["Café", "Café"], ["Coffee shop", "Coffee shop"], ["Roastery", "Torréfacteur"], ["Tea room", "Salon de thé"]];
+/** A bar-tabac: a coffee at the counter, where the map's import leaves them out (scripts/osm-cafes.mjs); members add theirs. */
+const LOCATION_TYPES: [name: string, nameFr: string][] = [["Café", "Café"], ["Coffee shop", "Coffee shop"], ["Roastery", "Torréfacteur"], ["Tea room", "Salon de thé"], ["Bar-tabac", "Bar-tabac"]];
+
+/** The kinds of place missing here, and nothing else: safe on the live backend (`all` also puts back coffees).
+ *
+ *   npx convex run seed:placeKinds
+ */
+export const placeKinds = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const had = new Set((await ctx.db.query("locationTypes").take(100)).map((t) => t.name));
+    const added = [];
+    for (const [name, nameFr] of LOCATION_TYPES) if (!had.has(name)) { await ctx.db.insert("locationTypes", { num: await nextNum(ctx, "locationTypes"), name, nameFr }); added.push(name); }
+    return added.length ? `Added: ${added.join(", ")}.` : "All there already.";
+  },
+});
 
 /** Every coffee, as you'd order it in Marseille: one name for both languages. The English words people search by are in src/shared/helpers/coffeeWords.ts. */
 const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> = {

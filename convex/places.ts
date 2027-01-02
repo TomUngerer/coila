@@ -3,7 +3,7 @@
  */
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { tellLive } from "./lib/notify";
 import { byNum, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
@@ -135,6 +135,27 @@ export const updateLocation = mutation({
     const { id: _ignore, ...rest } = (args.data ?? {}) as Record<string, unknown>;
     await ctx.db.patch("locations", l._id, await locationFields(ctx, rest));
     return await locationShape(ctx, (await ctx.db.get("locations", l._id))!, args.language);
+  },
+});
+
+/**
+ * Staff, from the CLI only: these places (by number) become this kind. Answers what each was and is now.
+ * `npx convex run places:setKind '{"nums":[12,34],"kind":"Bar-tabac"}'`
+ */
+export const setKind = internalMutation({
+  args: { nums: v.array(v.number()), kind: v.string() },
+  handler: async (ctx, a) => {
+    const kind = (await ctx.db.query("locationTypes").take(100)).find((t) => t.name === a.kind);
+    if (!kind) throw new ConvexError({ code: "NO_KIND", message: `No kind of place called ${a.kind}.` });
+    const out = [];
+    for (const n of a.nums) {
+      const l = await mustNum(ctx, "locations", n);
+      if (l.special) throw new ConvexError({ code: "SPECIAL", message: `${l.name} is a special place.` });
+      const was = l.typeId ? (await lookUp(ctx, "locationTypes", l.typeId))?.name ?? null : null;
+      await ctx.db.patch("locations", l._id, { typeId: kind._id });
+      out.push(`${n} ${l.name}: ${was ?? "none"} → ${kind.name}`);
+    }
+    return out;
   },
 });
 
