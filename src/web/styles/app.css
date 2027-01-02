@@ -1911,6 +1911,11 @@ button.item[aria-pressed="true"],
 .hours dd {
 	order: 2;
 	margin: 0;
+	/* A day shut for lunch has two ranges: one under the other, the leader lined up with the first. */
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
