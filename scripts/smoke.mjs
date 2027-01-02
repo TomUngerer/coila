@@ -27,8 +27,8 @@ const BASE = (process.env.COILA_URL || "http://localhost:4342").replace(/\/$/, "
 const STAMP = `${Date.now()}${{ log: 1, screens: 2 }[process.env.SMOKE] ?? 0}`; // the last figure keeps two halves started together apart
 const OUT = join(tmpdir(), `coila-smoke-${STAMP}`);
 const USER = `smoke${STAMP}`;
-// A real bar from the Marseille import (seed:marseille), where the smoke user checks in.
-const BAR = "Bonino café";
+// A real café from the Marseille import (seed:cafes), where the smoke user checks in.
+const BAR = "Dutch Café";
 /** Its number in convex/seed.ts, on a backend filled by seed:all. */
 const FLAT_WHITE = 10;
 const PASSWORD = "Smoke-Test-1";
@@ -104,7 +104,7 @@ const steps = [
   "check",
   // Hidden from others before the bar is picked: picking it checks in at once, and Today says it's private.
   "click .step .check",
-  "fill Search locations = Bonino",
+  "fill Search locations = Dutch",
   assert(`document.querySelector(".step .check input").checked`, "Searching unticked \"Hide this visit\""),
   `click ${BAR}`,
   // A new account knows nobody yet: no step asking who's there.

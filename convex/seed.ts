@@ -65,7 +65,7 @@ export const copyPlaces = internalMutation({
     for (const p of places) {
       const has = p.osmId
         ? await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", p.osmId)).unique()
-        : (await ctx.db.query("locations").withSearchIndex("search_name", (q) => q.search("name", p.name)).take(10)).find((l) => !l.special && l.name === p.name) ?? null;
+        : (await ctx.db.query("locations").withSearchIndex("search_name", (q) => q.search("name", p.name)).take(10)).find((l) => !l.special && !l.osmId && l.name === p.name) ?? null;
       const typeId = p.kind ? kinds.get(p.kind) : undefined;
       if (p.kind && !typeId) unknown.add(`kind ${p.kind}`);
       const attributeIds = p.labels.flatMap((n) => { const id = labels.get(n); if (!id) unknown.add(`label ${n}`); return id ? [id] : []; });

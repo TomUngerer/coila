@@ -80,28 +80,6 @@
    "hours": []
   },
   {
-   "osmId": "node/3540743755",
-   "name": "Au métro gourmand",
-   "postcode": "13015",
-   "lat": 43.320572,
-   "lng": 5.371411,
-   "type": "Café",
-   "attrs": [],
-   "hours": [
-    {
-     "days": [
-      1,
-      2,
-      3,
-      4,
-      5
-     ],
-     "open": "06:00",
-     "close": "20:00"
-    }
-   ]
-  },
-  {
    "osmId": "node/4393393890",
    "name": "Aux 5 Avenues",
    "address": "105 Avenue Camille Pelletan",
@@ -249,15 +227,6 @@
    "type": "Tea room",
    "attrs": [],
    "website": "https://www.bloomdrops.fr/",
-   "hours": []
-  },
-  {
-   "osmId": "node/4580397396",
-   "name": "Bonino café",
-   "lat": 43.25299,
-   "lng": 5.422789,
-   "type": "Café",
-   "attrs": [],
    "hours": []
   },
   {
@@ -501,30 +470,12 @@
    "hours": []
   },
   {
-   "osmId": "node/12667389496",
-   "name": "Café des femmes",
-   "lat": 43.370123,
-   "lng": 5.350572,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/5188583892",
    "name": "Café du Coin",
    "address": "Avenue Florian",
    "postcode": "13010",
    "lat": 43.281697,
    "lng": 5.42767,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
-   "osmId": "node/3634375261",
-   "name": "Café du Littoral",
-   "lat": 43.364014,
-   "lng": 5.350202,
    "type": "Café",
    "attrs": [],
    "hours": []
@@ -994,17 +945,6 @@
    ]
   },
   {
-   "osmId": "node/8195328199",
-   "name": "Columbus Café & Co",
-   "lat": 43.278648,
-   "lng": 5.424813,
-   "type": "Coffee shop",
-   "attrs": [
-    "Takeaway"
-   ],
-   "hours": []
-  },
-  {
    "osmId": "node/11768935369",
    "name": "Compose",
    "address": "Boulevard Notre-Dame",
@@ -1322,15 +1262,6 @@
    "hours": []
   },
   {
-   "osmId": "node/5139621769",
-   "name": "Equinoxe",
-   "lat": 43.248898,
-   "lng": 5.417376,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/9073757972",
    "name": "Essence",
    "address": "Boulevard Notre-Dame",
@@ -1361,17 +1292,6 @@
    "lng": 5.387585,
    "type": "Café",
    "attrs": [],
-   "hours": []
-  },
-  {
-   "osmId": "node/4498776298",
-   "name": "Gargantu'Art",
-   "lat": 43.229234,
-   "lng": 5.435375,
-   "type": "Café",
-   "attrs": [
-    "Food"
-   ],
    "hours": []
   },
   {
@@ -1481,16 +1401,6 @@
    "postcode": "13001",
    "lat": 43.293363,
    "lng": 5.375452,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
-   "osmId": "node/8601906883",
-   "name": "Happy Days",
-   "postcode": "13012",
-   "lat": 43.299523,
-   "lng": 5.440186,
    "type": "Café",
    "attrs": [],
    "hours": []
@@ -2338,16 +2248,6 @@
    "hours": []
   },
   {
-   "osmId": "node/2924809736",
-   "name": "Le Nautile",
-   "postcode": "13013",
-   "lat": 43.325308,
-   "lng": 5.42464,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/6027212008",
    "name": "Le Notre Dame",
    "address": "Boulevard Notre-Dame",
@@ -3001,16 +2901,6 @@
    "hours": []
   },
   {
-   "osmId": "node/14099097506",
-   "name": "O'Café",
-   "postcode": "13013",
-   "lat": 43.329809,
-   "lng": 5.427227,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/1102602125",
    "name": "O'Nuage d'Orient",
    "address": "Rue Saint-Pierre",
@@ -3149,15 +3039,6 @@
      "close": "18:00"
     }
    ]
-  },
-  {
-   "osmId": "node/10942364305",
-   "name": "Richard's Café",
-   "lat": 43.363099,
-   "lng": 5.346986,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
   },
   {
    "osmId": "node/12953601201",
@@ -3351,16 +3232,6 @@
    "hours": []
   },
   {
-   "osmId": "node/3634336622",
-   "name": "Sizun",
-   "postcode": "13016",
-   "lat": 43.363543,
-   "lng": 5.346742,
-   "type": "Café",
-   "attrs": [],
-   "hours": []
-  },
-  {
    "osmId": "node/11584788047",
    "name": "Spartiates Café",
    "address": "Boulevard Fernand Bonnefoy",
@@ -3369,18 +3240,6 @@
    "lng": 5.4018,
    "type": "Café",
    "attrs": [],
-   "hours": []
-  },
-  {
-   "osmId": "node/3634336620",
-   "name": "Starbucks",
-   "lat": 43.363336,
-   "lng": 5.34723,
-   "type": "Coffee shop",
-   "attrs": [
-    "Takeaway"
-   ],
-   "website": "https://www.starbucks.fr/",
    "hours": []
   },
   {
