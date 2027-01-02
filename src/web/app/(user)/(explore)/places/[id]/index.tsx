@@ -201,7 +201,7 @@ function byDay(hours: { days: number[]; open_time: string; close_time: string }[
   for (let d = 1; d <= 7; d++) {
     const times = hours.filter((h) => h.days.includes(d)).map((h) => [h.open_time, h.close_time] as [string, string])
       .sort((a, b) => a[0].localeCompare(b[0]))
-      .filter((t, i, all) => i === 0 || t[0] !== all[i - 1][0] || t[1] !== all[i - 1][1]);
+      .filter((x, i, all) => i === 0 || x[0] !== all[i - 1][0] || x[1] !== all[i - 1][1]);
     if (!times.length) continue;
     const key = times.join();
     const same = rows.find((r) => r.times.join() === key);
