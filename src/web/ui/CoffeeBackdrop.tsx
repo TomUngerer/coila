@@ -11,6 +11,9 @@ const STRONG = 0.42;
 const EMPTY_AT = 6, DROP = 0.08;
 /** The level as it was when Today was last open: coming back to it doesn't pour a new one. */
 let level: number | null = null;
+/** The first time Today opens, the coffee pours in with the cup: up from the bottom, as long as the cup takes (0.6s, `.glass-drink`). */
+let poured = false;
+const POUR = 0.7;
 
 /** One flat colour, by theme. */
 const COFFEE = { light: "#96663d", dark: "#4d2f17" };
@@ -34,6 +37,7 @@ export default function CoffeeBackdrop({ n }: { n: number }) {
     const calm = reducedMotion();
     let W = 0, H = 0, full = 0, dpr = 1, frame = 0, last = 0, slope = 0, aim = 0, height = -1;
     let lean = 0, sway = 0; // how far the surface leans now, and how fast that's changing
+    let pour = -1; // seconds into the first pour; -1 when there's none
 
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2);
@@ -48,10 +52,15 @@ export default function CoffeeBackdrop({ n }: { n: number }) {
 
     /** The coffee follows the tilt as one: a little past it, back, and still. */
     const step = (dt: number) => {
-      height += (goal() - height) * Math.min(1, dt * 1.6);
+      if (pour >= 0) {
+        // Fast at first, easing in to its level, as the cup does.
+        pour = Math.min(POUR, pour + dt);
+        height = goal() * (1 - (1 - pour / POUR) ** 3);
+        if (pour === POUR) pour = -1;
+      } else height += (goal() - height) * Math.min(1, dt * 1.6);
       sway += ((slope - lean) * SWING * SWING - 2 * CALM * SWING * sway) * dt;
       lean += sway * dt;
-      return Math.abs(goal() - height) > 0.5 || Math.abs(sway) > 0.008 || Math.abs(slope - lean) > 0.001;
+      return pour >= 0 || Math.abs(goal() - height) > 0.5 || Math.abs(sway) > 0.008 || Math.abs(slope - lean) > 0.001;
     };
 
     const draw = () => {
@@ -75,7 +84,12 @@ export default function CoffeeBackdrop({ n }: { n: number }) {
     };
     wake.current = (knock) => {
       if (level === null) return;
-      if (height < 0) height = goal();
+      if (height < 0) {
+        height = goal();
+        // Poured once a page load: the surface rocks a little as it comes up, then settles.
+        if (!poured && !calm) { height = 0; pour = 0; sway += 0.35; }
+        poured = true;
+      }
       if (calm) { height = goal(); draw(); return; }
       // A coffee gone: the rest rocks.
       if (knock) sway += 0.5;
