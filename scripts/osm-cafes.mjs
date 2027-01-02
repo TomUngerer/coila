@@ -174,6 +174,19 @@ const BY_HAND = [
   { osmId: "coila/deep", name: "Deep", address: "15 Rue Glandevès", postcode: "13001", lat: 43.293489, lng: 5.375151, type: "Coffee shop", attrs: ["Specialty coffee", "Roasts its own"], instagram: "deepcoffeeroasters", hours: [] },
   // Its Instagram (January 2027): a coffee shop with Syrian pastries, breakfast and lunch. No hours given.
   { osmId: "coila/le-60", name: "Le 60' Coffee Shop", address: "60 Rue de la République", postcode: "13002", lat: 43.300944, lng: 5.37052, type: "Coffee shop", attrs: ["Pastries", "Food"], instagram: "le60coffeeshop", hours: [] },
+  // Its Instagram (January 2027): from 5 January.
+  { osmId: "coila/daily-cafe", name: "Daily Café", address: "72 Rue Sainte", postcode: "13007", lat: 43.291591, lng: 5.370982, type: "Café", attrs: ["Food"], instagram: "dailycafe.marseille", hours: [{days: [2,3,4,5], open: "08:30", close: "17:30"}, {days: [6], open: "09:00", close: "16:00"}] },
+  // Its Instagram (January 2027): specialty coffee and pancakes all day. No hours given.
+  { osmId: "coila/kosei", name: "Kōsei Café", address: "11 Rue Haxo", postcode: "13001", lat: 43.294344, lng: 5.377105, type: "Coffee shop", attrs: ["Specialty coffee", "Food"], instagram: "kosei.marseille", hours: [] },
+  // Its Instagram (January 2027): tiramisu and coffee.
+  { osmId: "coila/ciaomisu", name: "CiAOMiSU!", address: "148 Rue Jean Mermoz", postcode: "13008", lat: 43.271855, lng: 5.386759, type: "Coffee shop", attrs: ["Pastries", "Takeaway"], instagram: "ciaomisu.shop", hours: [{days: [1,2,3,4,5,6], open: "09:30", close: "19:00"}, {days: [7], open: "09:30", close: "14:00"}] },
+  // Its Instagram (January 2027): laptops welcome, but not at lunch or on Saturdays.
+  { osmId: "coila/boni", name: "Boni", address: "97 Rue d'Endoume", postcode: "13007", lat: 43.287077, lng: 5.364436, type: "Café", attrs: ["Food", "Laptop friendly"], website: "https://www.boni-marseille.fr", instagram: "boni.marseille", hours: [{days: [1,2,3,4,5], open: "08:30", close: "17:30"}, {days: [6], open: "09:30", close: "14:00"}] },
+  // Its Instagram (January 2027): a florist with coffee and cakes. No hours given.
+  { osmId: "coila/butinerie", name: "La Butinerie", address: "101 Rue Sainte", postcode: "13007", lat: 43.291247, lng: 5.369713, type: "Café", attrs: ["Pastries"], website: "https://www.labutinerie.co", instagram: "labutinerie.marseille", hours: [] },
+  // Its Instagram (January 2027): boba tea and coffee, in two shops.
+  { osmId: "coila/matcha-thurner", name: "Mat'Chà", address: "20 Boulevard Théodore Thurner", postcode: "13006", lat: 43.292021, lng: 5.383222, type: "Coffee shop", attrs: [], instagram: "mat_cha_marseille", hours: [{days: [2,3,4,5,6,7], open: "12:00", close: "19:00"}] },
+  { osmId: "coila/matcha-charras", name: "Mat'Chà", address: "25 Rue Charras", postcode: "13007", lat: 43.290476, lng: 5.357487, type: "Coffee shop", attrs: [], instagram: "mat_cha_marseille", hours: [{days: [2,3,4,5,6,7], open: "12:00", close: "19:00"}] },
 ];
 
 /** What the map can't say: where you can settle in and work, from Le Bonbon's and Coworker Malin's guides (December 2026). */

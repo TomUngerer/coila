@@ -3633,6 +3633,188 @@
    ],
    "instagram": "le60coffeeshop",
    "hours": []
+  },
+  {
+   "osmId": "coila/daily-cafe",
+   "name": "Daily Café",
+   "address": "72 Rue Sainte",
+   "postcode": "13007",
+   "lat": 43.291591,
+   "lng": 5.370982,
+   "type": "Café",
+   "attrs": [
+    "Food"
+   ],
+   "instagram": "dailycafe.marseille",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "17:30"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:00",
+     "close": "16:00"
+    }
+   ]
+  },
+  {
+   "osmId": "coila/kosei",
+   "name": "Kōsei Café",
+   "address": "11 Rue Haxo",
+   "postcode": "13001",
+   "lat": 43.294344,
+   "lng": 5.377105,
+   "type": "Coffee shop",
+   "attrs": [
+    "Specialty coffee",
+    "Food"
+   ],
+   "instagram": "kosei.marseille",
+   "hours": []
+  },
+  {
+   "osmId": "coila/ciaomisu",
+   "name": "CiAOMiSU!",
+   "address": "148 Rue Jean Mermoz",
+   "postcode": "13008",
+   "lat": 43.271855,
+   "lng": 5.386759,
+   "type": "Coffee shop",
+   "attrs": [
+    "Pastries",
+    "Takeaway"
+   ],
+   "instagram": "ciaomisu.shop",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "open": "09:30",
+     "close": "19:00"
+    },
+    {
+     "days": [
+      7
+     ],
+     "open": "09:30",
+     "close": "14:00"
+    }
+   ]
+  },
+  {
+   "osmId": "coila/boni",
+   "name": "Boni",
+   "address": "97 Rue d'Endoume",
+   "postcode": "13007",
+   "lat": 43.287077,
+   "lng": 5.364436,
+   "type": "Café",
+   "attrs": [
+    "Food",
+    "Laptop friendly"
+   ],
+   "website": "https://www.boni-marseille.fr",
+   "instagram": "boni.marseille",
+   "hours": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "open": "08:30",
+     "close": "17:30"
+    },
+    {
+     "days": [
+      6
+     ],
+     "open": "09:30",
+     "close": "14:00"
+    }
+   ]
+  },
+  {
+   "osmId": "coila/butinerie",
+   "name": "La Butinerie",
+   "address": "101 Rue Sainte",
+   "postcode": "13007",
+   "lat": 43.291247,
+   "lng": 5.369713,
+   "type": "Café",
+   "attrs": [
+    "Pastries"
+   ],
+   "website": "https://www.labutinerie.co",
+   "instagram": "labutinerie.marseille",
+   "hours": []
+  },
+  {
+   "osmId": "coila/matcha-thurner",
+   "name": "Mat'Chà",
+   "address": "20 Boulevard Théodore Thurner",
+   "postcode": "13006",
+   "lat": 43.292021,
+   "lng": 5.383222,
+   "type": "Coffee shop",
+   "attrs": [],
+   "instagram": "mat_cha_marseille",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "12:00",
+     "close": "19:00"
+    }
+   ]
+  },
+  {
+   "osmId": "coila/matcha-charras",
+   "name": "Mat'Chà",
+   "address": "25 Rue Charras",
+   "postcode": "13007",
+   "lat": 43.290476,
+   "lng": 5.357487,
+   "type": "Coffee shop",
+   "attrs": [],
+   "instagram": "mat_cha_marseille",
+   "hours": [
+    {
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "open": "12:00",
+     "close": "19:00"
+    }
+   ]
   }
  ]
 }
