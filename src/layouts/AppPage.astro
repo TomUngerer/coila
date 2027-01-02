@@ -42,8 +42,8 @@ const ABOUT = "Vois quels amis prennent un café à Marseille, rejoins-les et so
         if (localStorage.getItem("coila-lang") === "en") document.documentElement.lang = "en";
         if (signedIn && localStorage.getItem("coila-session")) document.documentElement.dataset.pre = "";
         if (localStorage.getItem("coila-mrs")) document.documentElement.dataset.mrs = "";
-        // The day on the menu's calendar: yesterday's until 4 AM (src/shared/helpers/night.ts).
-        document.documentElement.style.setProperty("--day", '"' + new Date(Date.now() - 144e5).getDate() + '"');
+        // The day on the menu's calendar: it changes at midnight (DAY_STARTS, src/shared/helpers/night.ts).
+        document.documentElement.style.setProperty("--day", '"' + new Date().getDate() + '"');
         var tab = /[?&]tab=(drinks|people)/.exec(location.search);
         if (tab) document.documentElement.dataset.tab = tab[1];
         if (/[?&]edit=/.test(location.search)) document.documentElement.dataset.edit = "";

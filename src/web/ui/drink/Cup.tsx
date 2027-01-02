@@ -64,7 +64,9 @@ function Drawn({ it = CUP, fill, size, steam }: { it?: typeof CUP | typeof TAKEA
             <clipPath id={id}><path d={it.inside} /></clipPath>
             <g clipPath={`url(#${id})`}>
               {/* Wider and deeper than the cup, so it stays level while the cup tips. */}
-              <g className="glass-drink" data-level data-dry={`0 ${it.empty + 2 / px}px`} style={{ translate: `0 ${it.empty + 2 / px + (it.full - it.empty - 2 / px) * fill}px` }}>
+              {/* Empty, it's under the whole drawing: tipped, no corner of the cup dips into it. Drunk up, it goes down there
+                  too, and the first coffee rises from there. */}
+              <g className="glass-drink" data-level data-dry={`0 ${it.box[1] + h}px`} style={{ translate: `0 ${fill > 0 ? it.empty + 2 / px + (it.full - it.empty - 2 / px) * fill : it.box[1] + h}px` }}>
                 <rect x={middle - far} width={far * 2} height={far} fill="#c89b72" />
                 <rect x={middle - far} width={far * 2} height={2.5 / px} fill="#e6c9a8" />
               </g>

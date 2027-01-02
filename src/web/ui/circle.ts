@@ -15,6 +15,8 @@ let way: "on" | "back" | null = null;
 /** A coffee was just logged: its cup is a new one. */
 let fresh = false;
 export const freshCup = () => { fresh = true; };
+/** Today's cup has been on screen since the app opened: the first time, it slides in from the left. */
+let shown = false;
 
 const OUT = 360;
 const IN = 520;
@@ -25,6 +27,9 @@ const LEAN_PART = 0.4;
 const GAP = 45;
 /** Longer than this between the two (a slow screen, another page in between): it's just there. */
 const FRESH = 700;
+/** The app opening on Today: the circle grows for so long, and the cup sets off so long after it starts. */
+const GROW = 420;
+const CUP_AFTER = 300;
 
 /** The steps' three circles, the one in front first. */
 const circles = (el: HTMLElement, back: boolean) => {
@@ -52,9 +57,18 @@ export function useCircle<T extends HTMLElement>(side: Side) {
     const back = (way ?? (side === "today" ? "back" : "on")) === "back"; // the phone's own back gesture doesn't say
     left = null;
     way = null;
-    const isNew = fresh;
-    if (side === "today") fresh = false;
-    if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
+    const isNew = fresh, first = side === "today" && !shown;
+    if (side === "today") { fresh = false; shown = true; }
+    if (first && !from && !reducedMotion()) {
+      // The circle grows up from the ground, with a little overshoot, and the cup slides onto it as it settles.
+      el.animate([
+        { scale: 0, transformOrigin: "50% 100%", easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" },
+        { scale: 1.04, transformOrigin: "50% 100%", offset: 0.75, easing: "ease-in-out" },
+        { scale: 1, transformOrigin: "50% 100%" },
+      ], { duration: GROW, fill: "backwards" });
+      slideIn(el, 1, false, CUP_AFTER);
+    }
+    else if (from && from.side !== side && performance.now() - from.at < FRESH && !reducedMotion()) {
       if (side === "today") {
         slideIn(el, back ? -1 : 1);
         if (isNew) lidOn(el, STILL);

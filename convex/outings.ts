@@ -1,6 +1,6 @@
 /**
  * Joining a mate who's out, and asking mates to come out. One row per person and host: "invited" until they say yes,
- * then "going", then "there" once they check in, until the host adds them, or it's 4 in the morning.
+ * then "going", then "there" once they check in, until the host adds them, or it's midnight.
  */
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";

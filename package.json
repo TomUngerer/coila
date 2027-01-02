@@ -18,13 +18,13 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.11",
+    "@astrojs/react": "^7.1.13",
     "@convex-dev/auth": "^2.1.0",
     "@convex-dev/resend": "^0.2.10",
     "@tanstack/react-query": "^5.108.10",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.5.2",
+    "astro": "^7.5.8",
     "bad-words": "^3.0.4",
     "convex": "^1.52.0",
     "date-fns": "^3.6.0",

@@ -4551,6 +4551,10 @@ html[data-mrs] :is(.glass, .toast-icon) { --tint: #c89b72; } /* but coffee stays
 .me-corners.me-corners { position: relative; top: auto; }
 .me-corners.me-corners .me-round { translate: none; scale: none; }
 .me-round small { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); color: var(--muted); font: 400 13px/1.1 var(--font); white-space: nowrap; }
+/* Pressed, the button goes down onto its lip; its word stays where it is, under it. */
+.me-corners .me-round small { transition: transform 0.12s ease-out; }
+.me-corners .me-round:is(:active, [data-down]) small { transform: translateX(-50%) translateY(calc(-1 * var(--lip))); }
+@media (prefers-reduced-motion: reduce) { .me-corners .me-round small { transition: none; } }
 /* The count on a chosen chip is as dark as its name. */
 .map-chip[aria-pressed="true"] .map-chip-n { opacity: 1; }
 .label-filter-foot { position: sticky; bottom: calc(-1 * var(--s5) - var(--safe-b)); z-index: 1; margin: 0 calc(-1 * var(--s5)) calc(-1 * var(--s5) - var(--safe-b)); padding-bottom: calc(var(--s3) + var(--safe-b)); background: var(--bg); box-shadow: 0 -1px 0 var(--hairline); }

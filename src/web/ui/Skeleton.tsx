@@ -136,7 +136,7 @@ const Friends = ({ tabs }: { tabs: string[] }) => (
 const BODY: Record<Kind, () => ReactNode> = {
   today: () => (
     <div className="page today">
-      <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div><Box h={122} w={122} round /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
+      <div className="today-glass"><Box h={22} w={80} /><div className="today-where"><Box h={42} w={160} /></div>{/* The cup's place, left empty: its circle grows into it (circle.ts). */}<span style={{ display: "block", height: 122, width: 122 }} /><div style={{ height: 31 }}><Box h={18} w={110} /></div></div>
       <div className="today-go"><span className="big" data-down /></div>
     </div>
   ),
@@ -190,7 +190,7 @@ const BODY: Record<Kind, () => ReactNode> = {
       <div className="explore-bar">
         {times(3, (on) => ( // which tab is open is in the address: app.css shows that one
           <div key={on} className="segmented sk-tab" data-on={on}>
-            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Coffees" fr="Cafés" />, <Say key="2" en="People" fr="Gens" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
+            {[<Say key="0" en="Places" fr="Lieux" mrs="Coins" />, <Say key="1" en="Coffees" fr="Cafés" />, <Say key="2" en="Friends" fr="Amis" />].map((name, i) => <button key={i} type="button" tabIndex={-1} aria-pressed={i === on}>{name}</button>)}
           </div>
         ))}
       </div>

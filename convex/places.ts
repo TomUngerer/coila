@@ -4,7 +4,7 @@
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
-import { requireAdmin, requireEditor } from "./lib/auth";
+import { getMember, requireAdmin, requireEditor } from "./lib/auth";
 import { tellLive } from "./lib/notify";
 import { byNum, lookUp, manyByNum, mustNum, nameIn, nextNum } from "./lib/ids";
 
@@ -135,6 +135,47 @@ export const updateLocation = mutation({
     const { id: _ignore, ...rest } = (args.data ?? {}) as Record<string, unknown>;
     await ctx.db.patch("locations", l._id, await locationFields(ctx, rest));
     return await locationShape(ctx, (await ctx.db.get("locations", l._id))!, args.language);
+  },
+});
+
+// ---------------------------------------------------------------- delete
+
+/** Someone has been: a visit or a coffee logged there. Such a place stays, so nobody's calendar or stats lose it. */
+async function visited(ctx: QueryCtx, l: Doc<"locations">) {
+  if (await ctx.db.query("visits").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).first()) return true;
+  return !!(await ctx.db.query("visitDrinks").withIndex("by_location_time", (q) => q.eq("locationId", l._id)).first());
+}
+
+/** Whether an admin may delete this place: never a special one ("home", "work", "away"), and only if nobody's been. */
+export const deletable = query({
+  args: { id: v.number() },
+  handler: async (ctx, args) => {
+    const me = await getMember(ctx);
+    if (!me?.isAdmin) return false;
+    const l = await byNum(ctx, "locations", args.id);
+    return !!l && !l.special && !(await visited(ctx, l));
+  },
+});
+
+/**
+ * Admins only: a place added by mistake or twice, that nobody has been to. What hangs off it goes too: its hours,
+ * favourites, dislikes, "been there" marks, likes of drinks there and edits waiting on it. Crawls skip a stop that's gone
+ * (crawls.ts), so they're left as they are.
+ */
+export const deleteLocation = mutation({
+  args: { id: v.number() },
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const l = await mustNum(ctx, "locations", args.id);
+    if (l.special) throw new ConvexError({ code: "SPECIAL", message: "This place can't be deleted." });
+    if (await visited(ctx, l)) throw new ConvexError({ code: "VISITED", message: "Someone has been to this place, so it can't be deleted." });
+    for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) await ctx.db.delete("openingHours", h._id);
+    for (const table of ["favouriteLocations", "dislikedLocations", "beenLocations", "tastes"] as const) {
+      for (const row of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) await ctx.db.delete(table, row._id);
+    }
+    for (const e of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).take(500)) await ctx.db.delete("edits", e._id);
+    await ctx.db.delete("locations", l._id);
+    return null;
   },
 });
 

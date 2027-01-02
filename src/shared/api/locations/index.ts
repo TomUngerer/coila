@@ -69,6 +69,26 @@ export const useLocationListByIds = (locationIds: number[]) => {
 	})
 }
 
+/** An admin may delete this place: nobody's been, and it isn't home, work or away. False for everyone else. */
+export const useLocationDeletable = (id: number, enabled: boolean) =>
+	useQuery({
+		queryKey: ["locations", id, "deletable"],
+		queryFn: () => q(api.places.deletable, { id }),
+		enabled,
+	})
+
+/** Gone for everyone: the list is asked for again at once, not in an hour. */
+export const useDeleteLocation = () => {
+	const queryClient = useQueryClient()
+	return useMutation<null, Error, number>({
+		mutationFn: (id) => mNow(api.places.deleteLocation, { id }),
+		onSuccess(_done, id) {
+			queryClient.removeQueries({ queryKey: ["locations", id] })
+			void queryClient.invalidateQueries({ queryKey: ["locations"] })
+		},
+	})
+}
+
 export const useInsertLocation = () => {
 	const { language } = useStrings()
 	const queryClient = useQueryClient()

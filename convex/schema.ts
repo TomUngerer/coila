@@ -204,7 +204,7 @@ export default defineSchema({
     .index("by_target", ["kind", "num"]),
 
   // ---------------------------------------------------------------- visits
-  /** user_visits. A visit lasts until `expires` (the next 4 AM). */
+  /** user_visits. A visit lasts until `expires` (the next midnight). */
   visits: defineTable({
     userId: v.id("users"),
     locationId: v.id("locations"),

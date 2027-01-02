@@ -201,7 +201,9 @@ const steps = [
   "# everything else a signed-in user can open",
   ...screen("/drinks/new", "drink-new", "Select type"),
   ...screen("/places/new", "place-new"),
-  ...screen("/recap", "recap-new", "Nothing this month."),
+  // Empty, or with what the log half just added this month: only the month's arrows are always there.
+  ...screen("/recap", "recap-new"),
+  assert(`document.querySelector(".recap-nav")`, "The month recap didn't open"),
   ...screen("/settings/notifications", "settings-notifications", "Friends having a coffee near me"),
   ...screen("/stats/favourite-drinks", "stats-fav-drinks"),
   ...screen("/stats/favourite-places", "stats-fav-places"),

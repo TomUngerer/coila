@@ -14,10 +14,10 @@ import { areBuddies, viewer } from "./lib/buddies";
 import { notify } from "./lib/notify";
 import { byNum, iso, mustNum, parseTime } from "./lib/ids";
 
-/** When a day starts, in Paris: 4 AM, so an early coffee is today's (src/shared/helpers/night.ts says the same). */
-const DAY_STARTS = 4;
+/** When a day starts, in Paris: midnight (src/shared/helpers/night.ts says the same). */
+const DAY_STARTS = 0;
 
-/** The next 4 AM after `t` (calculateExpireTime), in Paris. */
+/** The next midnight after `t` (calculateExpireTime), in Paris. */
 export function expiresAfter(t: number) {
   const d = new Date(t);
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -36,7 +36,7 @@ const OUT_MS = 60 * 60_000;
 
 /**
  * Still there, as far as anyone can tell: checked in, or logged a drink there, within the hour. People rarely say when
- * they leave, and a visit itself stays open until 4 AM so that its owner can go on adding to it.
+ * they leave, and a visit itself stays open until midnight so that its owner can go on adding to it.
  */
 export async function stillOut(ctx: QueryCtx, visit: Doc<"visits">, now: number) {
   if (visit.expires <= now) return false;
@@ -150,7 +150,7 @@ export const latestVisit = query({
   },
 });
 
-/** The visit still running (it expires at the next 4 AM). `now` comes from the client. */
+/** The visit still running (it expires at the next midnight). `now` comes from the client. */
 export const currentVisit = query({
   args: { userId: v.union(v.id("users"), v.null()), now: v.number() },
   handler: async (ctx, args) => {
