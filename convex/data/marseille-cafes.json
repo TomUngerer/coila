@@ -3784,6 +3784,21 @@
    ],
    "instagram": "grandecart.marseille",
    "hours": []
+  },
+  {
+   "osmId": "coila/deep",
+   "name": "Deep",
+   "address": "15 Rue Glandevès",
+   "postcode": "13001",
+   "lat": 43.293489,
+   "lng": 5.375151,
+   "type": "Coffee shop",
+   "attrs": [
+    "Specialty coffee",
+    "Roasts its own"
+   ],
+   "instagram": "deepcoffeeroasters",
+   "hours": []
   }
  ]
 }

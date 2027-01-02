@@ -164,6 +164,8 @@ const BY_HAND = [
   { osmId: "coila/pause", name: "Pause", address: "38 Rue Papety", postcode: "13007", lat: 43.290753, lng: 5.356891, type: "Coffee shop", attrs: ["Specialty coffee", "Food"], instagram: "pause.marseille", hours: [{ days: [2, 3, 4, 5], open: "08:30", close: "17:30" }, { days: [6, 7], open: "09:00", close: "18:00" }] },
   // Its Instagram (January 2027): a natural wine bar and cave à manger that's also the neighbourhood café. No hours given.
   { osmId: "coila/grand-ecart", name: "Grand Écart", address: "18 Rue Fontange", postcode: "13006", lat: 43.292076, lng: 5.385083, type: "Café", attrs: ["Food"], instagram: "grandecart.marseille", hours: [] },
+  // Its Instagram (January 2027): roasted in Marseille since 2017, a coffee shop too. No hours given.
+  { osmId: "coila/deep", name: "Deep", address: "15 Rue Glandevès", postcode: "13001", lat: 43.293489, lng: 5.375151, type: "Coffee shop", attrs: ["Specialty coffee", "Roasts its own"], instagram: "deepcoffeeroasters", hours: [] },
 ];
 
 /** What the map can't say: where you can settle in and work, from Le Bonbon's and Coworker Malin's guides (December 2026). */
