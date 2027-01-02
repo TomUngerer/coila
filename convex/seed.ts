@@ -80,6 +80,20 @@ export const copyPlaces = internalMutation({
   },
 });
 
+/** The labels missing here, and nothing else: safe on the live backend (`all` also puts back coffees).
+ *
+ *   npx convex run seed:placeLabels
+ */
+export const placeLabels = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const had = new Set((await ctx.db.query("attributes").take(200)).map((a) => a.name));
+    const added = [];
+    for (const a of ATTRIBUTES) if (!had.has(a.name)) { await ctx.db.insert("attributes", { num: await nextNum(ctx, "attributes"), ...a }); added.push(a.name); }
+    return added.length ? `Added: ${added.join(", ")}.` : "All there already.";
+  },
+});
+
 /** Every coffee, as you'd order it in Marseille: one name for both languages. The English words people search by are in src/shared/helpers/coffeeWords.ts. */
 const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> = {
   Black: ["Espresso", "Ristretto", "Double espresso", "Allongé", "Americano", ["Déca", "Decaf"], "Café turc"],
@@ -99,6 +113,8 @@ const ATTRIBUTES: { type: "location" | "drink"; name: string; icon: string; desc
   { type: "location", name: "Takeaway", icon: "takeaway", description: "Coffee to go." },
   { type: "location", name: "Pastries", icon: "cookie-bite", description: "Something sweet with your coffee." },
   { type: "location", name: "Food", icon: "utensils", description: "Serves food." },
+  { type: "location", name: "Brunch", icon: "egg", description: "Brunch, some days at least." },
+  { type: "location", name: "Workshops", icon: "palette", description: "Classes or workshops, now and then." },
   { type: "location", name: "Terrace", icon: "umbrella-beach", description: "Seats outside." },
   { type: "location", name: "Wi-Fi", icon: "wifi", description: "Free Wi-Fi for customers." },
   { type: "location", name: "Laptop friendly", icon: "laptop", description: "You can settle in and work." },
