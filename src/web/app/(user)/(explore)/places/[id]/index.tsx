@@ -175,17 +175,40 @@ export default function LocationPage() {
 function Hours({ locationId }: { locationId: number }) {
   const { getString } = useStrings();
   const opening = useLocationOpeningHours(locationId as any);
-  const rows = [...(opening.data ?? [])].sort((a: any, b: any) => Math.min(...a.days) - Math.min(...b.days));
+  const rows = byDay(opening.data ?? []);
   if (!rows.length) return null;
+  const today = ((new Date().getDay() + 6) % 7) + 1;
   return (
     <Card title={getString("location.opening_hours")}>
       <dl className="hours">
-        {rows.map((h: any) => (
-          <div key={h.id} data-today={h.days.includes(((new Date().getDay() + 6) % 7) + 1) || undefined}><dt>{formatOpeningDays(h.days, getString)}</dt><dd>{time(h.open_time)} – {time(h.close_time)}</dd></div>
+        {rows.map((r) => (
+          <div key={r.days.join()} data-today={r.days.includes(today) || undefined}>
+            <dt>{formatOpeningDays(r.days, getString)}</dt>
+            <dd>{r.times.map(([o, c]) => <span key={o}>{time(o)} – {time(c)}</span>)}</dd>
+          </div>
         ))}
       </dl>
     </Card>
   );
+}
+
+/**
+ * One row for the days that keep the same hours, with every range of those days in it, morning first: a café
+ * shut for lunch shows "Weekdays 08:30 – 13:00 / 15:00 – 19:00" once, not twice, whatever rows it was entered as.
+ */
+function byDay(hours: { days: number[]; open_time: string; close_time: string }[]) {
+  const rows: { days: number[]; times: [string, string][] }[] = [];
+  for (let d = 1; d <= 7; d++) {
+    const times = hours.filter((h) => h.days.includes(d)).map((h) => [h.open_time, h.close_time] as [string, string])
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .filter((t, i, all) => i === 0 || t[0] !== all[i - 1][0] || t[1] !== all[i - 1][1]);
+    if (!times.length) continue;
+    const key = times.join();
+    const same = rows.find((r) => r.times.join() === key);
+    if (same) same.days.push(d);
+    else rows.push({ days: [d], times });
+  }
+  return rows;
 }
 
 function Nearby({ locationId }: { locationId: number }) {

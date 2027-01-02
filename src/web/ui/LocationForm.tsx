@@ -121,7 +121,8 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
   };
 
   const Hours = ({ title, rows }: { title: string; rows: any[] }) => {
-    const taken = rows.flatMap((r) => r.days).length;
+    // Earliest day first, then morning before afternoon, so a lunch break reads in order.
+    rows = [...rows].sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || a.open_time.localeCompare(b.open_time));
     return (
       <section className="field">
         <span className="field-label">{title}</span>
@@ -130,12 +131,12 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
             {rows.map((h, i) => (
               <li key={i} className="visit-row">
                 <span className="visit-row-body"><span className="visit-row-name">{formatOpeningDays(h.days, getString)}</span><span className="visit-row-sub">{hhmm(h.open_time)} – {hhmm(h.close_time)}</span></span>
-                <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name: formatOpeningDays(h.days, getString) })} onClick={() => removeHour(h)}><Icon name="trash" size={14} /></button>
+                <button type="button" className="visit-row-edit" aria-label={t("Remove %{name}", { name: `${formatOpeningDays(h.days, getString)} ${hhmm(h.open_time)} – ${hhmm(h.close_time)}` })} onClick={() => removeHour(h)}><Icon name="trash" size={14} /></button>
               </li>
             ))}
           </ul>
         ) : null}
-        {taken < 7 ? <PressButton className="slot" onClick={() => router.push("/places/edit-hours")}><Icon name="plus" /> {t("Add times")}</PressButton> : null}
+        <PressButton className="slot" onClick={() => router.push("/places/edit-hours")}><Icon name="plus" /> {t(rows.length ? "Add more times" : "Add times")}</PressButton>
       </section>
     );
   };
@@ -181,20 +182,39 @@ export default function LocationForm({ locationId = null }: { locationId?: numbe
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-/** Pick days and a time range; appends to ["selected", "opening", "hours"]. */
+/** Minutes from midnight; a close at or before the open is past midnight (08:00 – 01:00). */
+const span = (o: string, c: string) => {
+  const m = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+  return [m(o), m(c) <= m(o) ? m(c) + 24 * 60 : m(c)];
+};
+
+/**
+ * Pick days and a time range; appends to ["selected", "opening", "hours"]. A day can take more than one range
+ * (shut for lunch: add the morning, then the afternoon), as long as they don't overlap.
+ */
 export function HoursEditor() {
   const queryClient = useQueryClient();
+  const { getString } = useStrings();
   const qk = ["selected", "opening", "hours"];
   const rows = (queryClient.getQueryData<any[]>(qk) ?? []) as any[];
-  const taken = new Set(rows.flatMap((r) => r.days));
   const [open, setOpen] = useState("08:00");
   const [close, setClose] = useState("18:00");
+  const [o, c] = span(open, close);
+  // Days whose times already cover part of the range being entered.
+  const clash = (n: number) => rows.some((r) => {
+    if (!r.days.includes(n)) return false;
+    const [ro, rc] = span(r.open_time, r.close_time);
+    return o < rc && ro < c;
+  });
+  const has = new Set(rows.flatMap((r) => r.days));
   const [days, setDays] = useState<number[]>([]);
   const [error, setError] = useState("");
   const toggle = (n: number) => setDays((xs) => (xs.includes(n) ? xs.filter((x) => x !== n) : [...xs, n]));
   const submit = () => {
     if (!open || !close) return setError(t("Enter both times."));
     if (!days.length) return setError(t("Choose at least one day."));
+    const clashes = days.filter(clash);
+    if (clashes.length) return setError(t("%{days} already has times that overlap these.", { days: formatOpeningDays(clashes, getString) }));
     queryClient.setQueryData(qk, [...rows, { open_time: `${open}:00`, close_time: `${close}:00`, days: [...days].sort() }]);
     router.back();
   };
@@ -209,7 +229,10 @@ export function HoursEditor() {
         <div className="row-wrap">
           {DAYS.map((name, i) => {
             const n = i + 1;
-            return <button key={n} type="button" className="chip" aria-pressed={days.includes(n)} disabled={taken.has(n)} onClick={() => toggle(n)} title={taken.has(n) ? t("Already has times") : undefined}>{t(name)}</button>;
+            // A day with overlapping times can't take these; one with other times can (the afternoon after the morning).
+            // Already picked before the times changed: it stays tappable, to take it off.
+            const no = clash(n);
+            return <button key={n} type="button" className="chip" aria-pressed={days.includes(n)} disabled={no && !days.includes(n)} onClick={() => toggle(n)} title={no ? t("Already open at these times") : has.has(n) ? t("Already has other times") : undefined}>{t(name)}</button>;
           })}
         </div>
       </fieldset>
