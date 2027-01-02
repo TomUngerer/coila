@@ -86,9 +86,6 @@ export default function Today() {
   // Different bars today, this one included; home, work and away aren't cafés. Said from the second on.
   const bars = new Set(((todays?.visits as any[] | undefined) ?? []).map((v) => v.location?.id).filter((id) => id != null && hasPage(id))).size;
   const places = bars > 1 ? <> <span aria-hidden="true">•</span> <span className="today-places">{t("%{n} places", { n: bars })}</span></> : null;
-  // Around the numbers: the first one counts up by itself.
-  const inTotal = (bars > 1 ? t("That's %{total} today, in %{n} places!", { total: "#", n: "#" }) : t("That's %{total} today!", { total: "#" })).split("#");
-  const severalBars = (today?.totalLocations ?? 0) > 1;
 
   const select = (key: string, value: unknown) => queryClient.setQueryData(["selected", key], value);
   const logDrink = () => {
@@ -150,7 +147,7 @@ export default function Today() {
           <p className="today-amount">
             <small>{t("You've had")}</small>
             <b><CountUp value={here} pop /> {coffeeWord(here)} {t("here")}</b>
-            {severalBars ? <small>{inTotal[0]}<b><CountUp value={inAll} pop /></b>{inTotal[1]}{inTotal.length > 2 ? <><b>{bars}</b>{inTotal[2]}</> : null}</small> : null}
+            {inAll > here ? <small><CountUp value={inAll} pop /> {t("today")}</small> : null}
           </p>
         ) : visit && inAll > 0 ? (
           // A new bar, but not the first of the day: what's already been drunk stays in sight.

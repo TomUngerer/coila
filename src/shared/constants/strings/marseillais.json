@@ -292,7 +292,6 @@
   "places": "coins",
   "They can't add or correct places and coffees. They haven't been told.": "Ces personnes ne peuvent plus ajouter ni corriger de coins ou de cafés. Elles n'ont pas été prévenues.",
   "%{n} places": "%{n} coins",
-  "That's %{total} today, in %{n} places!": "Ça fait %{total} aujourd'hui, dans %{n} coins !",
   "It moves when you tilt your phone": "Il bouge quand tu penches ton téléphone",
   "Coffee off": "Y a plus de café, peuchère",
   "Coffee poured": "Café servi !",

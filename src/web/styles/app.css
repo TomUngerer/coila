@@ -3238,7 +3238,7 @@ html[data-pre] body:has(#not-started:not([hidden])) .pre-skel { display: none; }
 .today-amount b { font-weight: 400; }
 .today-amount small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
 .today-amount small:first-child { margin: 0 0 4px; }
-.today-amount small b, .today-places { color: var(--ink); }
+.today-places { color: var(--ink); }
 .today-go { display: flex; flex-direction: column; gap: 16px; width: 270px; max-width: 100%; }
 .today-row { display: flex; align-items: stretch; gap: 10px; }
 .today-near { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: 15px; text-wrap: balance; color: var(--muted); }
