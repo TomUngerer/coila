@@ -115,16 +115,19 @@ export const all = internalMutation({
  *
  *   npx convex run seed:cafes
  *   npx convex run seed:cafes '{"labels":true}'   # also gives known cafés the labels they lack, even one a member took off
+ *   npx convex run seed:cafes '{"only":"coila/pause"}'   # that one café and nothing else (one just added to BY_HAND)
  */
 export const cafes = internalMutation({
-  args: { labels: v.optional(v.boolean()) },
-  handler: async (ctx, { labels }) => {
+  args: { labels: v.optional(v.boolean()), only: v.optional(v.string()) },
+  handler: async (ctx, { labels, only }) => {
     const types = new Map((await ctx.db.query("locationTypes").take(100)).map((ty) => [ty.name, ty._id]));
     const amenities = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
     if (!types.size) throw new Error("No kinds of place yet: run seed:all first.");
     type Cafe = { osmId: string; name: string; address?: string; postcode?: string; lat: number; lng: number; type: string; attrs: string[]; website?: string; phone?: string; instagram?: string; hours: { days: number[]; open: string; close: string }[] };
     let added = 0, filled = 0, hours = 0;
-    for (const c of cafesData.cafes as Cafe[]) {
+    const list = (cafesData.cafes as Cafe[]).filter((c) => !only || c.osmId === only);
+    if (only && !list.length) throw new Error(`No café ${only} in marseille-cafes.json.`);
+    for (const c of list) {
       const attributeIds = c.attrs.flatMap((a) => amenities.get(a) ?? []);
       const has = await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", c.osmId)).unique();
       let locationId: Id<"locations">;

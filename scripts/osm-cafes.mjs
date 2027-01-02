@@ -160,6 +160,10 @@ function address(near, business, names) {
 /** Cafés the map doesn't have yet, added by hand. Once it does, the map's own is left out as the same place. */
 const BY_HAND = [
   { osmId: "coila/rosso", name: "Rosso", address: "29 Rue Pavillon", postcode: "13001", lat: 43.295216, lng: 5.376618, type: "Coffee shop", attrs: ["Food", "Pastries", "Laptop friendly", "Power sockets", "Board games", "Terrace", "All-gender toilet"], website: "https://www.cafe-rosso.com/", instagram: "rossocafemarseille_", hours: [{ days: [1, 2, 3, 4, 5, 6], open: "08:00", close: "20:00" }] },
+  // Its Instagram (January 2027): specialty coffee and a lunch canteen.
+  { osmId: "coila/pause", name: "Pause", address: "38 Rue Papety", postcode: "13007", lat: 43.290753, lng: 5.356891, type: "Coffee shop", attrs: ["Specialty coffee", "Food"], instagram: "pause.marseille", hours: [{ days: [2, 3, 4, 5], open: "08:30", close: "17:30" }, { days: [6, 7], open: "09:00", close: "18:00" }] },
+  // Its Instagram (January 2027): a natural wine bar and cave à manger that's also the neighbourhood café. No hours given.
+  { osmId: "coila/grand-ecart", name: "Grand Écart", address: "18 Rue Fontange", postcode: "13006", lat: 43.292076, lng: 5.385083, type: "Café", attrs: ["Food"], instagram: "grandecart.marseille", hours: [] },
 ];
 
 /** What the map can't say: where you can settle in and work, from Le Bonbon's and Coworker Malin's guides (December 2026). */
