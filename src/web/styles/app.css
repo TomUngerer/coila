@@ -4638,7 +4638,9 @@ button.item > .asked-tag { padding-right: 14px; }
 .cal-month h1 { margin: 0; }
 .cal-month h1 button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .cal-month h1 .ico, .cal-month h1 i { opacity: 0.7; }
-.cal-month[data-back] h1 button { min-height: 28px; }
+/* With the way back under it, both fit in the bar's 44px (the weekday band starts 56px down, .cal-head::before), as much
+   room above the month as under the button. */
+.cal-month[data-back] h1 button { min-height: 22px; }
 .cal-month .cal-today-pill { position: relative; border: 0; cursor: pointer; }
 .cal-month .cal-today-pill::after { content: ""; position: absolute; inset: 0 -10px -14px; }
 .cal-recap { margin-bottom: 4px; }

@@ -3,8 +3,6 @@ import NinjaNote from "./NinjaNote";
 /** The past-visit form used by "Add visit" and "Edit visit" (from the Calendar). */
 import { useEffect, useRef } from "react";
 import { addDays, differenceInCalendarDays, format } from "date-fns";
-import { fr } from "date-fns/locale";
-import { DAY_STARTS, dayOf } from "@/helpers/night";
 import { useQueryClient } from "@tanstack/react-query";
 import useStrings from "@/constants/strings";
 import { router } from "../router";
@@ -16,7 +14,7 @@ import Icon from "./Icon";
 import PeopleRow from "./PeopleRow";
 import SwipeRow from "./SwipeRow";
 import { fromLocalInput, toLocalInput } from "./dates";
-import { currentLang, t } from "./i18n";
+import { t } from "./i18n";
 import { placeName } from "./placePage";
 import { toast } from "./toast";
 import WhereField from "./WhereField";
@@ -88,7 +86,6 @@ export default function VisitForm({ draft, submitLabel, busy, error, onSubmit, o
         <TimePick value={local.slice(11)} onChange={setTime} />
       </div>
 
-      {date.getHours() < DAY_STARTS ? <p className="field-hint vf-note">{t("Before 4 in the morning, it counts for %{day}.", { day: format(dayOf(date), "EEEE d", { locale: currentLang() === "fr" ? fr : undefined }) })}</p> : null}
 
       <PeopleRow userIds={attendeeIds} changeLabel={t("Change who was there")} />
 

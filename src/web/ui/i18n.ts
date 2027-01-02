@@ -1089,7 +1089,6 @@ const FR: Record<string, string> = {
   "You": "Toi",
   "Invite them!": "Invite-les !",
   "When your friends are out,\nyou'll see where here.": "Quand tes amis sont de sortie,\ntu verras où ici.",
-  "Before 4 in the morning, it counts for %{day}.": "Avant 4 h du matin, ça compte pour le %{day}.",
   "Someone who isn't your friend is told you added them, and can see that visit.": "Quelqu'un qui n'est pas ton ami est prévenu quand tu l'ajoutes, et peut voir cette sortie.",
   "Your friends show up here. Someone else is with you? Search for their name.": "Tes amis apparaissent ici. Quelqu'un d'autre est avec toi ? Cherche son nom.",
   "Stop being friends?": "Ne plus être amis ?",
