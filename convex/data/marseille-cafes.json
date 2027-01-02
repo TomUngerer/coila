@@ -3618,6 +3618,21 @@
    ],
    "instagram": "deepcoffeeroasters",
    "hours": []
+  },
+  {
+   "osmId": "coila/le-60",
+   "name": "Le 60' Coffee Shop",
+   "address": "60 Rue de la République",
+   "postcode": "13002",
+   "lat": 43.300944,
+   "lng": 5.37052,
+   "type": "Coffee shop",
+   "attrs": [
+    "Pastries",
+    "Food"
+   ],
+   "instagram": "le60coffeeshop",
+   "hours": []
   }
  ]
 }
