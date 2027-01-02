@@ -75,6 +75,12 @@ function hours(spec) {
  */
 const SKIP = /\bbars?\b|bar-|brass+erie|tabac|\bpmu\b|snack|buvette|cr[êe]pe|burger|bagelstein|\bresto\b|\bclub\b|c\.?r\.?o\.?u\.?s|nespresso|capsule|yoga|b[eè]er|glacier|ap[eé]rock|chaperon rouge|salle des machines|^la samaritaine$|^le petit nice$|^café$/i;
 
+/**
+ * A meal you'd go there for, not a coffee: left out too, unless the place says it's about coffee (its name, or a coffee
+ * cuisine beside the meal), as Green Bear Coffee does beside its burgers.
+ */
+const MEAL = /(^|;)\s*(kebab|steak_house|pizza|burger|sushi|tacos|fried_chicken|chicken|grill|barbecue|friture|fish_and_chips|couscous|noodles|ramen|indian|chinese|thai)\s*(;|$)/i;
+
 function type(tags) {
   const says = `${tags.name} ${tags.cuisine ?? ""}`;
   if (/roaster/.test(tags.craft ?? "") || /torr[ée]faction|br[ûu]lerie/i.test(tags.name)) return "Roastery";
@@ -186,6 +192,7 @@ for (const e of raw.elements ?? []) {
   const lng = e.lon ?? e.center?.lon;
   if (!t.name || lat == null || lng == null) continue;
   if (SKIP.test(t.name) || !(t.amenity === "cafe" || t.shop === "coffee" || /roaster/.test(t.craft ?? ""))) continue;
+  if (MEAL.test(t.cuisine ?? "") && !/coffee|caf[eé]/i.test(`${t.name} ${t.cuisine}`)) continue; // a restaurant the map calls a café
   if (t.disused === "yes" || t["disused:amenity"] || t.opening_hours === "closed") continue;
   // The same café mapped as a point and a building: keep one.
   const key = `${t.name.toLowerCase()}|${lat.toFixed(3)}|${lng.toFixed(3)}`;

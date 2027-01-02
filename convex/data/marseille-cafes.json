@@ -1947,19 +1947,6 @@
    "hours": []
   },
   {
-   "osmId": "node/3558472769",
-   "name": "La Réale",
-   "address": "Montée Ludovic Henri Monnier",
-   "postcode": "13001",
-   "lat": 43.292229,
-   "lng": 5.372138,
-   "type": "Café",
-   "attrs": [
-    "Food"
-   ],
-   "hours": []
-  },
-  {
    "osmId": "node/1933755839",
    "name": "La Rêveuse",
    "address": "Boulevard Chave",
@@ -2337,33 +2324,6 @@
    "type": "Café",
    "attrs": [],
    "hours": []
-  },
-  {
-   "osmId": "node/5584615721",
-   "name": "Le Mirage",
-   "address": "Cours Lieutaud",
-   "postcode": "13006",
-   "lat": 43.295647,
-   "lng": 5.381783,
-   "type": "Café",
-   "attrs": [
-    "Food"
-   ],
-   "hours": [
-    {
-     "days": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7
-     ],
-     "open": "08:00",
-     "close": "02:30"
-    }
-   ]
   },
   {
    "osmId": "node/2352033227",

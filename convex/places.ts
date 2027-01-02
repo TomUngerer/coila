@@ -233,18 +233,35 @@ export const deleteLocation = mutation({
   args: { id: v.number() },
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
-    const l = await mustNum(ctx, "locations", args.id);
-    if (l.special) throw new ConvexError({ code: "SPECIAL", message: "This place can't be deleted." });
-    if (await visited(ctx, l)) throw new ConvexError({ code: "VISITED", message: "Someone has been to this place, so it can't be deleted." });
-    for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) await ctx.db.delete("openingHours", h._id);
-    for (const table of ["favouriteLocations", "dislikedLocations", "beenLocations", "tastes"] as const) {
-      for (const row of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) await ctx.db.delete(table, row._id);
-    }
-    for (const e of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).take(500)) await ctx.db.delete("edits", e._id);
-    await ctx.db.delete("locations", l._id);
+    await removeLocation(ctx, await mustNum(ctx, "locations", args.id));
     return null;
   },
 });
+
+/** Staff, from the CLI only: the same as an admin's delete, with the same checks. `npx convex run places:remove '{"nums":[140]}'` */
+export const remove = internalMutation({
+  args: { nums: v.array(v.number()) },
+  handler: async (ctx, { nums }) => {
+    const gone = [];
+    for (const n of nums) {
+      const l = await mustNum(ctx, "locations", n);
+      await removeLocation(ctx, l);
+      gone.push(`${n} ${l.name}`);
+    }
+    return gone;
+  },
+});
+
+async function removeLocation(ctx: MutationCtx, l: Doc<"locations">) {
+  if (l.special) throw new ConvexError({ code: "SPECIAL", message: "This place can't be deleted." });
+  if (await visited(ctx, l)) throw new ConvexError({ code: "VISITED", message: "Someone has been to this place, so it can't be deleted." });
+  for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) await ctx.db.delete("openingHours", h._id);
+  for (const table of ["favouriteLocations", "dislikedLocations", "beenLocations", "tastes"] as const) {
+    for (const row of await ctx.db.query(table).withIndex("by_location", (q) => q.eq("locationId", l._id)).take(5000)) await ctx.db.delete(table, row._id);
+  }
+  for (const e of await ctx.db.query("edits").withIndex("by_target", (q) => q.eq("kind", "place").eq("num", l.num)).take(500)) await ctx.db.delete("edits", e._id);
+  await ctx.db.delete("locations", l._id);
+}
 
 // ----------------------------------------------------------------- hours
 
