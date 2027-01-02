@@ -68,6 +68,11 @@ export function PlaceChips({ types, type, onType, switchTo, onSwitch, floating, 
   );
 }
 
+/** The café opened from the map, and how close the map was. Kept on this screen's entry in the history, so only going back to it finds it. */
+type Left = { id: number; zoom: number };
+const leftAt = () => (history.state as { map?: Left } | null)?.map ?? null;
+const leave = (map: Left) => history.replaceState({ ...(history.state as object | null), map }, "");
+
 export default function ExploreMap({ places, me, onList, type, onType, mine, labels, types, open }: { open?: OpenFilter; types: string[]; mine?: MineFilter; labels?: Labels; places: Place[]; me: { latitude: number; longitude: number } | null; onList: () => void; type: string | null; onType: (t: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const mapEl = useRef<HTMLDivElement>(null);
@@ -75,13 +80,17 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
   const map = useRef<L.Map | null>(null);
   const markers = useRef(new Map<string, L.Marker>());
   const [height, setHeight] = useState(480);
-  const [selected, setSelected] = useState<number | null>(null);
+  /** Back from a café: the map is still on it. */
+  const [back] = useState(leftAt);
+  const [selected, setSelected] = useState<number | null>(back?.id ?? null);
   const [zoom, setZoom] = useState(15);
   const fromPin = useRef(false);
   /** What the map was last framed for. */
   const framed = useRef("");
   /** Has a card or pin been touched yet? */
-  const chosen = useRef(false);
+  const chosen = useRef(!!back);
+  /** Where the selected card was in the row. */
+  const spot = useRef(-1);
 
   const located = useMemo(() => places.filter((p) => p.latitude != null && p.longitude != null), [places]);
   const counts = useMemo(() => { const c: Record<string, number> = {}; for (const p of located) if (p.type?.name) c[p.type.name] = (c[p.type.name] ?? 0) + 1; return c; }, [located]);
@@ -128,7 +137,11 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
     const m = map.current;
     if (!m) return;
     const frame = `${open?.value ?? ""}|${mine?.value ?? ""}|${type ?? ""}|${!!me}`;
-    if (shown.length && framed.current !== frame) {
+    const returned = back && selected === back.id ? shown.find((p) => p.id === back.id) : undefined;
+    if (returned && framed.current !== frame) {
+      if (!framed.current) { m.setView([Number(returned.latitude), Number(returned.longitude)], back!.zoom, { animate: false }); setZoom(m.getZoom()); }
+      framed.current = frame;
+    } else if (shown.length && framed.current !== frame) {
       framed.current = frame;
       const from = L.latLng(me ? [me.latitude, me.longitude] : CENTRE);
       const near = shown.map((p) => ({ at: [Number(p.latitude), Number(p.longitude)] as [number, number], far: from.distanceTo([Number(p.latitude), Number(p.longitude)]) })).sort((a, b) => a.far - b.far).slice(0, NEAREST);
@@ -216,7 +229,18 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
 
   // Start on the first card, also when who's there arrives a moment later and reorders them; not once you've chosen one.
   useEffect(() => {
-    if (!cards[0] || (selected != null && chosen.current)) return;
+    if (!cards[0]) return;
+    const at = cards.findIndex((c) => c.id === selected), was = spot.current;
+    spot.current = at;
+    if (at >= 0 && chosen.current) {
+      // Its card stays in the middle, wherever the new order puts it.
+      const row = strip.current, card = row?.querySelector<HTMLElement>(`[data-place="${selected}"]`);
+      if (row && card && at !== was) {
+        const a = row.getBoundingClientRect(), b = card.getBoundingClientRect();
+        row.scrollTo({ left: row.scrollLeft + b.left + b.width / 2 - a.left - a.width / 2, behavior: "instant" });
+      }
+      return;
+    }
     setSelected(cards[0].id);
     if (strip.current) strip.current.scrollLeft = 0;
   }, [cards]);
@@ -225,7 +249,7 @@ export default function ExploreMap({ places, me, onList, type, onType, mine, lab
     <div className="explore-map" ref={box} style={{ height }}>
       <div ref={mapEl} className="explore-map-canvas" role="application" aria-label={t("Map of places")} />
       <PlaceChips floating open={open ? { ...open, onChange: (x) => { open.onChange(x); setSelected(null); } } : undefined} labels={labels ? { ...labels, onChange: (x) => { labels.onChange(x); setSelected(null); } } : undefined} mine={mine ? { ...mine, onChange: (x) => { mine.onChange(x); setSelected(null); } } : undefined} types={types} counts={counts} type={type} onType={(ty) => { onType(ty); setSelected(null); }} switchTo="list" onSwitch={onList} />
-      <ul className="map-cards" ref={strip} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
+      <ul className="map-cards" ref={strip} onClickCapture={(e) => { const id = Number((e.target as HTMLElement).closest<HTMLElement>("[data-place]")?.dataset.place); if (id && map.current) leave({ id, zoom: map.current.getZoom() }); }} onPointerDown={() => { chosen.current = true; }} onWheel={() => { chosen.current = true; }} onKeyDown={() => { chosen.current = true; }} aria-label={t("Places on the map")}>
         {cards.map((p) => {
           return (
             <li key={p.id} data-place={p.id} className="map-card-li">
