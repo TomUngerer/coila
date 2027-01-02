@@ -252,7 +252,7 @@ export const remove = internalMutation({
   },
 });
 
-async function removeLocation(ctx: MutationCtx, l: Doc<"locations">) {
+export async function removeLocation(ctx: MutationCtx, l: Doc<"locations">) {
   if (l.special) throw new ConvexError({ code: "SPECIAL", message: "This place can't be deleted." });
   if (await visited(ctx, l)) throw new ConvexError({ code: "VISITED", message: "Someone has been to this place, so it can't be deleted." });
   for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(500)) await ctx.db.delete("openingHours", h._id);

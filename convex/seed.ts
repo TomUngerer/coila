@@ -33,6 +33,53 @@ export const placeKinds = internalMutation({
   },
 });
 
+const placeCopy = v.object({
+  osmId: v.optional(v.string()),
+  name: v.string(),
+  address: v.optional(v.string()),
+  postcode: v.optional(v.string()),
+  latitude: v.optional(v.number()),
+  longitude: v.optional(v.number()),
+  kind: v.optional(v.string()),
+  labels: v.array(v.string()),
+  instagram: v.optional(v.string()),
+  website: v.optional(v.string()),
+  phone: v.optional(v.string()),
+  wifi: v.optional(v.string()),
+  hours: v.array(v.object({ days: v.array(v.number()), open: v.string(), close: v.string() })),
+});
+
+/**
+ * Dev backends only: makes these places as the live ones are (read there with `npx convex data locations --prod`). Found
+ * by the map's id, or by name for one added by hand; a missing one is added. Kinds and labels go by name, so each backend
+ * keeps its own ids and what points at them. Its hours are replaced. Answers how many changed and were added.
+ */
+export const copyPlaces = internalMutation({
+  args: { places: v.array(placeCopy) },
+  handler: async (ctx, { places }) => {
+    if (env.DEV_EMAIL_INBOX !== "1") throw new Error("Copying places is for dev backends only.");
+    const kinds = new Map((await ctx.db.query("locationTypes").take(100)).map((t) => [t.name, t._id]));
+    const labels = new Map((await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location").map((a) => [a.name, a._id]));
+    let changed = 0, added = 0;
+    const unknown = new Set<string>();
+    for (const p of places) {
+      const has = p.osmId
+        ? await ctx.db.query("locations").withIndex("by_osm", (q) => q.eq("osmId", p.osmId)).unique()
+        : (await ctx.db.query("locations").withSearchIndex("search_name", (q) => q.search("name", p.name)).take(10)).find((l) => !l.special && l.name === p.name) ?? null;
+      const typeId = p.kind ? kinds.get(p.kind) : undefined;
+      if (p.kind && !typeId) unknown.add(`kind ${p.kind}`);
+      const attributeIds = p.labels.flatMap((n) => { const id = labels.get(n); if (!id) unknown.add(`label ${n}`); return id ? [id] : []; });
+      const fields = { name: p.name, address: p.address, postcode: p.postcode, latitude: p.latitude, longitude: p.longitude, typeId, attributeIds, instagram: p.instagram, website: p.website, phone: p.phone, wifi: p.wifi, osmId: p.osmId };
+      let id: Id<"locations">;
+      if (has) { id = has._id; await ctx.db.patch("locations", id, fields); changed++; } // undefined clears: the live one has none
+      else { id = await ctx.db.insert("locations", { ...fields, num: await nextNum(ctx, "locations"), favouriteCount: 0 }); added++; }
+      for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", id)).take(50)) await ctx.db.delete("openingHours", h._id);
+      for (const h of p.hours) await ctx.db.insert("openingHours", { num: await nextNum(ctx, "openingHours"), locationId: id, days: h.days, openTime: h.open, closeTime: h.close });
+    }
+    return { changed, added, unknown: [...unknown] };
+  },
+});
+
 /** Every coffee, as you'd order it in Marseille: one name for both languages. The English words people search by are in src/shared/helpers/coffeeWords.ts. */
 const COFFEES: Record<string, (string | [name: string, ...traits: string[]])[]> = {
   Black: ["Espresso", "Ristretto", "Double espresso", "Allongé", "Americano", ["Déca", "Decaf"], "Café turc"],
