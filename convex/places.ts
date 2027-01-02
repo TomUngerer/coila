@@ -159,6 +159,52 @@ export const setKind = internalMutation({
   },
 });
 
+/**
+ * Staff, from the CLI only: corrects a place from what it says itself (its sign, its Instagram). Only what's given changes;
+ * `labels` are added to its own; `hours`, when given, replace all of its hours. Answers what it is now.
+ * `npx convex run places:amend '{"num":51,"address":"32 Rue Mazagran","kind":"Coffee shop","labels":["Food"],"hours":[{"days":[2,3],"open":"09:00","close":"16:00"}]}'`
+ */
+export const amend = internalMutation({
+  args: {
+    num: v.number(),
+    address: v.optional(v.string()),
+    postcode: v.optional(v.string()),
+    instagram: v.optional(v.string()),
+    website: v.optional(v.string()),
+    kind: v.optional(v.string()),
+    labels: v.optional(v.array(v.string())),
+    hours: v.optional(v.array(v.object({ days: v.array(v.number()), open: v.string(), close: v.string() }))),
+  },
+  handler: async (ctx, { num: n, kind, labels, hours, ...fields }) => {
+    const l = await mustNum(ctx, "locations", n);
+    if (l.special) throw new ConvexError({ code: "SPECIAL", message: `${l.name} is a special place.` });
+    const patch: Partial<Doc<"locations">> = { ...fields };
+    if (kind) {
+      const type = (await ctx.db.query("locationTypes").take(100)).find((t) => t.name === kind);
+      if (!type) throw new ConvexError({ code: "NO_KIND", message: `No kind of place called ${kind}.` });
+      patch.typeId = type._id;
+    }
+    if (labels?.length) {
+      const all = (await ctx.db.query("attributes").take(200)).filter((a) => a.type === "location");
+      const ids = labels.map((name) => {
+        const a = all.find((x) => x.name === name);
+        if (!a) throw new ConvexError({ code: "NO_LABEL", message: `No label called ${name}.` });
+        return a._id;
+      });
+      patch.attributeIds = [...l.attributeIds, ...ids.filter((id) => !l.attributeIds.includes(id))];
+    }
+    if (hours) {
+      for (const h of hours) if (!h.days.length || h.days.some((d) => d < 1 || d > 7) || !/^\d\d:\d\d$/.test(h.open) || !/^\d\d:\d\d$/.test(h.close)) throw new ConvexError({ code: "HOURS", message: "Days are 1 (Monday) to 7, times HH:MM." });
+      for (const h of await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(50)) await ctx.db.delete("openingHours", h._id);
+      await addHours(ctx, l._id, hours.map((h) => ({ days: h.days, open_time: h.open, close_time: h.close })));
+    }
+    if (Object.keys(patch).length) await ctx.db.patch("locations", l._id, patch);
+    const now = (await ctx.db.get("locations", l._id))!;
+    const kept = await ctx.db.query("openingHours").withIndex("by_location", (q) => q.eq("locationId", l._id)).take(50);
+    return { name: now.name, address: now.address ?? null, instagram: now.instagram ?? null, labels: now.attributeIds.length, hours: kept.map((h) => `${h.days.join("")} ${h.openTime}-${h.closeTime}`) };
+  },
+});
+
 // ---------------------------------------------------------------- delete
 
 /** Someone has been: a visit or a coffee logged there. Such a place stays, so nobody's calendar or stats lose it. */
